@@ -1,0 +1,11 @@
+{
+  "name": "modelcheck",
+  "private": true,
+  "description": "Weather model forecasts compared with real station measurements. The server is Python (standard library only); npm only starts it.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "python3 server.py",
+    "test": "python3 -m unittest test_modelcheck",
+    "set-password": "python3 set_password.py"
+  }
+}

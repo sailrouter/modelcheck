@@ -1,0 +1,38 @@
+# Runtime data: database, password hash, log, OpenAI key. Per machine.
+data/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+credentials*
+*.secrets
+
+# Node (only used to start the server; no packages)
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Coastline data for build_stations.py (download it, see the README)
+GSHHS_shp/
+gshhg-shp-*/
+*.zip
+
+# Logs
+*.log
+logs/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
