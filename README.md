@@ -20,11 +20,10 @@ worldwide from Copernicus Marine (green on the map).
   period (3, 7, 14 or 30 days), the lead time (forecast made 0-24 h,
   24-48 h … ahead), easy or scientific view, and the 10 stations anyone
   viewed last. The address bar always holds a link to the same selection.
-- **Station:** a small map, the station's facts, a short description and,
-  on request, an explanation of the local situation, both written by
-  SR.Intelligence. A drag handle shares the height between the station and
-  the local situation; a click on the small map opens the large map
-  centred on the station, which carries an orange halo.
+- **Station pane**, two tabs: *Station* (a map, the station's facts and a
+  short description) and *Local situation* (an explanation on request);
+  both texts are written by SR.Intelligence. A click on the small map opens
+  the large map centred on the station, which carries an orange halo.
 - **Ranking list and chart:** one tab per quantity the station measures,
   every model's errors in the chosen lead time, and the measured values
   against each model's forecast, with a drag handle between them.
@@ -86,7 +85,7 @@ not in a store library.
 | --- | --- |
 | `api/` | `client.ts` (typed calls), `schema.ts` (generated from the backend, never edited by hand) |
 | `composables/` | shared state: the catalogue, the selection, the comparison's data, the collector status, the explanation, the page (comparison or about), the full map, theme, texts |
-| `components/` | `AppHeader`, `SidePanel`, `StationHead`, `StationCard`, `StationMap`, `MethodBox`, `ExplainCard`, `RankingCard`, `ChartCard`, `AboutPage`, `ProgressOverlay` and small parts |
+| `components/` | `AppHeader`, `SidePanel`, `StationHead`, `StationPane` (tabs `StationTab`, `ExplainTab`), `StationMap`, `MapFilter`, `RecentStations`, `MethodBox`, `RankingCard`, `ChartCard`, `AboutPage`, `ProgressOverlay` and small parts |
 | `components/charts/` | the time series and the four analysis charts, each an SVG component with hover, sharing `SciFrame` and `ChartTooltip` |
 | `utils/` | plain functions with vitest tests: statistics, scales, chart geometry, ranking, cell text, CSV, the address, the map's data |
 | `locales/` | the page texts, one file per language, all with the same keys |
@@ -235,7 +234,7 @@ are left to NDBC.
 | [GSHHG](https://www.soest.hawaii.edu/pwessel/gshhg/) | Coastline for the station list | LGPL |
 | [MapLibre GL JS](https://maplibre.org/) | Map | BSD-3-Clause |
 | OpenStreetMap tiles | Map background | ODbL, © OpenStreetMap contributors |
-| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | Satellite background (switch on the map) | Attribution required; Esri's terms tie commercial production use to an ArcGIS account. Provider set in `frontend/src/config.ts` |
+| [EOxCloudless 2016](https://cloudless.eox.at) (EOX IT Services GmbH) | Satellite background (switch on the map): cloud-free Sentinel-2 mosaic, about 10 m | CC BY 4.0, allowed as a basemap on commercial sites, credit with links required (later years are non-commercial only). Provider set in `frontend/src/config.ts` |
 
 This is not a navigation forecast. For safety decisions use official
 forecasts and warnings.

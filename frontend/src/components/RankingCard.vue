@@ -10,27 +10,22 @@ import { useComparison } from "../composables/useComparison";
 import { useModels } from "../composables/useModels";
 import { useSelection } from "../composables/useSelection";
 import { useCatalogue } from "../composables/useCatalogue";
+import { useTableOrder } from "../composables/useTableOrder";
 import { useText } from "../composables/useText";
 import { cellContent, type CellContext } from "../utils/cells";
-import { allColumns, columnByKey, compareRows, headColumns, hoursColumn, nextSort, positions } from "../utils/ranking";
+import { allColumns, columnByKey, hoursColumn, nextSort, positions } from "../utils/ranking";
 import ModelSwatch from "./ModelSwatch.vue";
 import TurnMark from "./TurnMark.vue";
 
-const { t, locale, varText } = useText();
+const { t, varText } = useText();
 const selection = useSelection();
 const { variables, minObs } = useCatalogue();
 const { rows, loadError } = useComparison();
 const { modelTooltip } = useModels();
+const { columns, sorted } = useTableOrder();
 
-const columns = computed(() => headColumns(selection.isSci.value, selection.isWind.value, selection.isDirection.value));
 const hours = computed(() => hoursColumn(selection.isSci.value));
-const sortColumn = computed(() => columnByKey(allColumns(columns.value, selection.isSci.value), selection.sort.value.key));
 const ranks = computed(() => positions(rows.value));
-const sorted = computed(() => {
-  const col = sortColumn.value;
-  if (!col) return rows.value;
-  return [...rows.value].sort((a, b) => compareRows(a, b, col, selection.sort.value.desc, locale.value));
-});
 const context = computed<CellContext | null>(() => {
   const v = selection.currentVar.value;
   return v ? { wind: selection.isWind.value, direction: selection.isDirection.value, v, unit: selection.unit.value } : null;

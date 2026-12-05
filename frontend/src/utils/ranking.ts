@@ -69,6 +69,13 @@ export function positions(rows: ScoreRow[]): Map<string, number> {
   return out;
 }
 
+export function inOrder(ids: string[], order: string[]): string[] {
+  // The ids in the list's order (`order`); ids the list lacks follow, as they came.
+  const place = new Map(order.map((id, i) => [id, i]));
+  const rank = (id: string): number => place.get(id) ?? order.length;
+  return [...ids].sort((a, b) => rank(a) - rank(b));
+}
+
 export function allColumns(columns: Column[], sci: boolean): Column[] {
   // Model, value columns and hours: every sortable column.
   return [COL_MODEL, ...columns, hoursColumn(sci)];

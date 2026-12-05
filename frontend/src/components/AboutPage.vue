@@ -52,7 +52,11 @@ const { go } = usePage();
 </template>
 
 <style scoped>
-.about { max-width: 760px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; line-height: 1.55; }
+/* Full width (its scrollbar at the window's edge), the text in a column of at most 760 px in the middle. */
+.about { padding: 16px max(16px, calc((100% - 760px) / 2)); display: flex; flex-direction: column; gap: 12px;
+  line-height: 1.55; }
+/* The page scrolls (App.vue: .about-scroll); its blocks keep their full height instead of shrinking to the window. */
+.about > * { flex: none; }
 .back { align-self: flex-start; }
 h1 { margin: 4px 0; font-size: 20px; font-weight: 600; }
 .card h2 { margin: 0 0 8px; }

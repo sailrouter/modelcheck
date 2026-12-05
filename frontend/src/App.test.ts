@@ -60,6 +60,12 @@ describe("the page", () => {
     expect(text).toContain("Rijeka");
     expect(text).toContain("Model A");
     expect(text).toContain("By the sea.");
+    // The station pane: the station tab first, the local situation behind the second tab.
+    const paneTabs = wrapper.findAll(".station-pane [role=tab]");
+    expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Local situation"]);
+    await paneTabs[1]?.trigger("click");
+    expect(wrapper.find(".explain-tab").attributes("style") ?? "").not.toContain("display: none");
+    expect(wrapper.find(".station-tab").attributes("style")).toContain("display: none");
     expect(wrapper.findAll("tbody tr").length).toBe(1);
     // The scientific view: its columns and the analysis tabs.
     // The settings pane: search, map of all stations, period, lead time, view.

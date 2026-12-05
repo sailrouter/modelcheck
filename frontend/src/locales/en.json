@@ -8,8 +8,8 @@
     "resizeTitle": "Drag to resize",
     "resizeLeftAria": "Drag to resize the left pane",
     "resizeListAria": "Drag to resize the list and the chart",
-    "resizeStationAria": "Drag to resize the station and the local situation",
-    "loading": "loading"
+    "loading": "loading",
+    "poweredBy": "Powered by SR.Intelligence"
   },
   "header": {
     "searchPlaceholder": "Search {count} stations: name or code",
@@ -85,12 +85,12 @@
     "fromSea": "{km} km from the sea",
     "atSea": "at sea",
     "copernicus": "data: Copernicus Marine",
+    "resizeMapAria": "Drag to resize the map",
     "anemometer": "anemometer {m} m above the sea, brought to 10 m",
     "trackedBadge": "tracked",
     "openFailed": "Could not open the station: {error}",
     "shortRecord": "NDBC publishes only the last 24 hours for this station; the Model check builds its own record from now on, so scores appear after about a day.",
-    "silent": "This station has sent no measurements in the last week, so there is nothing to compare. It has been taken off the map and the list, and is offered again in a month in case it starts reporting.",
-    "aiLabel": "Written by SR.Intelligence"
+    "silent": "This station has sent no measurements in the last week, so there is nothing to compare. It has been taken off the map and the list, and is offered again in a month in case it starts reporting."
   },
   "note": {
     "kind": {
@@ -295,8 +295,8 @@
     "knmi": "KNMI (Dutch weather service)",
     "dmi": "DMI (Danish weather service)"
   },
+  "pane": { "aria": "Station or local situation", "station": "Station", "explain": "Local situation" },
   "explain": {
-    "title": "Local situation",
     "button": "Explain the local situation",
     "sameData": "Already explained for this selection. Choose another station, value, period or lead time to explain again.",
     "steps": {
@@ -340,7 +340,7 @@
       "openMeteo": "weather and wave forecasts, past model runs and the models' grid cells. Weather data by Open-Meteo.com, CC BY 4.0.",
       "weatherNext": "AI ensemble forecast, © 2024-2026 Google LLC. Only times at least one hour in the past are shown.",
       "osm": "map tiles, © OpenStreetMap contributors (ODbL).",
-      "esri": "satellite imagery, © Esri, Maxar, Earthstar Geographics and the GIS User Community.",
+      "eox": "satellite imagery: a cloud-free Sentinel-2 mosaic of 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0.",
       "maplibre": "the map library (BSD licence).",
       "gshhg": "the coastline used to pick stations near the sea (LGPL).",
       "copernicus": "moored buoys and platforms worldwide (In Situ TAC, near real time); their data arrive hours to a day late. Generated using E.U. Copernicus Marine Service Information."

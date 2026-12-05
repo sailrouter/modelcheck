@@ -17,7 +17,8 @@ export const LANG_STORAGE_KEY = "modelcheck.lang";
 export const THEME_STORAGE_KEY = "modelcheck.theme";
 export const VIEW_STORAGE_KEY = "modelcheck.view";
 export const SPLIT_STORAGE_KEY = "modelcheck.listHeight";
-export const STATION_SPLIT_STORAGE_KEY = "modelcheck.stationHeight";
+// The station tab's map height, once dragged.
+export const MAP_HEIGHT_STORAGE_KEY = "modelcheck.mapHeight";
 // v2: widths saved before the default doubled are not restored.
 export const COL_STORAGE_KEY = "modelcheck.leftWidth.v2";
 // "1" while the settings pane is collapsed to its strip.
@@ -205,14 +206,20 @@ export const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 export const TILE_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 export const TILE_SIZE_PX = 256;
 export const TILE_MAX_ZOOM = 19;
-// Satellite background: Esri World Imagery (no key; attribution required,
-// Esri's terms tie commercial production use to an ArcGIS account). To change
-// provider, change these three values.
+// Satellite background: EOxCloudless 2016 by EOX (Sentinel-2 mosaic, about
+// 10 m). The 2016 layer is CC BY 4.0, which EOX allows as a basemap on
+// commercial websites, free and without a key, with this credit and its links
+// (the 2018 and later layers are non-commercial only). To change provider,
+// change these three values.
 export const SATELLITE_TILE_URL =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-export const SATELLITE_ATTRIBUTION = "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community";
-// Beyond this zoom many areas have no imagery; MapLibre enlarges the last tiles instead.
-export const SATELLITE_MAX_ZOOM = 18;
+  "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
+export const SATELLITE_ATTRIBUTION =
+  'EOxCloudless <a href="https://cloudless.eox.at">cloudless.eox.at</a> by '
+  + '<a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), '
+  + '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
+// The mosaic's own detail ends here (about 7 m per pixel at 45° N); closer in,
+// MapLibre enlarges these tiles instead of asking for more.
+export const SATELLITE_MAX_ZOOM = 14;
 // The map backgrounds on offer (map.background.<name> in the locale files),
 // the first one the default; the choice is kept per browser.
 export const BACKGROUND_STREETS = "streets";
@@ -269,11 +276,16 @@ export const DEFAULT_STATION = "LDRI";
 // card never smaller than SPLIT_MIN_CHART_PX; arrow keys move it by SPLIT_KEY_STEP_PX.
 export const SPLIT_MIN_LIST_PX = 130;
 export const SPLIT_MIN_CHART_PX = 200;
-// Station/local-situation splitter (left pane): the station card (map and
-// facts) never smaller than the first, the local situation never smaller
-// than the second.
-export const SPLIT_MIN_STATION_PX = 220;
-export const SPLIT_MIN_EXPLAIN_PX = 140;
+// The left pane's tabs (pane.<name> in the locale files): the station (map and
+// position) first, its local situation second.
+export const PANE_STATION = "station";
+export const PANE_EXPLAIN = "explain";
+export const PANE_TABS = [PANE_STATION, PANE_EXPLAIN] as const;
+// Map/text splitter in the station tab: the map never lower than the first,
+// the text below it keeps at least the second.
+export const SPLIT_MIN_MAP_PX = 120;
+export const SPLIT_MIN_INFO_PX = 60;
+export type PaneTab = (typeof PANE_TABS)[number];
 export const SPLIT_KEY_STEP_PX = 24;
 // Left/right splitter: the left pane stays between these widths, the right
 // pane never narrower than the last.
@@ -327,7 +339,7 @@ export const DATA_SOURCES: { key: string; name: string; url?: string }[] = [
   { key: "openMeteo", name: "Open-Meteo", url: "https://open-meteo.com/" },
   { key: "weatherNext", name: "Google WeatherNext 3" },
   { key: "osm", name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
-  { key: "esri", name: "Esri World Imagery", url: "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" },
+  { key: "eox", name: "EOxCloudless (EOX)", url: "https://cloudless.eox.at" },
   { key: "maplibre", name: "MapLibre GL JS", url: "https://maplibre.org/" },
   { key: "gshhg", name: "GSHHG", url: "https://www.soest.hawaii.edu/pwessel/gshhg/" },
 ];

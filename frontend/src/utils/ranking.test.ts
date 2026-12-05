@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ScoreRow, VariableDef } from "../api/client";
 import { HEAD_SCI, HEAD_WIND } from "../config";
 import { cellContent } from "./cells";
-import { columnByKey, compareRows, fieldValue, headColumns, nextSort, positions } from "./ranking";
+import { columnByKey, compareRows, fieldValue, headColumns, inOrder, nextSort, positions } from "./ranking";
 import { richBlocks } from "./richText";
 
 function row(model: string, mae: number | null, bias = 0): ScoreRow {
@@ -21,6 +21,10 @@ describe("ranking", () => {
     expect(headColumns(false, true, false)).toBe(HEAD_WIND);
     expect(headColumns(true, false, false)).toBe(HEAD_SCI);
     expect(headColumns(true, true, false).length).toBe(HEAD_SCI.length + 2);
+  });
+
+  it("puts models in the list's order, unknown ones last", () => {
+    expect(inOrder(["c", "x", "a", "b"], ["b", "a", "c"])).toEqual(["b", "a", "c", "x"]);
   });
 
   it("reads nested scientific numbers", () => {

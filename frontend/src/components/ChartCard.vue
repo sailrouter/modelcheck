@@ -9,8 +9,10 @@ import { useComparison } from "../composables/useComparison";
 import { useElementSize } from "../composables/useElementSize";
 import { useModels } from "../composables/useModels";
 import { useSelection } from "../composables/useSelection";
+import { useTableOrder } from "../composables/useTableOrder";
 import { useText } from "../composables/useText";
 import { dataLines, download, scoreLines } from "../utils/csv";
+import { inOrder } from "../utils/ranking";
 import type { Tip } from "../utils/tooltip";
 import ChartTooltip from "./charts/ChartTooltip.vue";
 import DiurnalChart from "./charts/DiurnalChart.vue";
@@ -27,10 +29,12 @@ const { labelFor, modelTooltip } = useModels();
 const box = ref<HTMLElement | null>(null);
 const { width, height } = useElementSize(box);
 const tip = ref<Tip | null>(null);
+const { order } = useTableOrder();
 
 // The easy view only has the time series.
 const tab = computed(() => (selection.isSci.value ? selection.chartTab.value : CHART_TAB_TIME));
-const modelIds = computed(() => Object.keys(series.value?.models ?? {}));
+// The models in the list's order: the legend and every hover box follow the table above.
+const modelIds = computed(() => inOrder(Object.keys(series.value?.models ?? {}), order.value));
 const shown = computed(() => modelIds.value.filter((id) => !selection.hidden.has(id)));
 const title = computed(() => {
   const id = selection.currentVar.value?.id ?? "";
@@ -62,7 +66,8 @@ function exportScores(): void {
 function exportData(): void {
   const s = series.value;
   if (!s) return;
-  const labels = modelIds.value.map(labelFor);
+  // dataLines writes the models in the series' own order; the labels must match it.
+  const labels = Object.keys(s.models).map(labelFor);
   download(`${fileStem()}_lead${s.bucket[0]}-${s.bucket[1]}h_data.csv`, dataLines(s, labels, selection.isWind.value));
 }
 </script>
@@ -89,7 +94,7 @@ function exportData(): void {
     </div>
     <div ref="box" class="chart-box">
       <template v-if="series && width > 0 && height > 0">
-        <TimeSeriesChart v-if="tab === CHART_TAB_TIME" :series="series" :width="width" :height="height" @hover="tip = $event" />
+        <TimeSeriesChart v-if="tab === CHART_TAB_TIME" :series="series" :models="shown" :width="width" :height="height" @hover="tip = $event" />
         <LeadChart v-else-if="tab === 'lead'" :scores="scores" :models="shown" :width="width" :height="height" @hover="tip = $event" />
         <ScatterChart v-else-if="tab === 'scatter'" :series="series" :models="shown" :width="width" :height="height" @hover="tip = $event" />
         <DiurnalChart v-else-if="tab === 'diurnal'" :series="series" :models="shown" :width="width" :height="height" @hover="tip = $event" />

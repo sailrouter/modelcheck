@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Measured values and each shown model's forecast over time. The wheel
 // zooms, dragging moves the window, a double click resets; hovering shows
-// every value of the hour under the pointer.
+// every value of the hour under the pointer, the models in `models` order
+// (the ranking list's).
 import { computed, ref } from "vue";
 
 import type { Series, SeriesPoint } from "../../api/client";
@@ -20,7 +21,7 @@ import {
 } from "../../utils/timeChart";
 import type { Tip, TipRow } from "../../utils/tooltip";
 
-const props = defineProps<{ series: Series; width: number; height: number }>();
+const props = defineProps<{ series: Series; models: string[]; width: number; height: number }>();
 const emit = defineEmits<{ hover: [tip: Tip | null] }>();
 const { t, varText } = useText();
 const selection = useSelection();
@@ -75,8 +76,8 @@ function tipAt(x: number): Tip {
   const rows: TipRow[] = [obs
     ? { model: null, label: t("chart.measured"), value: measuredText(obs), strong: true }
     : { model: null, label: t("chart.noMeasurement"), value: "", strong: false }];
-  for (const [id, points] of Object.entries(props.series.models)) {
-    const p = selection.hidden.has(id) ? undefined : points.find((q) => q.t === time);
+  for (const id of props.models) {
+    const p = props.series.models[id]?.find((q) => q.t === time);
     if (p) rows.push({ model: id, label: labelFor(id), value: forecastText(p), strong: true });
   }
   return { head: utcText(time), rows, cursor: { x: cx, top: MARGIN.top, height: sc.value.h },

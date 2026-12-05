@@ -8,8 +8,8 @@
     "resizeTitle": "Ziehen, um die Größe zu ändern",
     "resizeLeftAria": "Ziehen, um die Breite des linken Bereichs zu ändern",
     "resizeListAria": "Ziehen, um die Höhe von Liste und Diagramm zu ändern",
-    "resizeStationAria": "Ziehen, um die Höhe von Station und lokaler Lage zu ändern",
-    "loading": "lädt"
+    "loading": "lädt",
+    "poweredBy": "Mit SR.Intelligence"
   },
   "header": {
     "searchPlaceholder": "{count} Stationen durchsuchen: Name oder Kennung",
@@ -85,12 +85,12 @@
     "fromSea": "{km} km vom Meer",
     "atSea": "auf See",
     "copernicus": "Daten: Copernicus Marine",
+    "resizeMapAria": "Ziehen, um die Höhe der Karte zu ändern",
     "anemometer": "Windmesser {m} m über dem Meer, auf 10 m umgerechnet",
     "trackedBadge": "beobachtet",
     "openFailed": "Die Station konnte nicht geöffnet werden: {error}",
     "shortRecord": "NDBC veröffentlicht für diese Station nur die letzten 24 Stunden; der Model check baut ab jetzt eine eigene Aufzeichnung auf, Bewertungen erscheinen nach etwa einem Tag.",
-    "silent": "Diese Station hat in der letzten Woche keine Messungen gesendet, es gibt also nichts zu vergleichen. Sie wurde von der Karte und aus der Liste genommen und wird in einem Monat wieder angeboten, falls sie dann meldet.",
-    "aiLabel": "Geschrieben von SR.Intelligence"
+    "silent": "Diese Station hat in der letzten Woche keine Messungen gesendet, es gibt also nichts zu vergleichen. Sie wurde von der Karte und aus der Liste genommen und wird in einem Monat wieder angeboten, falls sie dann meldet."
   },
   "note": {
     "kind": {
@@ -295,8 +295,8 @@
     "knmi": "KNMI (Niederländischer Wetterdienst)",
     "dmi": "DMI (Dänischer Wetterdienst)"
   },
+  "pane": { "aria": "Station oder örtliche Lage", "station": "Station", "explain": "Örtliche Lage" },
   "explain": {
-    "title": "Örtliche Lage",
     "button": "Die örtliche Lage erklären",
     "sameData": "Für diese Auswahl schon erklärt. Andere Station, anderen Wert, Zeitraum oder andere Vorlaufzeit wählen, um neu zu erklären.",
     "steps": {
@@ -340,7 +340,7 @@
       "openMeteo": "Wetter- und Wellenvorhersagen, frühere Modellläufe und die Gitterzellen der Modelle. Wetterdaten von Open-Meteo.com, CC BY 4.0.",
       "weatherNext": "KI-Ensemblevorhersage, © 2024-2026 Google LLC. Es werden nur Zeiten gezeigt, die mindestens eine Stunde zurückliegen.",
       "osm": "Kartenkacheln, © OpenStreetMap-Mitwirkende (ODbL).",
-      "esri": "Satellitenbilder, © Esri, Maxar, Earthstar Geographics und die GIS User Community.",
+      "eox": "Satellitenbild: ein wolkenfreies Sentinel-2-Mosaik von 2016 von EOX IT Services GmbH (enthält veränderte Copernicus-Sentinel-Daten 2016 & 2017), CC BY 4.0.",
       "maplibre": "die Kartenbibliothek (BSD-Lizenz).",
       "gshhg": "die Küstenlinie, mit der Stationen nahe am Meer ausgewählt werden (LGPL).",
       "copernicus": "verankerte Bojen und Plattformen weltweit (In Situ TAC, nahezu Echtzeit); ihre Daten kommen Stunden bis einen Tag verspätet. Generated using E.U. Copernicus Marine Service Information."

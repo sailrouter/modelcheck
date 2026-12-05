@@ -132,5 +132,4 @@ input[type="checkbox"] { accent-color: var(--accent-hover); width: 14px; height:
 .ci { color: var(--theme-text-muted); font-size: 11px; }
 /* Which way a direction forecast is off: ↻ clockwise, ↺ counter-clockwise. */
 .turn { color: var(--accent-hover); font-weight: 600; margin-left: 4px; cursor: help; }
-.ai-label { color: var(--theme-text-muted); font-style: italic; white-space: nowrap; }
 @keyframes wheel-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
