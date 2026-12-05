@@ -6,7 +6,9 @@ measurements at coastal stations and buoys worldwide: wind, gusts, air
 pressure, air and dew-point temperature, wave height, wave period, wave
 direction and water temperature. It is built for sailors: stations stand
 at sea or within 2 km of the coast, and wind is brought to 10 m with each
-station's own anemometer height.
+station's own anemometer height. Measurements come from airports (METAR),
+NOAA's NDBC buoys and coastal stations, and moored buoys and platforms
+worldwide from Copernicus Marine (green on the map).
 
 ## The page
 
@@ -14,15 +16,18 @@ station's own anemometer height.
 - **Download progress:** a card over the page while the server loads a
   station's data (for a station opened the first time: its last week).
 - **Settings pane** (left, collapsible): station search and the map of all
-  stations, the period (3, 7, 14 or 30 days), the lead time (forecast made
-  0-24 h, 24-48 h … ahead), easy or scientific view, and a link that opens
-  the same selection.
+  stations (colour by kind, Copernicus Marine platforms in green), the
+  period (3, 7, 14 or 30 days), the lead time (forecast made 0-24 h,
+  24-48 h … ahead), easy or scientific view, and the 10 stations anyone
+  viewed last. The address bar always holds a link to the same selection.
 - **Station:** a small map, the station's facts, a short description and,
   on request, an explanation of the local situation, both written by
-  SR.Intelligence.
+  SR.Intelligence. A drag handle shares the height between the station and
+  the local situation; a click on the small map opens the large map
+  centred on the station, which carries an orange halo.
 - **Ranking list and chart:** one tab per quantity the station measures,
   every model's errors in the chosen lead time, and the measured values
-  against each model's forecast.
+  against each model's forecast, with a drag handle between them.
 - **About page** (`/modelcheck/about`, linked from the footer): what the
   page does, data and credits, SailRouter, licence.
 
@@ -48,7 +53,8 @@ running beside it in a thread, and the built Vue page as static files.
                                 service/    what each answer holds
                                   │   ╲
                   collect/ ◀──────┤    llm/     SR.Intelligence (OpenAI)
-     METAR, NDBC, Open-Meteo      │
+  METAR, NDBC, Copernicus,        │
+  Open-Meteo                      │
                                 engine/     catalogue, scoring, statistics
                                   │
                                 storage/    SQLite (var/modelcheck.db)
@@ -61,14 +67,14 @@ ones below it:
 | --- | --- |
 | `api/` | `app.py` (password check on every request, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
 | `service/` | `stations.py` (station list, one station, model grid cells, tracking), `comparison.py` (scores and series for a selection), `intelligence.py` (descriptions and explanations with cache and rate limits) |
-| `collect/` | `collector.py` (one worker thread: measurements every 30 min, forecasts every 3 h, a station's last week when it is first opened), `sources/` (`metar`, `ndbc`, `open_meteo`, and `web` for the shared HTTP requests with retries) |
+| `collect/` | `collector.py` (one worker thread: measurements every 30 min, forecasts every 3 h, a station's last week when it is first opened), `sources/` (`metar`, `ndbc`, `copernicus` (daily NetCDF files), `open_meteo`, `hourly` for what the buoy sources share, and `web` for the shared HTTP requests with retries) |
 | `llm/` | `chat.py`: the fixed prompts, the facts handed to the model, the daily token budget |
 | `engine/` | station and model catalogue, quantities, scoring, statistics (confidence intervals, shared ranks, skill) |
 | `storage/` | `store.py`: the SQLite store |
 | `config.py` | every tunable value, with environment variables for paths and ports |
 
 The API answers under `/modelcheck/api`: `stations`, `station`, `describe`,
-`model_cells`, `status`, `track`, `scores`, `series`, `explain`. Its schema
+`model_cells`, `status`, `recent`, `track`, `scores`, `series`, `explain`. Its schema
 is at `/modelcheck/api/openapi.json`. Only times at least one hour in the
 past are ever returned (Google's terms for WeatherNext 3).
 
@@ -103,7 +109,8 @@ frontend/           Vue 3 single-page app
   public/           logo and icon
   dist/             the built page (npm run build, not versioned)
 scripts/            generate-api-types.sh
-var/                runtime data: database, password hash, log, OpenAI key (not versioned)
+var/                runtime data: database, password hash, log (not versioned)
+.env                secrets and per-machine settings (not versioned, see Settings)
 package.json        npm run dev / build / start / test / lint / types / set-password
 ```
 
@@ -117,7 +124,7 @@ package.json        npm run dev / build / start / test / lint / types / set-pass
 
 ```bash
 npm install            # frontend packages, and the backend's environment (uv sync)
-npm run set-password   # once: username and password for the page
+npm run set-password   # once: username and password for the page (npm start)
 ```
 
 ## Develop
@@ -129,12 +136,15 @@ npm run dev
 This starts the API on `http://127.0.0.1:8780` and Vite on
 `http://127.0.0.1:5190/modelcheck/`. Open the Vite address: the page
 reloads on every change, and Vite passes `/modelcheck/api` to the backend.
-The browser asks for the password on the first API call. After a change to
-Python code, stop with Ctrl+C and start again.
+In development no password is asked (`python -m modelcheck --dev`, refused
+unless the server listens on a loopback address); `npm start` always asks
+for it. After a change to Python code, stop with Ctrl+C and start again.
 
 The collector runs inside the API process: tracked stations get new
 measurements every 30 min and new forecasts every 3 h. A station opened for
 the first time is tracked from then on, and its last week is loaded at once.
+Copernicus platforms deliver hours to a day late, so each turn reads their
+last two days again.
 
 ## Run in production
 
@@ -161,19 +171,24 @@ location /modelcheck/ {
 ## Settings
 
 All tunable values are in `backend/src/modelcheck/config.py` and
-`frontend/src/config.ts`. Environment variables:
+`frontend/src/config.ts`. Secrets and per-machine values go into `.env` in
+the repository root (gitignored; `chmod 600 .env`), one `NAME=value` per
+line. A variable already set in the environment wins over the file.
+Environment variables:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `MODELCHECK_DATA_DIR` | `./var` | Database, password file, log, key file |
+| `MODELCHECK_DATA_DIR` | `./var` | Database, password file, log |
 | `MODELCHECK_FRONTEND_DIR` | `./frontend/dist` | The built page the server hands out |
 | `MODELCHECK_HOST` | `127.0.0.1` | Listen address |
 | `MODELCHECK_PORT` | `8780` | Listen port |
 | `MODELCHECK_URL_PREFIX` | `/modelcheck` | Path the page answers under (also `base` in `frontend/vite.config.ts`) |
-| `OPENAI_API_KEY` | (none) | Key for the explanations; else `var/openai_key` (one line) |
+| `MODELCHECK_ENV_FILE` | `./.env` | The file the variables below are read from |
+| `OPENAI_API_KEY` | (none) | Key for the explanations |
 | `MODELCHECK_CHAT_MODEL` | `gpt-5.5` | OpenAI model for the explanations |
 | `MODELCHECK_LLM_DAILY_TOKENS` | `1500000` | Daily token budget for the explanations |
 | `OPEN_METEO_API_KEY` | (none) | Open-Meteo subscription key; empty = free tier |
+| `COPERNICUSMARINE_SERVICE_USERNAME`, `COPERNICUSMARINE_SERVICE_PASSWORD` | (none) | Copernicus Marine account, read by the `copernicusmarine` toolbox; the service needs no login (the in situ files are public over HTTPS) |
 
 Without an OpenAI key the explanation button stays off; everything else
 works.
@@ -199,11 +214,14 @@ Rebuild it now and then; station lists change slowly.
 2. Run:
 
 ```bash
-uv run --no-project --with shapely --with pyshp python backend/tools/build_stations.py \
-    path/to/GSHHS_shp/h/GSHHS_h_L1.shp
+uv run --no-project --with shapely --with pyshp --with netcdf4 \
+    python backend/tools/build_stations.py path/to/GSHHS_shp/h/GSHHS_h_L1.shp
 ```
 
-The path can also be given in `MODELCHECK_GSHHG`.
+The path can also be given in `MODELCHECK_GSHHG`. The run reads the
+Copernicus index (about 40 MB) and the newest file of every moored platform
+(for its name), so it takes several minutes. Platforms NDBC already serves
+are left to NDBC.
 
 ## Data sources and licences
 
@@ -211,11 +229,13 @@ The path can also be given in `MODELCHECK_GSHHG`.
 | --- | --- | --- |
 | [aviationweather.gov](https://aviationweather.gov/) (NOAA) | METAR reports of airports | US public domain |
 | [NDBC](https://www.ndbc.noaa.gov/) (NOAA) | Buoys and coastal stations | US public domain |
+| [Copernicus Marine Service](https://marine.copernicus.eu/) | Moored buoys and platforms worldwide (In Situ TAC, global near-real-time product) | Free with attribution: "Generated using E.U. Copernicus Marine Service Information" |
 | [Open-Meteo](https://open-meteo.com/) | Forecasts, previous runs, marine models | Data CC BY 4.0; free tier for non-commercial use |
 | WeatherNext 3 (Google) | AI ensemble forecast | Google's terms; only times at least 1 h old are shown |
 | [GSHHG](https://www.soest.hawaii.edu/pwessel/gshhg/) | Coastline for the station list | LGPL |
 | [MapLibre GL JS](https://maplibre.org/) | Map | BSD-3-Clause |
 | OpenStreetMap tiles | Map background | ODbL, © OpenStreetMap contributors |
+| [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) | Satellite background (switch on the map) | Attribution required; Esri's terms tie commercial production use to an ArcGIS account. Provider set in `frontend/src/config.ts` |
 
 This is not a navigation forecast. For safety decisions use official
 forecasts and warnings.

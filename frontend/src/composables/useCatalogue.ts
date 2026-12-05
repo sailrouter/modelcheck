@@ -8,7 +8,6 @@ import { fetchStations, type Method, type StationSummary, type VariableDef } fro
 const stations = shallowRef<StationSummary[]>([]);
 // Ids collected continuously, most recently viewed first.
 const tracked = ref<string[]>([]);
-const regions = ref<string[]>([]);
 const buckets = ref<number[][]>([]);
 // Hours a model needs before it gets a score (server MIN_OBS_FOR_SCORE).
 const minObs = ref(0);
@@ -27,7 +26,6 @@ export function useCatalogue() {
     const body = await fetchStations();
     stations.value = body.stations;
     tracked.value = body.tracked;
-    regions.value = body.regions;
     buckets.value = body.lead_buckets_h;
     minObs.value = body.min_obs;
     chatAvailable.value = body.chat_available;
@@ -50,7 +48,7 @@ export function useCatalogue() {
   }
 
   return {
-    stations, stationsById, tracked, regions, buckets, minObs, chatAvailable, method, variables,
+    stations, stationsById, tracked, buckets, minObs, chatAvailable, method, variables,
     loadCatalogue, markViewed, dropStation,
   };
 }

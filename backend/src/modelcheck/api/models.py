@@ -23,6 +23,7 @@ class StationSummary(BaseModel):
     lon: float
     kind: str
     region: str
+    source: str
 
 
 class VariableDef(BaseModel):
@@ -51,7 +52,6 @@ class Method(BaseModel):
 class StationList(BaseModel):
     stations: list[StationSummary]
     tracked: list[str]
-    regions: list[str]
     lead_buckets_h: list[list[int]]
     min_obs: int
     chat_available: bool
@@ -107,6 +107,18 @@ class Cell(BaseModel):
 class ModelCells(BaseModel):
     station: str
     cells: dict[str, Cell]
+
+
+class RecentStation(BaseModel):
+    """A station someone viewed lately, and when (UNIX seconds)."""
+
+    id: str
+    name: str
+    viewed: int
+
+
+class Recent(BaseModel):
+    stations: list[RecentStation]
 
 
 class TrackRequest(BaseModel):

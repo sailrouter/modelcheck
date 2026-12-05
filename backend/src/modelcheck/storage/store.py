@@ -338,22 +338,25 @@ def has_gusts(station: str) -> bool:
     return row is not None
 
 
+# Every measured hour of a station, wind or any other quantity (a wave buoy
+# without an anemometer has only the latter).
+_MEASURED_TIMES_SQL = (
+    "SELECT obs_time FROM observations WHERE station = ?1 AND obs_time >= ?2 "
+    "UNION SELECT obs_time FROM obs_values WHERE station = ?1 AND obs_time >= ?2"
+)
+
+
 def first_observation(station: str) -> int | None:
-    """Time of the station's oldest stored observation, or None."""
+    """Time of the station's oldest stored measurement, or None."""
     with _db() as conn:
-        row = conn.execute(
-            "SELECT MIN(obs_time) FROM observations WHERE station = ?", (station,)
-        ).fetchone()
+        row = conn.execute(f"SELECT MIN(obs_time) FROM ({_MEASURED_TIMES_SQL})", (station, 0)).fetchone()  # noqa: S608 (fixed SQL)
     return row[0] if row and row[0] is not None else None
 
 
 def observation_times(station: str, since: int) -> list[int]:
-    """Times of the station's stored wind observations from `since` on, oldest first."""
+    """Times of the station's stored measurements from `since` on, oldest first."""
     with _db() as conn:
-        rows = conn.execute(
-            "SELECT obs_time FROM observations WHERE station = ? AND obs_time >= ? ORDER BY obs_time",
-            (station, since),
-        ).fetchall()
+        rows = conn.execute(f"{_MEASURED_TIMES_SQL} ORDER BY obs_time", (station, since)).fetchall()
     return [r[0] for r in rows]
 
 

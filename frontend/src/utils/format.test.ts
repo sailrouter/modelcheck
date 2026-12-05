@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { VariableDef } from "../api/client";
-import { fmt, hourOfDay, signedValue, skillText, timeLabel, utcText, valueText, withUnit } from "./format";
+import { agoText, fmt, hourOfDay, signedValue, skillText, timeLabel, utcText, valueText, withUnit } from "./format";
 
 const WAVES: VariableDef = { id: "wave_height", label: "Wave height", unit: "m", kind: "scalar", decimals: 1, from_zero: true };
 const TEMP: VariableDef = { id: "temperature", label: "Air", unit: "°C", kind: "scalar", decimals: 1, from_zero: false };
@@ -11,6 +11,15 @@ describe("format", () => {
     expect(withUnit("12", "kn")).toBe("12 kn");
     expect(withUnit("75", "°")).toBe("75°");
     expect(valueText(21.34, TEMP)).toBe("21.3°C");
+  });
+
+  it("says how long ago, in the page language", () => {
+    const now = 1_000_000;
+    expect(agoText(now - 10, now, "en")).toBe("now");
+    expect(agoText(now - 5 * 60, now, "en")).toBe("5 minutes ago");
+    expect(agoText(now - 3 * 3600, now, "en")).toBe("3 hours ago");
+    expect(agoText(now - 86400, now, "en")).toBe("yesterday");
+    expect(agoText(now - 2 * 3600, now, "de")).toBe("vor 2 Stunden");
   });
 
   it("writes a dash for no number", () => {

@@ -14,12 +14,11 @@ from modelcheck.collect.sources import open_meteo
 from modelcheck.engine import model_info
 from modelcheck.engine.catalogue import (
     CURATED,
-    REGIONS,
-    SOURCE_NDBC,
     STATIONS,
     Model,
     Station,
     marine_models_for,
+    measures_marine,
     models_for,
     station,
 )
@@ -53,17 +52,28 @@ def stations_body() -> dict[str, Any]:
         # Stations found silent (no measurements for a week) are left out.
         "stations": [
             {"id": s.id, "name": s.name, "lat": s.lat, "lon": s.lon, "kind": s.kind,
-             "region": s.region}
+             "region": s.region, "source": s.source}
             for s in STATIONS if s.id not in silent
         ],
         "tracked": [sid for sid, _seen in store.tracked()],
-        "regions": [name for name, _box in REGIONS],
         "lead_buckets_h": [list(b) for b in config.LEAD_BUCKETS_H],
         "min_obs": config.MIN_OBS_FOR_SCORE,
         "chat_available": chat.available(),
         "variables": variable_defs(),
         "method": method_body(),
     }
+
+
+def recent_body() -> dict[str, Any]:
+    """The RECENT_COUNT stations viewed last, by anyone, most recent first."""
+    out: list[dict[str, Any]] = []
+    for sid, seen in store.tracked():
+        s = station(sid)
+        if s is not None:
+            out.append({"id": s.id, "name": s.name, "viewed": seen})
+        if len(out) == config.RECENT_COUNT:
+            break
+    return {"stations": out}
 
 
 def station_body(s: Station, lang: str = config.DEFAULT_LANGUAGE) -> dict[str, Any]:
@@ -129,13 +139,13 @@ def _cell_body(s: Station, cell: tuple[float, float, float | None]) -> dict[str,
 
 def all_models_for(s: Station) -> list[Model]:
     """The atmospheric models, plus the marine ones where waves are measured."""
-    marine = marine_models_for(s) if s.source == SOURCE_NDBC else []
+    marine = marine_models_for(s) if measures_marine(s) else []
     return models_for(s) + marine
 
 
 def elevation_of(s: Station) -> float | None:
     """Site height above sea level: the catalogue's, else the one read from
-    the NDBC station page."""
+    the NDBC station page (Copernicus platforms: at sea, 0 in the catalogue)."""
     if s.elevation_m is not None:
         return s.elevation_m
     return store.station_elevation(s.id)

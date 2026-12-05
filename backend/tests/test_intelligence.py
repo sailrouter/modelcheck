@@ -73,7 +73,6 @@ class GuardrailTest(StoreTestCase):
 
 class WithoutKeyTest(StoreTestCase):
     def test_without_a_key_the_explanation_says_so(self) -> None:
-        config.OPENAI_KEY_FILE.unlink(missing_ok=True)
         intelligence.explain_cache.clear()
         with self.assertRaises(ServiceError) as caught:
             intelligence.explain("LDRI", _SELECTION, "en", "198.51.100.1")

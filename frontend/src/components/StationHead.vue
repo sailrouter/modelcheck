@@ -2,7 +2,7 @@
 // The station being looked at: name, code and its facts in one line.
 import { computed } from "vue";
 
-import { STANDARD_HEIGHT_M } from "../config";
+import { SOURCE_COPERNICUS, STANDARD_HEIGHT_M } from "../config";
 import { useCatalogue } from "../composables/useCatalogue";
 import { useSelection } from "../composables/useSelection";
 import { useText } from "../composables/useText";
@@ -12,10 +12,11 @@ const { station } = useSelection();
 const { tracked } = useCatalogue();
 
 const facts = computed(() => {
-  // Kind · country · sea area · position · height · distance from the sea · anemometer.
+  // Kind · data source (Copernicus) · country · sea area · position · height · distance from the sea · anemometer.
   const s = station.value;
   if (!s) return "";
   const parts = [kindText(s.kind)];
+  if (s.source === SOURCE_COPERNICUS) parts.push(t("station.copernicus"));
   const country = countryName(s.country);
   if (country) parts.push(country);
   parts.push(regionText(s.region), coordText(s.lat, s.lon));

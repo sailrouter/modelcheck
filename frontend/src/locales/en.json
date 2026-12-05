@@ -8,6 +8,7 @@
     "resizeTitle": "Drag to resize",
     "resizeLeftAria": "Drag to resize the left pane",
     "resizeListAria": "Drag to resize the list and the chart",
+    "resizeStationAria": "Drag to resize the station and the local situation",
     "loading": "loading"
   },
   "header": {
@@ -28,15 +29,21 @@
     "closeTitle": "Back to the small map (Esc)",
     "expand": "⤢ Map of all stations",
     "expandTitle": "Show every station on a large map",
+    "enlargeTitle": "Click the map to enlarge it, centred on this station",
     "aria": "Map of the stations",
-    "all": "All",
-    "tracked": "tracked"
+    "tracked": "tracked",
+    "kinds": "Kind",
+    "sources": "Provider",
+    "source": { "metar": "Airports (METAR, NOAA)", "ndbc": "NOAA NDBC", "copernicus": "Copernicus Marine" },
+    "filterTitle": "Show or hide these stations on the map",
+    "background": { "aria": "Map background", "streets": "Map", "satellite": "Satellite" }
   },
   "kind": {
     "airport": "airport",
     "buoy": "buoy",
     "fixed": "coastal station",
-    "oilrig": "platform"
+    "oilrig": "platform",
+    "moored": "moored buoy or platform"
   },
   "region": {
     "Adriatic": "Adriatic",
@@ -77,6 +84,7 @@
     "aboveSeaLevel": "{m} m above sea level",
     "fromSea": "{km} km from the sea",
     "atSea": "at sea",
+    "copernicus": "data: Copernicus Marine",
     "anemometer": "anemometer {m} m above the sea, brought to 10 m",
     "trackedBadge": "tracked",
     "openFailed": "Could not open the station: {error}",
@@ -89,7 +97,8 @@
       "airport": "Airport, {km} km from the sea.",
       "buoy": "Moored buoy at sea ({owner}).",
       "fixed": "Coastal station ({owner}), {km} km from the sea.",
-      "oilrig": "Offshore platform ({owner})."
+      "oilrig": "Offshore platform ({owner}).",
+      "moored": "Moored buoy or platform at sea ({owner}); data from Copernicus Marine."
     },
     "station": {
       "LDRI": "On Krk, a few hundred metres from the sea; open to the bora.",
@@ -312,7 +321,9 @@
     "station": "Station",
     "comparison": "Comparison",
     "lead": "Forecast made ahead",
-    "share": "Share"
+    "recent": "Recently viewed",
+    "recentHint": "The stations anyone opened last.",
+    "recentEmpty": "No station viewed yet."
   },
   "about": {
     "link": "About",
@@ -329,8 +340,10 @@
       "openMeteo": "weather and wave forecasts, past model runs and the models' grid cells. Weather data by Open-Meteo.com, CC BY 4.0.",
       "weatherNext": "AI ensemble forecast, © 2024-2026 Google LLC. Only times at least one hour in the past are shown.",
       "osm": "map tiles, © OpenStreetMap contributors (ODbL).",
+      "esri": "satellite imagery, © Esri, Maxar, Earthstar Geographics and the GIS User Community.",
       "maplibre": "the map library (BSD licence).",
-      "gshhg": "the coastline used to pick stations near the sea (LGPL)."
+      "gshhg": "the coastline used to pick stations near the sea (LGPL).",
+      "copernicus": "moored buoys and platforms worldwide (In Situ TAC, near real time); their data arrive hours to a day late. Generated using E.U. Copernicus Marine Service Information."
     },
     "intelligence": "The station descriptions and the local-situation explanations are written by SR.Intelligence from the numbers on the page.",
     "notForecast": "Model check is not a navigation forecast. For safety decisions use official forecasts and warnings.",
@@ -349,10 +362,6 @@
     "sciTitle": "Confidence intervals, significance-based ranks, RMSE, correlation, skill, analysis charts, method and data export."
   },
   "share": {
-    "copy": "Copy link",
-    "copyTitle": "Copy a link that opens this station with the same value, period, lead time and view.",
-    "copied": "Copied",
-    "copyFailed": "Link is in the address bar",
     "csvScores": "Scores CSV",
     "csvScoresTitle": "Download every lead time's scores as a CSV file.",
     "csvData": "Data CSV",
@@ -401,7 +410,7 @@
     "title": "Method",
     "close": "Close (Esc)",
     "sample": "Period {period} · up to {hours} hours compared · last update {updated}",
-    "sources": "Measurements: METAR reports of airports (aviationweather.gov) and NDBC buoys and coastal stations (ndbc.noaa.gov). Forecasts: the models' saved runs via Open-Meteo, and its archive of past runs.",
+    "sources": "Measurements: METAR reports of airports (aviationweather.gov), NDBC buoys and coastal stations (ndbc.noaa.gov), and moored buoys and platforms of Copernicus Marine (marine.copernicus.eu). Forecasts: the models' saved runs via Open-Meteo, and its archive of past runs.",
     "matching": "A forecast for a full hour is compared with the station's report within ±{tol} min of that hour, and only if the forecast was made before the measurement.",
     "height": "Wind measured at another height is brought to 10 m with a logarithmic profile over the sea (roughness length {z0} m).",
     "delay": "Only hours at least {delay} h in the past are shown.",

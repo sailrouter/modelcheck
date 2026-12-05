@@ -1,7 +1,7 @@
 // Numbers and times as the page writes them.
 
 import type { VariableDef } from "../api/client";
-import { DAY_S, MS_PER_S, PERCENT, SCI_MAX_DECIMALS } from "../config";
+import { DAY_S, HOUR_S, MINUTE_S, MS_PER_S, PERCENT, RECENT_NOW_S, SCI_MAX_DECIMALS } from "../config";
 
 export function isMissing(value: number | null | undefined): value is null | undefined {
   return value === null || value === undefined;
@@ -54,6 +54,16 @@ export function timeLabel(time: number, step: number): string {
   // A time axis label: the date, with the hour when lines are closer than a day.
   const iso = new Date(time * MS_PER_S).toISOString();
   return step >= DAY_S ? iso.slice(5, 10) : `${iso.slice(5, 10)} ${iso.slice(11, 13)}h`;
+}
+
+export function agoText(time: number, now: number, locale: string): string {
+  // "now", "5 minutes ago", "3 hours ago", "yesterday" in the page language.
+  const ago = Math.max(0, now - time);
+  const words = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (ago < RECENT_NOW_S) return words.format(0, "second");
+  if (ago < HOUR_S) return words.format(-Math.floor(ago / MINUTE_S), "minute");
+  if (ago < DAY_S) return words.format(-Math.floor(ago / HOUR_S), "hour");
+  return words.format(-Math.floor(ago / DAY_S), "day");
 }
 
 export function hourOfDay(hour: number): string {

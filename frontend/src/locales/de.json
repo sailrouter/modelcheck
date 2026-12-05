@@ -8,6 +8,7 @@
     "resizeTitle": "Ziehen, um die Größe zu ändern",
     "resizeLeftAria": "Ziehen, um die Breite des linken Bereichs zu ändern",
     "resizeListAria": "Ziehen, um die Höhe von Liste und Diagramm zu ändern",
+    "resizeStationAria": "Ziehen, um die Höhe von Station und lokaler Lage zu ändern",
     "loading": "lädt"
   },
   "header": {
@@ -28,15 +29,21 @@
     "closeTitle": "Zurück zur kleinen Karte (Esc)",
     "expand": "⤢ Karte aller Stationen",
     "expandTitle": "Alle Stationen auf einer großen Karte zeigen",
+    "enlargeTitle": "Ein Klick vergrößert die Karte, mit dieser Station in der Mitte",
     "aria": "Karte der Stationen",
-    "all": "Alle",
-    "tracked": "beobachtet"
+    "tracked": "beobachtet",
+    "kinds": "Art",
+    "sources": "Anbieter",
+    "source": { "metar": "Flughäfen (METAR, NOAA)", "ndbc": "NOAA NDBC", "copernicus": "Copernicus Marine" },
+    "filterTitle": "Diese Stationen auf der Karte zeigen oder ausblenden",
+    "background": { "aria": "Kartenhintergrund", "streets": "Karte", "satellite": "Satellit" }
   },
   "kind": {
     "airport": "Flughafen",
     "buoy": "Boje",
     "fixed": "Küstenstation",
-    "oilrig": "Plattform"
+    "oilrig": "Plattform",
+    "moored": "verankerte Boje oder Plattform"
   },
   "region": {
     "Adriatic": "Adria",
@@ -77,6 +84,7 @@
     "aboveSeaLevel": "{m} m über dem Meer",
     "fromSea": "{km} km vom Meer",
     "atSea": "auf See",
+    "copernicus": "Daten: Copernicus Marine",
     "anemometer": "Windmesser {m} m über dem Meer, auf 10 m umgerechnet",
     "trackedBadge": "beobachtet",
     "openFailed": "Die Station konnte nicht geöffnet werden: {error}",
@@ -89,7 +97,8 @@
       "airport": "Flughafen, {km} km vom Meer.",
       "buoy": "Verankerte Boje auf See ({owner}).",
       "fixed": "Küstenstation ({owner}), {km} km vom Meer.",
-      "oilrig": "Offshore-Plattform ({owner})."
+      "oilrig": "Offshore-Plattform ({owner}).",
+      "moored": "Verankerte Boje oder Plattform auf See ({owner}); Daten von Copernicus Marine."
     },
     "station": {
       "LDRI": "Auf Krk, wenige hundert Meter vom Meer; offen für die Bora.",
@@ -312,7 +321,9 @@
     "station": "Station",
     "comparison": "Vergleich",
     "lead": "Vorhersage im Voraus",
-    "share": "Teilen"
+    "recent": "Zuletzt angesehen",
+    "recentHint": "Die Stationen, die zuletzt jemand geöffnet hat.",
+    "recentEmpty": "Noch keine Station angesehen."
   },
   "about": {
     "link": "Über",
@@ -329,8 +340,10 @@
       "openMeteo": "Wetter- und Wellenvorhersagen, frühere Modellläufe und die Gitterzellen der Modelle. Wetterdaten von Open-Meteo.com, CC BY 4.0.",
       "weatherNext": "KI-Ensemblevorhersage, © 2024-2026 Google LLC. Es werden nur Zeiten gezeigt, die mindestens eine Stunde zurückliegen.",
       "osm": "Kartenkacheln, © OpenStreetMap-Mitwirkende (ODbL).",
+      "esri": "Satellitenbilder, © Esri, Maxar, Earthstar Geographics und die GIS User Community.",
       "maplibre": "die Kartenbibliothek (BSD-Lizenz).",
-      "gshhg": "die Küstenlinie, mit der Stationen nahe am Meer ausgewählt werden (LGPL)."
+      "gshhg": "die Küstenlinie, mit der Stationen nahe am Meer ausgewählt werden (LGPL).",
+      "copernicus": "verankerte Bojen und Plattformen weltweit (In Situ TAC, nahezu Echtzeit); ihre Daten kommen Stunden bis einen Tag verspätet. Generated using E.U. Copernicus Marine Service Information."
     },
     "intelligence": "Die Stationsbeschreibungen und die Erklärungen der örtlichen Lage schreibt SR.Intelligence aus den Zahlen auf der Seite.",
     "notForecast": "Model check ist keine Vorhersage für die Navigation. Für Sicherheitsentscheidungen gelten die offiziellen Vorhersagen und Warnungen.",
@@ -349,10 +362,6 @@
     "sciTitle": "Konfidenzintervalle, Ränge nach Signifikanz, RMSE, Korrelation, Skill, Analysediagramme, Methode und Datenexport."
   },
   "share": {
-    "copy": "Link kopieren",
-    "copyTitle": "Einen Link kopieren, der diese Station mit demselben Wert, Zeitraum, derselben Vorlaufzeit und Ansicht öffnet.",
-    "copied": "Kopiert",
-    "copyFailed": "Link steht in der Adresszeile",
     "csvScores": "Bewertungen CSV",
     "csvScoresTitle": "Die Bewertungen aller Vorlaufzeiten als CSV-Datei herunterladen.",
     "csvData": "Daten CSV",
@@ -401,7 +410,7 @@
     "title": "Methode",
     "close": "Schließen (Esc)",
     "sample": "Zeitraum {period} · bis zu {hours} Stunden verglichen · letzte Aktualisierung {updated}",
-    "sources": "Messungen: METAR-Meldungen von Flughäfen (aviationweather.gov) sowie NDBC-Bojen und Küstenstationen (ndbc.noaa.gov). Vorhersagen: die gespeicherten Läufe der Modelle über Open-Meteo und dessen Archiv früherer Läufe.",
+    "sources": "Messungen: METAR-Meldungen von Flughäfen (aviationweather.gov), NDBC-Bojen und Küstenstationen (ndbc.noaa.gov) sowie verankerte Bojen und Plattformen von Copernicus Marine (marine.copernicus.eu). Vorhersagen: die gespeicherten Läufe der Modelle über Open-Meteo und dessen Archiv früherer Läufe.",
     "matching": "Eine Vorhersage für eine volle Stunde wird mit der Meldung der Station innerhalb von ±{tol} min um diese Stunde verglichen, und nur wenn die Vorhersage vor der Messung gemacht wurde.",
     "height": "In anderer Höhe gemessener Wind wird mit einem logarithmischen Profil über dem Meer auf 10 m umgerechnet (Rauigkeitslänge {z0} m).",
     "delay": "Es werden nur Stunden gezeigt, die mindestens {delay} h zurückliegen.",

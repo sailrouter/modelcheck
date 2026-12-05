@@ -27,7 +27,8 @@ class CatalogueTest(unittest.TestCase):
 
 class WorldCatalogueTest(unittest.TestCase):
     def test_world_list_with_curated_stations_on_top(self) -> None:
-        # Only stations that really report (build_stations.py): about 1,350 in December 2026.
+        # Only stations that really report (build_stations.py): about 1,880 in December 2026,
+        # 510 of them Copernicus Marine platforms.
         self.assertGreater(len(catalogue.STATIONS), 1000)
         self.assertIsNone(station("LGSY"))  # Skyros air base: publishes no METAR
         pula = station("LDPL")  # 3 km inland: dropped by the filter, kept as curated
@@ -49,6 +50,18 @@ class WorldCatalogueTest(unittest.TestCase):
         self.assertEqual(catalogue.region_of(43.5, 16.3), "Adriatic")
         self.assertEqual(catalogue.region_of(16.4, -63.2), "Caribbean")
         self.assertEqual(catalogue.region_of(-60.0, 0.0), catalogue.REGION_OTHER)
+
+    def test_a_copernicus_platform_from_the_world_list(self) -> None:
+        row: dict[str, object] = {
+            "id": "HERAKLION", "name": "Heraklion", "lat": 35.434, "lon": 25.079, "source": "copernicus",
+            "kind": "moored", "operator": "HCMR", "elevation_m": 0.0, "file": "MO_TS_MO_HERAKLION",
+            "wind": False}
+        s = catalogue._from_world(row)  # pyright: ignore[reportPrivateUsage]
+        self.assertEqual((s.file_stem, s.has_wind, s.height_m), ("MO_TS_MO_HERAKLION", False, 4.0))
+        self.assertEqual(s.map_half_span_deg, catalogue.MAP_SPAN_BUOY_DEG)
+        self.assertTrue(catalogue.measures_marine(s))
+        self.assertEqual(catalogue.primary_variable(s), "wave_height")
+        self.assertEqual(catalogue.primary_variable(STATION), "wind")
 
     def test_generated_buoys_default_to_four_metres(self) -> None:
         buoys = [s for s in catalogue.STATIONS if s.kind == catalogue.KIND_BUOY]

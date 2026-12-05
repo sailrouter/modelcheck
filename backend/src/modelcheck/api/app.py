@@ -22,8 +22,9 @@ from modelcheck.storage import store
 TITLE = "Model check"
 
 
-def create_app(guard: Guard, run_collector: bool = True) -> FastAPI:
-    """The application, protected by `guard`. Tests leave the collector off."""
+def create_app(guard: Guard | None, run_collector: bool = True) -> FastAPI:
+    """The application, protected by `guard` (None: open, for development
+    and the schema export). Tests leave the collector off."""
     app = FastAPI(title=TITLE, lifespan=_with_collector if run_collector else _without_collector,
                   docs_url=None, redoc_url=None, openapi_url=f"{config.URL_PREFIX}/api/openapi.json")
     app.state.guard = guard
@@ -55,9 +56,10 @@ async def _without_collector(_app: FastAPI) -> AsyncIterator[None]:
 
 
 async def basic_auth(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-    """Every request, the page and its files included, needs the password."""
-    guard: Guard = request.app.state.guard
-    if not guard.allows(request.headers.get("authorization")):
+    """Every request, the page and its files included, needs the password
+    (unless the app runs without a guard)."""
+    guard: Guard | None = request.app.state.guard
+    if guard is not None and not guard.allows(request.headers.get("authorization")):
         return Response(status_code=HTTPStatus.UNAUTHORIZED,
                         headers={"WWW-Authenticate": f'Basic realm="{config.AUTH_REALM}", charset="UTF-8"'})
     response = await call_next(request)

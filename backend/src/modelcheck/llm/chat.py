@@ -53,9 +53,10 @@ the forecast direction lies clockwise of the measured one (veered, to the \
 right when you face the wind or the waves), negative counter-clockwise \
 (backed, to the left).
 
-Waves are measured only at NDBC buoys and compared with wave models (ECMWF \
-WAM, MFWAM, GFS-Wave, DWD GWAM/EWAM). The buoy's period is the average \
-period, compared with the models' mean wave period. Water temperature is \
+Waves are measured only at buoys and platforms (NDBC, and Copernicus Marine \
+for source "copernicus") and compared with wave models (ECMWF WAM, MFWAM, \
+GFS-Wave, DWD GWAM/EWAM). The measured period is an average or mean period, \
+compared with the models' mean wave period. Water temperature is \
 compared with one ocean model only, so there is no real ranking there. \
 Airport pressure is QNH where no sea-level pressure is reported; at a low \
 coastal airport the two are close.
@@ -83,7 +84,9 @@ IFS is read at 45.0 N 14.75 E, over the Kvarner).
 in bora than the mean wind is.
 - Station kinds: "airport" (METAR, 10 m mast), "buoy" (moored at sea: the \
 truest open-water measurement), "fixed" (pier, lighthouse, harbour or coastal \
-mast), "oilrig" (offshore platform, often 30-60 m up). Wind measured at any \
+mast), "oilrig" (offshore platform, often 30-60 m up), "moored" (a buoy or \
+offshore platform from Copernicus Marine, the European ocean service; some \
+measure waves only). Wind measured at any \
 height other than 10 m is brought to 10 m with a log profile (a buoy at 4 m \
 about +9 %, a platform at 50 m about -15 %); that is an estimate in itself.
 - Caribbean: the trade wind (mostly E to NE, stronger in winter, the \
@@ -117,7 +120,8 @@ well and why, for the quantity in DATA.quantity."""
 DESCRIBE_PROMPT = """\
 You write a short description of where a weather station stands, for \
 sailors comparing weather models with its measurements. STATION gives its \
-name, code, kind (airport, buoy, fixed coastal station, oilrig), position, \
+name, code, kind (airport, buoy, fixed coastal station, oilrig, moored buoy or \
+platform), position, \
 distance from the sea, height above sea level, country code and operator.
 
 Write two or three plain sentences in the language named in LANGUAGE: where it is (island, bay, \
@@ -131,16 +135,8 @@ numbers that are not in STATION.
 
 
 def api_key() -> str | None:
-    """The OpenAI key: environment, then data/openai_key. None when neither
-    holds one."""
-    key = os.environ.get(config.OPENAI_KEY_ENV, "").strip()
-    if key:
-        return key
-    if config.OPENAI_KEY_FILE.exists():
-        key = config.OPENAI_KEY_FILE.read_text().strip()
-        if key:
-            return key
-    return None
+    """The OpenAI key from the environment (.env), None when it is unset."""
+    return os.environ.get(config.OPENAI_KEY_ENV, "").strip() or None
 
 
 def available() -> bool:

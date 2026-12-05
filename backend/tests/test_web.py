@@ -65,3 +65,9 @@ class RetryTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             web.get_json("https://example.org/a", {})
         self.assertEqual(len(_URLOPEN_CALLS), 1)
+
+    def test_a_missing_file_is_none(self) -> None:
+        error = urllib.error.HTTPError("https://example.org/f.nc", 404, "Not Found", None, None)  # type: ignore[arg-type]
+        _URLOPEN_FAILURES.append(error)
+        self.assertIsNone(web.get_file("https://example.org/f.nc"))
+        self.assertEqual(web.get_file("https://example.org/f.nc"), b'{"ok": true}')

@@ -61,7 +61,7 @@ export function useSelection() {
       if (!track.silent) catalogue.markViewed(id);
       detail.value = body;
       if (body.silent) catalogue.dropStation(id);
-      if (!body.variables.includes(variable.value)) variable.value = VAR_WIND;
+      if (!body.variables.includes(variable.value)) variable.value = body.variables[0] ?? VAR_WIND;
       if (track.loading) loadingStarted.value += 1;
     } catch (err) {
       openError.value = err instanceof ApiError ? err.code : String(err);

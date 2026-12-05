@@ -21,6 +21,8 @@ export type Series = Schemas["Series"];
 export type SeriesPoint = Schemas["SeriesPoint"];
 export type Status = Schemas["Status"];
 export type Track = Schemas["Track"];
+export type Recent = Schemas["Recent"];
+export type RecentStation = Schemas["RecentStation"];
 export type Explanation = Schemas["Explanation"];
 export type Description = Schemas["Description"];
 export type ExplainRequest = Schemas["ExplainRequest"];
@@ -88,6 +90,10 @@ export function fetchModelCells(station: string): Promise<ModelCells> {
 
 export function fetchStatus(): Promise<Status> {
   return getJson<Status>("status");
+}
+
+export function fetchRecent(): Promise<Recent> {
+  return getJson<Recent>("recent");
 }
 
 export function postTrack(station: string): Promise<Track> {

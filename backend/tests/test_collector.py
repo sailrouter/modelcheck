@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import time
 import unittest
+from dataclasses import replace
 
-from helpers import HOUR, StoreTestCase, empty_get_json, failing_get_json
+from helpers import HOUR, STATION, StoreTestCase, empty_get_json, failing_get_json
 
 from modelcheck import config
 from modelcheck.collect import collector, progress
 from modelcheck.collect.sources import web
 from modelcheck.collect.sources.batch import SOURCE_ARCHIVE
-from modelcheck.engine.catalogue import station
+from modelcheck.engine.catalogue import SOURCE_COPERNICUS, station
 from modelcheck.service import stations
 from modelcheck.storage import store
 from modelcheck.storage.store import Forecast, Observation
@@ -63,6 +64,17 @@ class MissingDataTest(StoreTestCase):
         now = int(time.time())
         _complete("LDSP", now, now - 8 * 86400)
         self.assertEqual(collector.missing_since(s, now), now - config.METAR_BACKFILL_HOURS * HOUR)
+
+    def test_a_late_copernicus_day_is_no_hole_yet(self) -> None:
+        s = replace(STATION, id="CMTEST", source=SOURCE_COPERNICUS)
+        now = int(time.time())
+        store.set_loaded(s.id, now - 3 * 86400)
+        # Measurements end 20 h ago: within the platform's delivery delay.
+        _complete(s.id, now - 20 * HOUR, now - 3 * 86400)
+        store.insert_forecasts([Forecast(s.id, "om_a", now - HOUR, now + HOUR, 2.0, 9.0, None, None,
+                                         SOURCE_ARCHIVE)])
+        self.assertIsNone(collector.missing_since(s, now))
+        self.assertIsNotNone(collector.missing_since(replace(s, source="metar"), now))
 
     def test_stale_forecasts_count_as_missing(self) -> None:
         s = station("LDSP")

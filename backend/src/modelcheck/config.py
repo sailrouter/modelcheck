@@ -2,7 +2,8 @@
 
 Every tunable value lives here. Environment variables (MODELCHECK_*)
 override the paths, the listen address and the port, so the same code runs
-on a laptop and on a server under systemd without edits.
+on a laptop and on a server under systemd without edits. Secrets and
+per-machine values come from the .env file in the repository root.
 """
 
 from __future__ import annotations
@@ -10,12 +11,19 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # --- Where things live -------------------------------------------------
 
 # backend/src/modelcheck/config.py -> the repository root, three levels up.
 REPO_ROOT = Path(__file__).resolve().parents[3]
+# Secrets and per-machine settings (gitignored, owner-readable only). Read
+# before anything below; a variable already set in the environment wins.
+# MODELCHECK_ENV_FILE points elsewhere (the tests point it at nothing).
+ENV_FILE = Path(os.environ.get("MODELCHECK_ENV_FILE", str(REPO_ROOT / ".env")))
+load_dotenv(ENV_FILE)
 BACKEND_DIR = REPO_ROOT / "backend"
-# Runtime data: SQLite database, password file, log, OpenAI key. The whole
+# Runtime data: SQLite database, password file, log. The whole
 # folder is gitignored and never deployed.
 DATA_DIR = Path(os.environ.get("MODELCHECK_DATA_DIR", str(REPO_ROOT / "var")))
 DB_FILE = DATA_DIR / "modelcheck.db"
@@ -42,6 +50,10 @@ FORWARDED_IP_HEADER = "X-Real-IP"
 TRUSTED_PROXIES = frozenset({"127.0.0.1", "::1"})
 # Realm shown in the browser's password prompt.
 AUTH_REALM = "SailRouter Model check"
+# Command-line flag of `python -m modelcheck` that skips the password, for
+# `npm run dev`. Refused unless the server listens on one of these addresses.
+DEV_FLAG = "--dev"
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 # --- Languages -------------------------------------------------------------
 # SailRouter's five languages. The page texts live in frontend/src/locales/<code>.json;
@@ -84,6 +96,29 @@ TARGET_HEIGHT_M = 10.0
 SEA_ROUGHNESS_M = 0.0002
 # METAR wind is measured at the standard 10 m.
 METAR_ANEMOMETER_HEIGHT_M = 10.0
+# Copernicus Marine In Situ TAC, global near-real-time product: one NetCDF
+# file per platform and UTC day, public over HTTPS (no login needed for the
+# files). {stem} is the platform's file stem from the catalogue, e.g.
+# GL_TS_MO_6100218; {day} is YYYYMMDD. Data: E.U. Copernicus Marine Service.
+COPERNICUS_FILE_URL = (
+    "https://s3.waw3-1.cloudferro.com/mdl-native-01/native/INSITU_GLO_PHYBGCWAV_DISCRETE_MYNRT_013_030/"
+    "cmems_obs-ins_glo_phybgcwav_mynrt_na_irr_202311/latest/{day}/{stem}_{day}.nc"
+)
+# Times in the files: days since this moment (checked against the file's units).
+COPERNICUS_TIME_UNITS = "days since 1950-01-01T00:00:00Z"
+COPERNICUS_EPOCH_S = -631152000  # 1950-01-01T00:00:00Z as UNIX seconds
+# Quality flags taken: 1 good, 2 probably good (OceanSITES/Copernicus scale).
+COPERNICUS_GOOD_QC = (1, 2)
+# The files store single precision (1.28 reads 1.2799999...); values are
+# rounded to this many decimals, wind directions to whole degrees.
+COPERNICUS_DECIMALS = 3
+# Copernicus platforms deliver hours to a day late (Spain about 3 h, Italy and
+# France about a day, as probed 2026-12-05). The regular measurement turn
+# reads this far back, so data that arrives late is still picked up, and a
+# station only counts as having a hole when its newest measurement is older
+# than COPERNICUS_DELAY_S.
+COPERNICUS_RECENT_HOURS = 48
+COPERNICUS_DELAY_S = 30 * 3600
 # Open-Meteo subscription key (empty = free tier). With a key every
 # Open-Meteo request goes to the customer host of the same endpoint.
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "").strip()
@@ -125,6 +160,9 @@ CATCHUP_FORECAST_GAP_S = FORECAST_INTERVAL_S + 60 * 60
 # (the one seen longest ago goes first). Sized for the free Open-Meteo tier.
 TRACKED_MAX = 50
 TRACKED_EXPIRY_DAYS = 14
+# The settings pane lists the stations viewed last, by anyone (from the
+# tracked stations' last_viewed), this many.
+RECENT_COUNT = 10
 # NDBC keeps 45 days for US stations but only the last 24 hours for many
 # international ones (North Sea platforms). A tracked station whose stored
 # record starts less than this long ago is flagged on the page: its
@@ -160,12 +198,9 @@ SCORE_WINDOW_DAYS_MAX = RETENTION_DAYS
 # --- SR.Intelligence (OpenAI Chat Completions) ------------------------------
 
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
-# The key is looked up in this order; the first one found is used and
-# never copied or logged. No key: explanations and descriptions are off.
-#   1. this environment variable
-#   2. this file (one line; gitignored with the rest of var/), for the server
+# The key comes from this environment variable (normally set in .env); it
+# is never copied or logged. No key: explanations and descriptions are off.
 OPENAI_KEY_ENV = "OPENAI_API_KEY"
-OPENAI_KEY_FILE = DATA_DIR / "openai_key"
 CHAT_MODEL = os.environ.get("MODELCHECK_CHAT_MODEL", "gpt-5.5")
 # gpt-5.5 counts its reasoning against this limit too, so it is set well
 # above the length of the answer itself.

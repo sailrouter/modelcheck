@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/modelcheck/api/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recent */
+        get: operations["get_recent_modelcheck_api_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/modelcheck/api/track": {
         parameters: {
             query?: never;
@@ -275,6 +292,23 @@ export interface components {
             /** Domain */
             domain: number[] | null;
         };
+        /** Recent */
+        Recent: {
+            /** Stations */
+            stations: components["schemas"]["RecentStation"][];
+        };
+        /**
+         * RecentStation
+         * @description A station someone viewed lately, and when (UNIX seconds).
+         */
+        RecentStation: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Viewed */
+            viewed: number;
+        };
         /**
          * Sci
          * @description The scientific view's numbers of one model in one lead bucket.
@@ -435,8 +469,6 @@ export interface components {
             stations: components["schemas"]["StationSummary"][];
             /** Tracked */
             tracked: string[];
-            /** Regions */
-            regions: string[];
             /** Lead Buckets H */
             lead_buckets_h: number[][];
             /** Min Obs */
@@ -461,6 +493,8 @@ export interface components {
             kind: string;
             /** Region */
             region: string;
+            /** Source */
+            source: string;
         };
         /**
          * Status
@@ -722,6 +756,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    get_recent_modelcheck_api_recent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recent"];
                 };
             };
         };

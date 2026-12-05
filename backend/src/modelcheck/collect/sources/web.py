@@ -1,5 +1,5 @@
-"""The HTTP requests every source shares: JSON and text, tried again when
-a transfer breaks off or the server is busy, and Open-Meteo's customer host."""
+"""The HTTP requests every source shares: JSON, text and files, tried again
+when a transfer breaks off or the server is busy, and Open-Meteo's customer host."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http import HTTPStatus
 from typing import Any
 
 from modelcheck import config
@@ -17,24 +18,38 @@ from modelcheck import config
 logger = logging.getLogger("modelcheck")
 
 
-def get_json(url: str, params: dict[str, str], timeout: float = config.HTTP_TIMEOUT_S) -> Any:
-    """GET `url?params` and decode the JSON answer; None for an empty body
-    (aviationweather.gov answers a station without reports with nothing at all).
-    A transfer that breaks off or a busy server (is_transient) is tried
-    again, up to HTTP_TRIES times in all."""
-    full = f"{url}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(full, headers={"User-Agent": config.HTTP_USER_AGENT})  # noqa: S310 (https URLs from config)
+def _read(url: str, timeout: float) -> bytes:
+    """The body of a GET. A transfer that breaks off or a busy server
+    (is_transient) is tried again, up to HTTP_TRIES times in all."""
+    req = urllib.request.Request(url, headers={"User-Agent": config.HTTP_USER_AGENT})  # noqa: S310 (https URLs from config)
     for attempt in range(1, config.HTTP_TRIES + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-                data = resp.read()
-            return json.loads(data) if data.strip() else None
+                return resp.read()
         except Exception as exc:
             if attempt == config.HTTP_TRIES or not is_transient(exc):
                 raise
             logger.warning("%s: %s, try %d of %d", url, type(exc).__name__, attempt + 1, config.HTTP_TRIES)
             time.sleep(config.HTTP_RETRY_PAUSE_S * attempt)
     raise AssertionError("unreachable")  # the loop returns or raises
+
+
+def get_json(url: str, params: dict[str, str], timeout: float = config.HTTP_TIMEOUT_S) -> Any:
+    """GET `url?params` and decode the JSON answer; None for an empty body
+    (aviationweather.gov answers a station without reports with nothing at all)."""
+    data = _read(f"{url}?{urllib.parse.urlencode(params)}", timeout)
+    return json.loads(data) if data.strip() else None
+
+
+def get_file(url: str) -> bytes | None:
+    """GET a file (Copernicus' daily NetCDF files); None when there is none
+    (404: the platform sent nothing that day)."""
+    try:
+        return _read(url, config.HTTP_TIMEOUT_S)
+    except urllib.error.HTTPError as exc:
+        if exc.code == HTTPStatus.NOT_FOUND:
+            return None
+        raise
 
 
 def is_transient(exc: Exception) -> bool:

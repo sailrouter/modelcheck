@@ -16,7 +16,8 @@ import StationCard from "./components/StationCard.vue";
 import StationHead from "./components/StationHead.vue";
 import {
   COL_DEFAULT_LEFT_PX, COL_MAX_LEFT_PX, COL_MIN_LEFT_PX, COL_MIN_RIGHT_PX, COL_STORAGE_KEY, COPYRIGHT_YEAR, PAGE_ABOUT,
-  PAGE_MAIN, PRODUCT, SPLIT_MIN_CHART_PX, SPLIT_MIN_LIST_PX, SPLIT_STORAGE_KEY,
+  PAGE_MAIN, PRODUCT, SPLIT_MIN_CHART_PX, SPLIT_MIN_EXPLAIN_PX, SPLIT_MIN_LIST_PX, SPLIT_MIN_STATION_PX,
+  SPLIT_STORAGE_KEY, STATION_SPLIT_STORAGE_KEY,
 } from "./config";
 import { usePage } from "./composables/usePage";
 import { useCatalogue } from "./composables/useCatalogue";
@@ -73,11 +74,27 @@ watch(locale, () => { document.title = `${t("app.title")} · SailRouter`; }, { i
 
 // --- Resizable panes ---------------------------------------------------------------
 const main = ref<HTMLElement | null>(null);
+const leftCol = ref<HTMLElement | null>(null);
 const rightCol = ref<HTMLElement | null>(null);
 const leftWidth = useStoredNumber(COL_STORAGE_KEY);
 const listHeight = useStoredNumber(SPLIT_STORAGE_KEY);
+const stationHeight = useStoredNumber(STATION_SPLIT_STORAGE_KEY);
 const mainStyle = computed(() => ({ "--left-w": `${leftWidth.value ?? COL_DEFAULT_LEFT_PX}px` }));
-const listStyle = computed(() => (listHeight.value === null ? {} : { flex: "none", height: `${listHeight.value}px` }));
+const listStyle = computed(() => fixedHeight(listHeight.value));
+const stationStyle = computed(() => fixedHeight(stationHeight.value));
+
+function fixedHeight(px: number | null): Record<string, string> {
+  // A pane the user has sized keeps that height; before that it takes its natural one.
+  return px === null ? {} : { flex: "none", height: `${px}px` };
+}
+
+function paneHeight(col: HTMLElement | null, pane: string, current: number | null, delta: number,
+  min: number, minRest: number): number {
+  // The upper pane's new height: grown by `delta`, at least `min`, leaving the lower one `minRest`.
+  const room = (col?.getBoundingClientRect().height ?? 0) - minRest;
+  const now = current ?? col?.querySelector<HTMLElement>(pane)?.getBoundingClientRect().height ?? 0;
+  return Math.round(Math.max(min, Math.min(now + delta, room)));
+}
 
 function resizeLeft(delta: number): void {
   const room = (main.value?.getBoundingClientRect().width ?? 0) - COL_MIN_RIGHT_PX;
@@ -86,10 +103,13 @@ function resizeLeft(delta: number): void {
 }
 
 function resizeList(delta: number): void {
-  const col = rightCol.value?.getBoundingClientRect().height ?? 0;
-  const list = rightCol.value?.querySelector<HTMLElement>(".ranking-card")?.getBoundingClientRect().height ?? 0;
-  const max = col - SPLIT_MIN_CHART_PX;
-  listHeight.value = Math.round(Math.max(SPLIT_MIN_LIST_PX, Math.min((listHeight.value ?? list) + delta, max)));
+  listHeight.value = paneHeight(rightCol.value, ".ranking-card", listHeight.value, delta, SPLIT_MIN_LIST_PX,
+    SPLIT_MIN_CHART_PX);
+}
+
+function resizeStation(delta: number): void {
+  stationHeight.value = paneHeight(leftCol.value, ".station-card", stationHeight.value, delta, SPLIT_MIN_STATION_PX,
+    SPLIT_MIN_EXPLAIN_PX);
 }
 </script>
 
@@ -102,8 +122,9 @@ function resizeList(delta: number): void {
       <div v-show="!isAbout" class="content">
         <StationHead />
         <main ref="main" :style="mainStyle">
-          <div class="col">
-            <StationCard />
+          <div ref="leftCol" class="col left-col">
+            <StationCard :style="stationStyle" />
+            <PaneSplitter :aria-label="t('app.resizeStationAria')" :title="t('app.resizeTitle')" @resize="resizeStation" />
             <ExplainCard />
           </div>
           <PaneSplitter vertical :aria-label="t('app.resizeLeftAria')" :title="t('app.resizeTitle')" @resize="resizeLeft" />
@@ -137,7 +158,8 @@ function resizeList(delta: number): void {
 /* Left pane width is set by the column splitter (--left-w). */
 main { display: grid; grid-template-columns: var(--left-w) 12px 1fr; padding: 12px 16px; min-height: 0; }
 .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.right-col { gap: 0; }
+/* Both columns are split by a drag handle, which takes the place of the gap. */
+.left-col, .right-col { gap: 0; }
 .ranking-card { flex: 0 1 48%; }
 footer { display: flex; justify-content: space-between; gap: 16px; background: var(--theme-bg-overlay);
   border-top: 1px solid var(--theme-border-subtle); padding: 6px 16px; color: var(--theme-text-muted); }
@@ -148,6 +170,6 @@ footer a:hover { color: var(--theme-text-primary); text-decoration: underline; }
   .page, .content { display: block; }
   .body { flex-direction: column; }
   main { grid-template-columns: 1fr; gap: 12px; }
-  .right-col { gap: 12px; }
+  .left-col, .right-col { gap: 12px; }
 }
 </style>

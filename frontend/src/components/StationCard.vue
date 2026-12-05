@@ -44,7 +44,9 @@ const note = computed(() => {
 </template>
 
 <style scoped>
-.info { margin-top: 8px; }
+/* The map grows and shrinks with the card (left pane splitter); the text below scrolls when short of room. */
+.station-card { display: flex; flex-direction: column; min-height: 0; }
+.info { margin-top: 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .description { margin: 0 0 6px; line-height: 1.5; color: var(--theme-text-primary); }
 .note { color: var(--theme-text-secondary); }
 </style>

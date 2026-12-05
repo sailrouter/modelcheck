@@ -8,6 +8,7 @@
     "resizeTitle": "Trascina per ridimensionare",
     "resizeLeftAria": "Trascina per cambiare la larghezza del pannello sinistro",
     "resizeListAria": "Trascina per dividere l'altezza tra elenco e grafico",
+    "resizeStationAria": "Trascina per dividere l'altezza tra stazione e situazione locale",
     "loading": "caricamento"
   },
   "header": {
@@ -28,15 +29,21 @@
     "closeTitle": "Torna alla mappa piccola (Esc)",
     "expand": "⤢ Mappa di tutte le stazioni",
     "expandTitle": "Mostra tutte le stazioni su una mappa grande",
+    "enlargeTitle": "Clicca sulla mappa per ingrandirla, centrata su questa stazione",
     "aria": "Mappa delle stazioni",
-    "all": "Tutte",
-    "tracked": "seguita"
+    "tracked": "seguita",
+    "kinds": "Tipo",
+    "sources": "Fornitore",
+    "source": { "metar": "Aeroporti (METAR, NOAA)", "ndbc": "NOAA NDBC", "copernicus": "Copernicus Marine" },
+    "filterTitle": "Mostra o nascondi queste stazioni sulla mappa",
+    "background": { "aria": "Sfondo della mappa", "streets": "Mappa", "satellite": "Satellite" }
   },
   "kind": {
     "airport": "aeroporto",
     "buoy": "boa",
     "fixed": "stazione costiera",
-    "oilrig": "piattaforma"
+    "oilrig": "piattaforma",
+    "moored": "boa o piattaforma ormeggiata"
   },
   "region": {
     "Adriatic": "Adriatico",
@@ -77,6 +84,7 @@
     "aboveSeaLevel": "{m} m sul livello del mare",
     "fromSea": "a {km} km dal mare",
     "atSea": "in mare",
+    "copernicus": "dati: Copernicus Marine",
     "anemometer": "anemometro a {m} m sul mare, riportato a 10 m",
     "trackedBadge": "seguita",
     "openFailed": "Impossibile aprire la stazione: {error}",
@@ -89,7 +97,8 @@
       "airport": "Aeroporto, a {km} km dal mare.",
       "buoy": "Boa ormeggiata in mare ({owner}).",
       "fixed": "Stazione costiera ({owner}), a {km} km dal mare.",
-      "oilrig": "Piattaforma in mare aperto ({owner})."
+      "oilrig": "Piattaforma in mare aperto ({owner}).",
+      "moored": "Boa o piattaforma ormeggiata in mare ({owner}); dati di Copernicus Marine."
     },
     "station": {
       "LDRI": "Su Krk, a poche centinaia di metri dal mare; esposto alla bora.",
@@ -312,7 +321,9 @@
     "station": "Stazione",
     "comparison": "Confronto",
     "lead": "Previsione fatta prima",
-    "share": "Condividi"
+    "recent": "Viste di recente",
+    "recentHint": "Le stazioni aperte per ultime, da chiunque.",
+    "recentEmpty": "Nessuna stazione vista finora."
   },
   "about": {
     "link": "Informazioni",
@@ -329,8 +340,10 @@
       "openMeteo": "previsioni meteo e del moto ondoso, corse passate dei modelli e le loro celle di griglia. Dati meteo di Open-Meteo.com, CC BY 4.0.",
       "weatherNext": "previsione d'insieme con IA, © 2024-2026 Google LLC. Sono mostrate solo le ore passate da almeno un'ora.",
       "osm": "tasselli della mappa, © contributori di OpenStreetMap (ODbL).",
+      "esri": "immagini satellitari, © Esri, Maxar, Earthstar Geographics e la GIS User Community.",
       "maplibre": "la libreria della mappa (licenza BSD).",
-      "gshhg": "la linea di costa usata per scegliere le stazioni vicine al mare (LGPL)."
+      "gshhg": "la linea di costa usata per scegliere le stazioni vicine al mare (LGPL).",
+      "copernicus": "boe e piattaforme ormeggiate in tutto il mondo (In Situ TAC, quasi tempo reale); i loro dati arrivano con ore fino a un giorno di ritardo. Generated using E.U. Copernicus Marine Service Information."
     },
     "intelligence": "Le descrizioni delle stazioni e le spiegazioni della situazione locale sono scritte da SR.Intelligence a partire dai numeri della pagina.",
     "notForecast": "Model check non è una previsione per la navigazione. Per le decisioni di sicurezza valgono le previsioni e gli avvisi ufficiali.",
@@ -349,10 +362,6 @@
     "sciTitle": "Intervalli di confidenza, posizioni secondo la significatività, RMSE, correlazione, skill, grafici di analisi, metodo ed esportazione dei dati."
   },
   "share": {
-    "copy": "Copia link",
-    "copyTitle": "Copia un link che apre questa stazione con lo stesso valore, periodo, anticipo e vista.",
-    "copied": "Copiato",
-    "copyFailed": "Il link è nella barra degli indirizzi",
     "csvScores": "Punteggi CSV",
     "csvScoresTitle": "Scarica i punteggi di tutti gli anticipi come file CSV.",
     "csvData": "Dati CSV",
@@ -401,7 +410,7 @@
     "title": "Metodo",
     "close": "Chiudi (Esc)",
     "sample": "Periodo {period} · fino a {hours} ore confrontate · ultimo aggiornamento {updated}",
-    "sources": "Misure: messaggi METAR degli aeroporti (aviationweather.gov) e boe e stazioni costiere NDBC (ndbc.noaa.gov). Previsioni: le corse salvate dei modelli tramite Open-Meteo e il suo archivio delle corse passate.",
+    "sources": "Misure: messaggi METAR degli aeroporti (aviationweather.gov), boe e stazioni costiere NDBC (ndbc.noaa.gov) e boe e piattaforme ormeggiate di Copernicus Marine (marine.copernicus.eu). Previsioni: le corse salvate dei modelli tramite Open-Meteo e il suo archivio delle corse passate.",
     "matching": "Una previsione per un'ora piena è confrontata con il messaggio della stazione entro ±{tol} min da quell'ora, e solo se la previsione è stata fatta prima della misura.",
     "height": "Il vento misurato a un'altra altezza è riportato a 10 m con un profilo logaritmico sul mare (lunghezza di rugosità {z0} m).",
     "delay": "Sono mostrate solo le ore passate da almeno {delay} h.",

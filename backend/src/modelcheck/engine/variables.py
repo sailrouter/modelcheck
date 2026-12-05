@@ -25,6 +25,7 @@ KIND_DIRECTION = "direction"
 
 WIND = "wind"
 GUST = "gust"
+WAVE_HEIGHT = "wave_height"
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("pressure", "Air pressure", "hPa", KIND_SCALAR, GROUP_ATMOS, "pressure_msl", 1, False),
     Variable("temperature", "Air temperature", "°C", KIND_SCALAR, GROUP_ATMOS, "temperature_2m", 1, False),
     Variable("dewpoint", "Dew point", "°C", KIND_SCALAR, GROUP_ATMOS, "dew_point_2m", 1, False),
-    Variable("wave_height", "Wave height", "m", KIND_SCALAR, GROUP_WAVE, "wave_height", 2, True),
+    Variable(WAVE_HEIGHT, "Wave height", "m", KIND_SCALAR, GROUP_WAVE, "wave_height", 2, True),
     Variable("wave_period", "Wave period", "s", KIND_SCALAR, GROUP_WAVE, "wave_period", 1, True),
     Variable("wave_direction", "Wave direction", "°", KIND_DIRECTION, GROUP_WAVE, "wave_direction", 0, True),
     Variable("water_temp", "Water temperature", "°C", KIND_SCALAR, GROUP_SST, "sea_surface_temperature", 1, False),

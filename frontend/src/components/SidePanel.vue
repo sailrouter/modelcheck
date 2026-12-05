@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // The settings pane on the left (like SailRouter's sidebar): station search
-// and the map of all stations, period, lead time, view and the shareable
-// link. Collapses to a thin strip; the choice is kept per browser.
+// and the map of all stations, period, lead time, view and the stations
+// viewed last. Collapses to a thin strip; the choice is kept per browser.
 import { ref, watch } from "vue";
 
-import { COPIED_MS, PERIOD_DAYS, SIDEBAR_STORAGE_KEY, VIEW_EASY, VIEW_SCI, type View } from "../config";
+import { PERIOD_DAYS, SIDEBAR_STORAGE_KEY, VIEW_EASY, VIEW_SCI, type View } from "../config";
 import { useCatalogue } from "../composables/useCatalogue";
 import { useMapView } from "../composables/useMapView";
 import { useSelection } from "../composables/useSelection";
 import { useText } from "../composables/useText";
+import RecentStations from "./RecentStations.vue";
 import StationSearch from "./StationSearch.vue";
 
 const { t } = useText();
@@ -23,28 +24,6 @@ watch(collapsed, (value) => localStorage.setItem(SIDEBAR_STORAGE_KEY, value ? "1
 function setDays(days: number): void {
   selection.days.value = days;
   selection.zoom.value = null;
-}
-
-// --- Copy link ----------------------------------------------------------------------
-const copyLabel = ref<string | null>(null);
-
-function showCopied(key: string): void {
-  copyLabel.value = t(key);
-  window.setTimeout(clearCopied, COPIED_MS);
-}
-
-function clearCopied(): void {
-  copyLabel.value = null;
-}
-
-async function copyLink(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(location.href);
-    showCopied("share.copied");
-  } catch {
-    // The browser refused the clipboard: the address bar holds the link anyway.
-    showCopied("share.copyFailed");
-  }
 }
 </script>
 
@@ -63,7 +42,7 @@ async function copyLink(): Promise<void> {
     <section v-if="!collapsed" class="station">
       <h3>{{ t("sidebar.station") }}</h3>
       <StationSearch />
-      <button type="button" class="wide" :title="t('map.expandTitle')" @click="openFullMap">{{ t("map.expand") }}</button>
+      <button type="button" class="wide" :title="t('map.expandTitle')" @click="openFullMap()">{{ t("map.expand") }}</button>
     </section>
 
     <div v-if="!collapsed" class="body">
@@ -100,12 +79,7 @@ async function copyLink(): Promise<void> {
         <p class="muted hint">{{ t(selection.view.value === VIEW_SCI ? "view.sciTitle" : "view.easyTitle") }}</p>
       </section>
 
-      <section>
-        <h3>{{ t("sidebar.share") }}</h3>
-        <button type="button" class="wide" :title="t('share.copyTitle')" @click="copyLink">
-          {{ copyLabel ?? t("share.copy") }}
-        </button>
-      </section>
+      <RecentStations />
     </div>
   </aside>
 </template>

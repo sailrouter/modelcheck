@@ -24,10 +24,14 @@ class ObsBatch:
 
     wind: list[Observation] = field(default_factory=list)
     values: list[ObsValue] = field(default_factory=list)
+    # Anemometer height above the sea found in the data itself (Copernicus
+    # files carry it), or None.
+    height_m: float | None = None
 
     def extend(self, other: ObsBatch) -> None:
         self.wind.extend(other.wind)
         self.values.extend(other.values)
+        self.height_m = other.height_m if other.height_m is not None else self.height_m
 
 
 @dataclass

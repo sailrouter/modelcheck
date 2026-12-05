@@ -1,31 +1,40 @@
 #!/usr/bin/env python3
 """Build the worldwide station catalogue (stations_world.json).
 
-Offline tool, not part of the server. It needs Shapely and pyshp, and the
-GSHHG coastline (high resolution, level 1; download in the README):
+Offline tool, not part of the server. It needs Shapely, pyshp and netCDF4,
+and the GSHHG coastline (high resolution, level 1; download in the README):
 
-    uv run --no-project --with shapely --with pyshp python backend/tools/build_stations.py \
-        path/to/GSHHS_shp/h/GSHHS_h_L1.shp
+    uv run --no-project --with shapely --with pyshp --with netcdf4 \
+        python backend/tools/build_stations.py path/to/GSHHS_shp/h/GSHHS_h_L1.shp
 
 It stands alone (no import from the modelcheck package), so it runs
 without the backend's environment.
 
-Sources (both public domain, NOAA):
-  - every METAR station of aviationweather.gov (stations.cache.json.gz)
-  - every active NDBC station that reports weather (activestations.xml)
+Sources:
+  - every METAR station of aviationweather.gov (stations.cache.json.gz; NOAA,
+    public domain)
+  - every active NDBC station that reports weather (activestations.xml;
+    NOAA, public domain)
+  - every moored platform of the Copernicus Marine In Situ TAC's global
+    near-real-time product (index_latest.txt) that measures wind or waves;
+    those NDBC already serves are left to NDBC. Name and WMO number come
+    from each platform's newest file. Generated using E.U. Copernicus
+    Marine Service Information.
 
 A station is kept when it lies in the sea (a buoy or platform, at any
 distance offshore) or on land within COAST_MAX_KM of the coastline. The
 coastline is GSHHG level 1 (sea against land), so lake shores do not
 count.
 
-It must also really send wind measurements: the station lists name every
+It must also really send measurements: the station lists name every
 ICAO code and NDBC id, including military airfields that publish nothing,
 seasonal airports and wave-only buoys.
   - METAR: in aviationweather.gov's current-reports file (the last 1-2
     hours) with a wind, or else at least one report with a wind in the
     last REPORT_LOOKBACK_H (asked in batches, for airports closed at night).
   - NDBC: a wind speed in the latest report of latest_obs.txt.
+  - Copernicus: wind or wave height among its parameters, and data newer
+    than REPORT_LOOKBACK_H in the index.
 Run it again now and then; station lists change slowly.
 """
 
@@ -37,15 +46,18 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import netCDF4
 import shapefile  # pyshp
 from shapely import STRtree, box, prepared
 from shapely.geometry import LineString, Point, shape
@@ -85,6 +97,20 @@ METAR_TRIES = 5
 METAR_RETRY_PAUSE_S = 3.0
 NDBC_WSPD_COLUMN = 9
 NDBC_MISSING = "MM"
+# Copernicus Marine In Situ TAC, global near-real-time product (public over HTTPS).
+COPERNICUS_BASE_URL = "https://s3.waw3-1.cloudferro.com/mdl-native-01/native/"
+COPERNICUS_INDEX_URL = (COPERNICUS_BASE_URL + "INSITU_GLO_PHYBGCWAV_DISCRETE_MYNRT_013_030/"
+                        "cmems_obs-ins_glo_phybgcwav_mynrt_na_irr_202311/index_latest.txt")
+# Index columns: file path, latitude, longitude, end of the data, institution, parameters.
+CM_COL_FILE, CM_COL_LAT, CM_COL_LON, CM_COL_END, CM_COL_INST, CM_COL_PARAMS = 1, 2, 4, 7, 8, 11
+# Time series files of moored platforms: <centre>_TS_MO_<platform>_<day>.nc.
+CM_MOORED = "_TS_MO_"
+CM_WIND = frozenset({"WSPD"})
+CM_WAVES = frozenset({"VHM0", "VAVH", "VGHS"})
+# platform_name values that name no place; the platform code stands in for them.
+CM_GENERIC_NAMES = frozenset({"", "moored buoy", "meteo mooring", "other met moored buoy", "wavebuoy"})
+# Name of a platform whose code is a bare number (and whose file names none).
+CM_NUMBERED_NAME = "Moored platform {code}"
 
 
 def fetch(url: str) -> bytes:
@@ -257,6 +283,84 @@ def reporting(metar: list[dict[str, Any]], ndbc: list[dict[str, Any]]) -> list[d
     return airports + buoys
 
 
+# --- Copernicus Marine moored platforms -------------------------------------------
+
+
+def copernicus_index() -> dict[str, dict[str, Any]]:
+    """Per moored platform code: its newest file, position and institution,
+    and every parameter it sent in the index's 30 days."""
+    text = fetch(COPERNICUS_INDEX_URL).decode("utf-8", errors="replace")
+    platforms: dict[str, dict[str, Any]] = {}
+    for row in csv.reader(line for line in text.splitlines() if not line.startswith("#")):
+        name = row[CM_COL_FILE].rsplit("/", 1)[-1]
+        if CM_MOORED not in name:
+            continue
+        stem = name.rsplit("_", 1)[0]
+        code = stem.split(CM_MOORED, 1)[1]
+        entry = platforms.setdefault(code, {"end": "", "params": set()})
+        entry["params"] |= set(row[CM_COL_PARAMS].split())
+        if row[CM_COL_END] > entry["end"]:
+            entry.update(end=row[CM_COL_END], stem=stem, path=row[CM_COL_FILE], inst=row[CM_COL_INST],
+                         lat=float(row[CM_COL_LAT]), lon=float(row[CM_COL_LON]))
+    return platforms
+
+
+def copernicus_stations() -> list[dict[str, Any]]:
+    """The moored platforms that measure wind or waves and sent data lately."""
+    newest_ok = datetime.now(UTC).timestamp() - REPORT_LOOKBACK_H * 3600
+    out = []
+    for code, p in copernicus_index().items():
+        wind = bool(p["params"] & CM_WIND)
+        if not (wind or p["params"] & CM_WAVES):
+            continue
+        if datetime.fromisoformat(p["end"].replace("Z", "+00:00")).timestamp() < newest_ok:
+            continue
+        out.append({"id": code, "name": code, "lat": p["lat"], "lon": p["lon"], "source": "copernicus",
+                    "kind": "moored", "operator": p["inst"], "elevation_m": 0.0, "file": p["stem"],
+                    "wind": wind, "path": p["path"]})
+    print(f"Copernicus: {len(out)} moored platforms with wind or waves and recent data")
+    return out
+
+
+def readable_code(code: str) -> str:
+    """A name made from the platform code: JurienBayInshore -> Jurien Bay
+    Inshore, Barcelona-coast-buoy -> Barcelona coast buoy, HERAKLION -> Heraklion."""
+    if code.isdigit():
+        return CM_NUMBERED_NAME.format(code=code)
+    words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", code).replace("-", " ").replace("_", " ")
+    return words.title() if words.isupper() else words
+
+
+def platform_facts(station: dict[str, Any]) -> tuple[str, str]:
+    """(name, WMO number) from the platform's newest file."""
+    with netCDF4.Dataset("platform.nc", memory=fetch(COPERNICUS_BASE_URL + station["path"])) as ds:
+        name = str(getattr(ds, "platform_name", "")).strip()
+        wmo = str(getattr(ds, "wmo_platform_code", "")).strip().upper()
+    if name.lower() in CM_GENERIC_NAMES or name == station["id"]:
+        name = readable_code(station["id"])
+    return name, wmo
+
+
+def copernicus_new(stations: list[dict[str, Any]], taken: set[str]) -> list[dict[str, Any]]:
+    """The platforms no other source serves, named. `taken`: the ids of the
+    METAR and NDBC stations; a platform whose code or WMO number is among
+    them is left out (NDBC buoys appear in Copernicus too)."""
+    out = []
+    for s in stations:
+        if s["id"].upper() in taken:
+            continue
+        try:
+            name, wmo = platform_facts(s)
+        except (OSError, urllib.error.URLError) as exc:
+            print(f"  {s['id']}: newest file unreadable ({exc}); left out")
+            continue
+        if wmo in taken:
+            continue
+        out.append({k: v for k, v in s.items() if k != "path"} | {"name": name})
+    print(f"Copernicus: {len(out)} platforms not served by NDBC")
+    return out
+
+
 def gshhg_file() -> Path | None:
     """The coastline shapefile: the first argument, else $MODELCHECK_GSHHG."""
     if len(sys.argv) > 1:
@@ -274,6 +378,8 @@ def main() -> int:
     coast = Coast(path)
     metar, ndbc = metar_stations(), ndbc_stations()
     kept = reporting(keep(metar, coast), keep(ndbc, coast))
+    taken = {s["id"].upper() for s in metar + ndbc}
+    kept += copernicus_new(keep(copernicus_stations(), coast), taken)
     kept.sort(key=sort_key)
     OUT_FILE.write_text(json.dumps({"coast_max_km": COAST_MAX_KM, "stations": kept},
                                    ensure_ascii=False, separators=(",", ":")))

@@ -12,7 +12,7 @@ from typing import Any
 
 from modelcheck import config
 from modelcheck.engine import scoring
-from modelcheck.engine.catalogue import Station, model, models_for, station
+from modelcheck.engine.catalogue import Station, model, models_for, primary_variable, station
 from modelcheck.engine.variables import GUST, VARIABLES, WIND, Variable, variable
 from modelcheck.storage import store
 
@@ -68,13 +68,15 @@ def method_body() -> dict[str, Any]:
 
 
 def available_variables(s: Station) -> list[str]:
-    """The quantities this station can be compared on: wind always, gusts
-    once it has reported one, others once measured and forecast here."""
+    """The quantities this station can be compared on: its primary one
+    always (wind, or the wave height of a platform without an anemometer),
+    gusts once it has reported one, others once measured and forecast here."""
     measured = store.measured_variables(s.id)
     if store.has_gusts(s.id):
         measured.add(GUST)
+    primary = primary_variable(s)
     return [v.id for v in VARIABLES
-            if v.id == WIND or (v.id in measured and models_for(s, v.id))]
+            if v.id == primary or (v.id in measured and models_for(s, v.id))]
 
 
 def _measured(station_id: str, v: Variable, since: int, until: int) -> dict[int, Any]:

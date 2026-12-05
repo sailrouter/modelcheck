@@ -1,4 +1,4 @@
-# Runtime data: database, password hash, log, OpenAI key. Per machine.
+# Runtime data: database, password hash, log. Per machine.
 var/
 
 # Secrets
@@ -32,7 +32,8 @@ gshhg-shp-*/
 *.log
 logs/
 
-# Editors and OS
+# Editors, tools and OS (.openchamber: screenshots of the coding tool's browser panel)
+.openchamber/
 .vscode/
 .idea/
 .DS_Store

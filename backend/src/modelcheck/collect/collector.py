@@ -30,13 +30,15 @@ from collections.abc import Callable
 
 from modelcheck import config
 from modelcheck.collect import progress
-from modelcheck.collect.sources import metar, ndbc, open_meteo
+from modelcheck.collect.sources import copernicus, metar, ndbc, open_meteo
 from modelcheck.collect.sources.batch import SOURCE_ARCHIVE, FcBatch, ObsBatch
 from modelcheck.engine.catalogue import (
     CURATED,
+    SOURCE_COPERNICUS,
     SOURCE_NDBC,
     Station,
     marine_models_for,
+    measures_marine,
     models_for,
     station,
 )
@@ -89,14 +91,17 @@ def missing_since(s: Station, now: int) -> int | None:
 
     Only holes since its last load count: one the source cannot fill (a
     24-hour NDBC record, a silent airport) is tried once, not at every open.
-    Forecasts count as missing when none was saved for CATCHUP_FORECAST_GAP_S."""
+    A Copernicus platform delivers up to COPERNICUS_DELAY_S late, so its
+    newest hours are not a hole yet. Forecasts count as missing when none
+    was saved for CATCHUP_FORECAST_GAP_S."""
     window = now - config.METAR_BACKFILL_HOURS * 3600
     loaded = store.loaded_at(s.id)
     if loaded is None:
         return window  # never completely loaded (or the last load failed): the whole week
     since = max(window, loaded)
     points = sorted({since, *store.observation_times(s.id, since)})
-    starts = [_first_hole(points, now)]
+    delay = config.COPERNICUS_DELAY_S if s.source == SOURCE_COPERNICUS else 0
+    starts = [_first_hole(points, now - delay)]
     last_fc = store.last_forecast_issued(s.id, SOURCE_ARCHIVE)
     if last_fc is None or now - last_fc > config.CATCHUP_FORECAST_GAP_S:
         starts.append(window if last_fc is None else max(window, last_fc))
@@ -131,10 +136,21 @@ def _fetch_station(s: Station, hours: int, now: int) -> ObsBatch | None:
     try:
         if s.source == SOURCE_NDBC:
             return ndbc.fetch_ndbc(s, hours, now, height_of(s))
+        if s.source == SOURCE_COPERNICUS:
+            batch = copernicus.fetch_copernicus(s, hours, now, height_of(s))
+            _remember_height(s, batch.height_m)
+            return batch
         return metar.fetch_metar([s.id], hours)
     except Exception:
         logger.exception("observations %s failed; retrying at the next turn", s.id)
         return None
+
+
+def _remember_height(s: Station, height_m: float | None) -> None:
+    """Store an anemometer height found in the data when it is new or has changed."""
+    if height_m is not None and store.station_heights().get(s.id) != height_m:
+        store.set_station_height(s.id, height_m)
+        logger.info("height %s: %.1f m above the sea", s.id, height_m)
 
 
 def _save_observations(batch: ObsBatch) -> int:
@@ -148,18 +164,13 @@ def _save_forecasts(batch: FcBatch) -> int:
     return store.insert_forecasts(batch.wind) + store.insert_fc_values(batch.values)
 
 
-def _has_marine(s: Station) -> bool:
-    """Only NDBC stations measure waves and water temperature."""
-    return s.source == SOURCE_NDBC
-
-
 def _station_forecasts(s: Station, issued: int) -> int | None:
     """One station's latest forecasts (new rows), or None when the request
     failed; a failure (Open-Meteo answers 503 at busy moments) is logged and
     skipped so the other stations still run."""
     try:
         batch = open_meteo.fetch_forecasts(s, models_for(s), issued)
-        if _has_marine(s):
+        if measures_marine(s):
             batch.values.extend(open_meteo.fetch_marine(s, marine_models_for(s), issued))
         return _save_forecasts(batch)
     except Exception:
@@ -174,7 +185,7 @@ def _station_backfill(s: Station, days: int, now: int) -> bool:
         models = models_for(s)
         batch = open_meteo.fetch_previous_runs(s, models, days)
         batch.extend(open_meteo.fetch_ensemble_past(s, models, days, now))
-        if _has_marine(s):
+        if measures_marine(s):
             batch.extend(open_meteo.fetch_previous_runs(s, marine_models_for(s), days))
         logger.info("backfill %s: %d past-forecast rows", s.id, _save_forecasts(batch))
     except Exception:

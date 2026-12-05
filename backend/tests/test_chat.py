@@ -29,21 +29,13 @@ class ChatTest(StoreTestCase):
         self.assertIn("om_aladin_ce", [m["id"] for m in facts["models"]])
         self.assertEqual(facts["quantity"]["unit"], "kn")
 
-    def test_key_is_read_from_the_key_file(self) -> None:
-        config.OPENAI_KEY_FILE.write_text(" sk-file \n")
-        try:
-            self.assertEqual(chat.api_key(), "sk-file")
-        finally:
-            config.OPENAI_KEY_FILE.unlink()
-
-    def test_environment_wins_over_the_key_file(self) -> None:
-        config.OPENAI_KEY_FILE.write_text("sk-file\n")
-        os.environ[config.OPENAI_KEY_ENV] = "sk-env"
+    def test_key_is_read_from_the_environment(self) -> None:
+        self.assertIsNone(chat.api_key())
+        os.environ[config.OPENAI_KEY_ENV] = " sk-env \n"
         try:
             self.assertEqual(chat.api_key(), "sk-env")
         finally:
             os.environ.pop(config.OPENAI_KEY_ENV, None)
-            config.OPENAI_KEY_FILE.unlink()
 
     def test_answer_text_reads_the_first_choice(self) -> None:
         answer = {"choices": [{"message": {"role": "assistant", "content": " Bora. "}}]}

@@ -48,6 +48,14 @@ class TrackedStoreTest(StoreTestCase):
         self.assertEqual(sorted(dropped), ["A", "B"])
         self.assertEqual([s for s, _ in store.tracked()], ["D", "C"])
 
+    def test_measurement_times_count_every_quantity(self) -> None:
+        # A wave buoy without an anemometer has no wind rows, only values.
+        store.insert_obs_values([store.ObsValue("WAVE", 5 * HOUR, "wave_height", 1.2)])
+        store.insert_observations([Observation("WAVE", 7 * HOUR, 8.0, None, None)])
+        self.assertEqual(store.observation_times("WAVE", 0), [5 * HOUR, 7 * HOUR])
+        self.assertEqual(store.first_observation("WAVE"), 5 * HOUR)
+        self.assertIsNone(store.first_observation("NONE"))
+
     def test_heights_are_stored(self) -> None:
         store.set_station_height("42058", 4.1)
         self.assertEqual(store.station_heights(), {"42058": 4.1})

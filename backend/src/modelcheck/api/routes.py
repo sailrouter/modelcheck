@@ -7,6 +7,7 @@ service function and back; nothing is decided here.
                                        (written once by SR.Intelligence, then saved)
   GET  /model_cells?station=           where each model is read for the station
   GET  /status                         what the collector is loading right now
+  GET  /recent                         the stations viewed last, by anyone
   POST /track {station}                mark it viewed; a new one is tracked and
                                        its last week loaded at once
   GET  /scores?station=&days=&var=     ranked scores per lead-time bucket
@@ -30,6 +31,7 @@ from modelcheck.api.models import (
     ExplainRequest,
     Explanation,
     ModelCells,
+    Recent,
     Scores,
     Series,
     StationDetail,
@@ -96,6 +98,11 @@ def get_model_cells(station: str) -> dict[str, Any]:
 @router.get("/status", response_model=Status)
 def get_status() -> dict[str, Any]:
     return progress.snapshot()
+
+
+@router.get("/recent", response_model=Recent)
+def get_recent() -> dict[str, Any]:
+    return stations.recent_body()
 
 
 @router.post("/track", response_model=Track, responses=_ERRORS, dependencies=[Depends(limit_body)])

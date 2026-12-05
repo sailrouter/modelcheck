@@ -2,7 +2,8 @@
 repository root, which starts it beside Vite).
 
 Refuses to start without a password (tools/set_password.py), so the
-service can never run unprotected by accident.
+service can never run unprotected by accident. Only `--dev` (used by
+`npm run dev`) skips the password, and only on a loopback address.
 """
 
 from __future__ import annotations
@@ -38,14 +39,25 @@ def setup_logging() -> None:
         logger.propagate = False
 
 
-def main() -> int:
-    setup_logging()
+def make_guard(dev: bool) -> auth.Guard | None:
+    """The password check; None in development. Exits when that is unsafe."""
+    if dev:
+        if config.LISTEN_HOST not in config.LOOPBACK_HOSTS:
+            sys.exit(f"{config.DEV_FLAG} runs without a password: only on a loopback address, "
+                     f"not {config.LISTEN_HOST}.")
+        return None
     creds = auth.load(config.AUTH_FILE)
     if creds is None:
-        print(f"No password set. Run tools/set_password.py first ({config.AUTH_FILE}).", file=sys.stderr)
-        return 1
-    app = create_app(auth.Guard(creds))
-    print(f"Model check on http://{config.LISTEN_HOST}:{config.LISTEN_PORT}{config.URL_PREFIX}/")
+        sys.exit(f"No password set. Run tools/set_password.py first ({config.AUTH_FILE}).")
+    return auth.Guard(creds)
+
+
+def main() -> int:
+    setup_logging()
+    dev = config.DEV_FLAG in sys.argv[1:]
+    app = create_app(make_guard(dev))
+    suffix = " (development, no password)" if dev else ""
+    print(f"Model check on http://{config.LISTEN_HOST}:{config.LISTEN_PORT}{config.URL_PREFIX}/{suffix}")
     uvicorn.run(app, host=config.LISTEN_HOST, port=config.LISTEN_PORT, log_config=None)
     return 0
 

@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from modelcheck import config
-from modelcheck.engine.variables import GROUP_ATMOS, GROUP_SST, GROUP_WAVE, variable
+from modelcheck.engine.variables import GROUP_ATMOS, GROUP_SST, GROUP_WAVE, WAVE_HEIGHT, WIND, variable
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -28,11 +28,17 @@ ENDPOINT_MARINE = "marine"
 
 SOURCE_METAR = "metar"
 SOURCE_NDBC = "ndbc"
+SOURCE_COPERNICUS = "copernicus"
+# Sources that measure waves and water temperature as well.
+MARINE_SOURCES = frozenset({SOURCE_NDBC, SOURCE_COPERNICUS})
 
 KIND_AIRPORT = "airport"
 KIND_BUOY = "buoy"
 KIND_FIXED = "fixed"
 KIND_OILRIG = "oilrig"
+# A Copernicus moored platform: a buoy or a fixed offshore platform (the
+# index does not tell them apart).
+KIND_MOORED = "moored"
 
 REGION_ADRIATIC = "Adriatic"
 REGION_CARIBBEAN = "Caribbean"
@@ -68,7 +74,11 @@ class Station:
     # stations and platforms get theirs from the station page when tracked).
     elevation_m: float | None = None
     country: str = ""  # ISO 3166 code (METAR); the page writes the name out
-    operator: str = ""  # who runs an NDBC station
+    operator: str = ""  # who runs an NDBC station or Copernicus platform
+    # Copernicus: the platform's daily file name without the day (GL_TS_MO_6100218).
+    file_stem: str = ""
+    # False for a Copernicus platform that measures waves but no wind.
+    has_wind: bool = True
 
 
 @dataclass(frozen=True)
@@ -191,8 +201,8 @@ MODELS: tuple[Model, ...] = (
 # --- The worldwide list -------------------------------------------------------
 
 # Sea areas as (name, (lat_min, lat_max, lon_min, lon_max)); the first box
-# containing a station names it. Used for grouping, the map's region
-# buttons and the chat's context; anything outside is REGION_OTHER.
+# containing a station names it. Shown in the station's facts and given to
+# the chat as context; anything outside is REGION_OTHER.
 REGIONS: tuple[tuple[str, Domain], ...] = (
     (REGION_ADRIATIC, (39.8, 46.0, 12.0, 20.2)),
     ("Mediterranean", (30.0, 46.5, -6.0, 36.5)),
@@ -218,13 +228,16 @@ REGIONS: tuple[tuple[str, Domain], ...] = (
 )
 
 # Default anemometer height until the real one is known: buoys about 4 m,
-# airports 10 m; fixed stations and platforms vary, read when tracked.
-DEFAULT_HEIGHT_M = {KIND_BUOY: 4.0}
+# airports 10 m; fixed stations and platforms vary, read when tracked
+# (Copernicus files carry it with every measurement).
+DEFAULT_HEIGHT_M = {KIND_BUOY: 4.0, KIND_MOORED: 4.0}
+OFFSHORE_KINDS = (KIND_BUOY, KIND_OILRIG, KIND_MOORED)
 GENERATED_NOTE = {
     KIND_AIRPORT: "Airport, {km} km from the sea.",
     KIND_BUOY: "Moored buoy at sea ({owner}).",
     KIND_FIXED: "Coastal station ({owner}), {km} km from the sea.",
     KIND_OILRIG: "Offshore platform ({owner}).",
+    KIND_MOORED: "Moored buoy or platform at sea ({owner}); data from Copernicus Marine.",
 }
 
 
@@ -243,14 +256,14 @@ def _from_world(row: dict[str, object]) -> Station:
     operator = str(row.get("operator") or "")
     note = GENERATED_NOTE.get(kind, GENERATED_NOTE[KIND_FIXED]).format(
         km=f"{coast_km:.1f}", owner=operator or "NDBC")
-    offshore = kind in (KIND_BUOY, KIND_OILRIG)
     elevation = row.get("elevation_m")
     return Station(
         str(row["id"]), str(row["name"]), lat, lon, str(row["source"]), note,
         region_of(lat, lon), DEFAULT_HEIGHT_M.get(kind, config.METAR_ANEMOMETER_HEIGHT_M),
-        MAP_SPAN_BUOY_DEG if offshore else MAP_SPAN_COAST_DEG, kind, coast_km,
+        MAP_SPAN_BUOY_DEG if kind in OFFSHORE_KINDS else MAP_SPAN_COAST_DEG, kind, coast_km,
         float(elevation) if elevation is not None else None,  # type: ignore[arg-type]
         str(row.get("country") or ""), operator,
+        str(row.get("file") or ""), bool(row.get("wind", True)),
     )
 
 
@@ -299,6 +312,17 @@ def models_for(s: Station, variable_id: str = "wind") -> list[Model]:
     v = variable(variable_id)
     group = v.group if v else GROUP_ATMOS
     return [m for m in MODELS if m.group == group and covers(m, s)]
+
+
+def measures_marine(s: Station) -> bool:
+    """True for buoys and platforms, which measure waves and water temperature."""
+    return s.source in MARINE_SOURCES
+
+
+def primary_variable(s: Station) -> str:
+    """The quantity every station of its kind has: wind, or the wave height
+    for a platform without an anemometer."""
+    return WIND if s.has_wind else WAVE_HEIGHT
 
 
 def marine_models_for(s: Station) -> list[Model]:

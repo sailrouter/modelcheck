@@ -2,9 +2,9 @@
 
 The password file holds the username, the salt, the iteration count and
 the derived key, never the password. Without the file the service does
-not start (see __main__.py), so it can never run unprotected by accident.
-The check runs on every request, the page and its files included
-(api/app.py, basic_auth).
+not start (see __main__.py), so it can never run unprotected by accident;
+only `--dev` (npm run dev, loopback only) runs without it. The check runs
+on every request, the page and its files included (api/app.py, basic_auth).
 
 Basic auth sends the password with every request: fine on localhost,
 HTTPS-only anywhere else (sailrouter.ai already terminates TLS in nginx).

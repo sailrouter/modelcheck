@@ -3,13 +3,13 @@ pressure and temperatures, and each station's anemometer height."""
 
 from __future__ import annotations
 
-import math
 import re
 from datetime import UTC, datetime
 
 from modelcheck import config
 from modelcheck.collect.sources import web
 from modelcheck.collect.sources.batch import ObsBatch
+from modelcheck.collect.sources.hourly import height_factor, nearest_to_the_hour
 from modelcheck.engine.catalogue import Station
 from modelcheck.storage.store import Observation, ObsValue
 
@@ -18,13 +18,6 @@ from modelcheck.storage.store import Observation, ObsValue
 # compared with the models' mean wave period.
 _NDBC_COLUMNS = {"wave_height": 8, "wave_period": 10, "wave_direction": 11, "pressure": 12,
                  "temperature": 13, "water_temp": 14, "dewpoint": 15}
-
-
-def height_factor(height_m: float) -> float:
-    """Ratio that brings wind measured at `height_m` to the models' 10 m
-    (neutral log profile over open sea); 1.0 at 10 m."""
-    z0 = config.SEA_ROUGHNESS_M
-    return math.log(config.TARGET_HEIGHT_M / z0) / math.log(height_m / z0)
 
 
 def _ndbc_value(text: str) -> float | None:
@@ -115,19 +108,3 @@ def fetch_ndbc(s: Station, hours: int, now: int, height_m: float) -> ObsBatch:
         values.extend(v for v in ndbc_values(s.id, line) if v.obs_time >= since)
     batch.values = nearest_to_the_hour(values)
     return batch
-
-
-def nearest_to_the_hour(values: list[ObsValue]) -> list[ObsValue]:
-    """One value per quantity and hour: the reading closest to the full hour
-    (within the match tolerance), stamped at that hour. NDBC sends waves at
-    changing minutes (:10, :20, :40, :50), rarely at :00."""
-    best: dict[tuple[str, int], tuple[int, ObsValue]] = {}
-    for v in values:
-        hour = (v.obs_time + 1800) // 3600 * 3600
-        offset = abs(v.obs_time - hour)
-        if offset > config.OBS_MATCH_TOLERANCE_S:
-            continue
-        key = (v.var, hour)
-        if key not in best or offset < best[key][0]:
-            best[key] = (offset, ObsValue(v.station, hour, v.var, v.value))
-    return [pair[1] for pair in best.values()]

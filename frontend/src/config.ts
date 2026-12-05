@@ -17,6 +17,7 @@ export const LANG_STORAGE_KEY = "modelcheck.lang";
 export const THEME_STORAGE_KEY = "modelcheck.theme";
 export const VIEW_STORAGE_KEY = "modelcheck.view";
 export const SPLIT_STORAGE_KEY = "modelcheck.listHeight";
+export const STATION_SPLIT_STORAGE_KEY = "modelcheck.stationHeight";
 // v2: widths saved before the default doubled are not restored.
 export const COL_STORAGE_KEY = "modelcheck.leftWidth.v2";
 // "1" while the settings pane is collapsed to its strip.
@@ -53,8 +54,11 @@ export const CSS_AXIS_TEXT = "--axis-text";
 export const CSS_TEXT_PRIMARY = "--theme-text-primary";
 
 // --- Quantities ---------------------------------------------------------------------
-// The quantity shown first; every station has it.
+// The quantity shown first; every station has it except wave-only platforms,
+// which open on their first quantity instead.
 export const VAR_WIND = "wind";
+// Stations whose data come from Copernicus Marine (server catalogue.SOURCE_COPERNICUS).
+export const SOURCE_COPERNICUS = "copernicus";
 export const KIND_DIRECTION = "direction";
 // Model groups (server variables.GROUP_*): only atmospheric models get the
 // temperature-height note in their tooltip.
@@ -142,6 +146,7 @@ export const MODEL_LINE_PX = 1.5;
 // Directions are drawn as dots (a line would jump across north).
 export const DOT_RADIUS_MODEL_PX = 1.8;
 export const DOT_RADIUS_OBS_PX = 2.6;
+export const MINUTE_S = 60;
 export const HOUR_S = 3600;
 export const DAY_S = 86400;
 export const MS_PER_S = 1000;
@@ -200,26 +205,54 @@ export const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 export const TILE_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 export const TILE_SIZE_PX = 256;
 export const TILE_MAX_ZOOM = 19;
+// Satellite background: Esri World Imagery (no key; attribution required,
+// Esri's terms tie commercial production use to an ArcGIS account). To change
+// provider, change these three values.
+export const SATELLITE_TILE_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+export const SATELLITE_ATTRIBUTION = "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community";
+// Beyond this zoom many areas have no imagery; MapLibre enlarges the last tiles instead.
+export const SATELLITE_MAX_ZOOM = 18;
+// The map backgrounds on offer (map.background.<name> in the locale files),
+// the first one the default; the choice is kept per browser.
+export const BACKGROUND_STREETS = "streets";
+export const BACKGROUND_SATELLITE = "satellite";
+export const BACKGROUNDS = [BACKGROUND_STREETS, BACKGROUND_SATELLITE] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+export const BACKGROUND_STORAGE_KEY = "modelcheck.mapBackground";
 // The small map zooms close to a coastal station and wider round a buoy (its
 // span says which); the large map fits one region, or the whole world.
 export const MAP_ZOOM_COAST = 11;
 export const MAP_ZOOM_WIDE = 6;
+// A click on the small map opens the large one centred on the station at
+// this zoom, so the stations around it show too.
+export const MAP_ZOOM_FOCUS = 7;
 export const MAP_WIDE_SPAN_DEG = 0.5;
 export const MAP_FIT_PADDING_PX = 40;
+// "Map of all stations" opens on the station's sea area; without one, the world.
 export const MAP_REGION_ALL = "All";
 export const WORLD_BOUNDS: [[number, number], [number, number]] = [[-180, -70], [180, 80]];
 // Dark theme: the tiles' brightness inverted (min above max), turned round
 // the colour wheel back to blue sea, and slightly greyed.
 export const DARK_TILES = { brightnessMin: 0.9, brightnessMax: 0.08, hueRotate: 180, saturation: -0.3 };
-// Station markers: one fill colour per kind; tracked stations get a dark ring,
+// Station markers: one fill colour per kind ("moored" is a Copernicus Marine
+// buoy or platform, so those show green); tracked stations get a dark ring,
 // the selected one is larger and orange.
 export const MARKER_FILL: Record<string, string> = {
-  airport: "#64748b", buoy: "#0891b2", fixed: "#7c3aed", oilrig: "#b45309",
+  airport: "#64748b", buoy: "#0891b2", fixed: "#7c3aed", oilrig: "#b45309", moored: "#16a34a",
 };
-export const MARKER_KINDS = ["airport", "buoy", "fixed", "oilrig"];
+export const MARKER_KINDS = ["airport", "buoy", "fixed", "oilrig", "moored"];
+// The data providers (server catalogue.SOURCE_*), each a switch on the large
+// map (map.source.<name> in the locale files).
+export const MAP_SOURCES = ["metar", "ndbc", "copernicus"];
+// The kinds and providers switched off on the map, kept per browser.
+export const MAP_HIDDEN_KINDS_KEY = "modelcheck.mapHiddenKinds";
+export const MAP_HIDDEN_SOURCES_KEY = "modelcheck.mapHiddenSources";
 export const MARKER_BASE = { radius: 4, stroke: "#ffffff", width: 1 };
 export const MARKER_TRACKED = { radius: 6, stroke: "#0f172a", width: 2 };
 export const MARKER_SELECTED = { radius: 9, stroke: "#ffffff", width: 3, fill: "#ea580c" };
+// A soft orange halo round the selected station, so it stands out among many.
+export const MARKER_HALO = { radius: 20, fill: "#ea580c", opacity: 0.25 };
 
 // --- Header --------------------------------------------------------------------------------------------
 // Station search: results shown at most, and the shortest query searched.
@@ -236,6 +269,11 @@ export const DEFAULT_STATION = "LDRI";
 // card never smaller than SPLIT_MIN_CHART_PX; arrow keys move it by SPLIT_KEY_STEP_PX.
 export const SPLIT_MIN_LIST_PX = 130;
 export const SPLIT_MIN_CHART_PX = 200;
+// Station/local-situation splitter (left pane): the station card (map and
+// facts) never smaller than the first, the local situation never smaller
+// than the second.
+export const SPLIT_MIN_STATION_PX = 220;
+export const SPLIT_MIN_EXPLAIN_PX = 140;
 export const SPLIT_KEY_STEP_PX = 24;
 // Left/right splitter: the left pane stays between these widths, the right
 // pane never narrower than the last.
@@ -248,6 +286,10 @@ export const COL_DEFAULT_LEFT_PX = 720;
 // Asked this often while the server is loading, this often when it is idle.
 export const STATUS_POLL_BUSY_MS = 1500;
 export const STATUS_POLL_IDLE_MS = 20000;
+// The "Recently viewed" list (stations anyone opened last) is asked again this often.
+export const RECENT_POLL_MS = 30000;
+// A view this recent reads "now" in that list.
+export const RECENT_NOW_S = 60;
 
 // --- SR.Intelligence -----------------------------------------------------------------------------------
 // Steps shown while an explanation is written, with when each begins (ms
@@ -281,9 +323,11 @@ export const COPYRIGHT_YEAR = 2026;
 export const DATA_SOURCES: { key: string; name: string; url?: string }[] = [
   { key: "metar", name: "aviationweather.gov (NOAA)", url: "https://aviationweather.gov/" },
   { key: "ndbc", name: "NOAA NDBC", url: "https://www.ndbc.noaa.gov/" },
+  { key: "copernicus", name: "Copernicus Marine Service", url: "https://marine.copernicus.eu/" },
   { key: "openMeteo", name: "Open-Meteo", url: "https://open-meteo.com/" },
   { key: "weatherNext", name: "Google WeatherNext 3" },
   { key: "osm", name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+  { key: "esri", name: "Esri World Imagery", url: "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" },
   { key: "maplibre", name: "MapLibre GL JS", url: "https://maplibre.org/" },
   { key: "gshhg", name: "GSHHG", url: "https://www.soest.hawaii.edu/pwessel/gshhg/" },
 ];
@@ -295,8 +339,6 @@ export const URL_VAR = "var";
 export const URL_DAYS = "days";
 export const URL_LEAD = "lead";
 export const URL_VIEW = "view";
-// How long the copy button says "Copied".
-export const COPIED_MS = 1500;
 export const CSV_MIME = "text/csv;charset=utf-8";
 // Numbers written to CSV keep this many decimals at most.
 export const CSV_DECIMALS = 4;

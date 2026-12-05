@@ -16,8 +16,8 @@ const HOURS = Array.from({ length: 60 }, (_, i) => i);
 
 const ANSWERS: Record<string, unknown> = {
   stations: {
-    stations: [{ id: "LDRI", name: "Rijeka", lat: 45.2, lon: 14.6, kind: "airport", region: "Adriatic" }],
-    tracked: ["LDRI"], regions: ["Adriatic"], lead_buckets_h: [[0, 24], [24, 48]], min_obs: 24, chat_available: true,
+    stations: [{ id: "LDRI", name: "Rijeka", lat: 45.2, lon: 14.6, kind: "airport", region: "Adriatic", source: "metar" }],
+    tracked: ["LDRI"], lead_buckets_h: [[0, 24], [24, 48]], min_obs: 24, chat_available: true,
     variables: [{ id: "wind", label: "Wind", unit: "kn", kind: "scalar", decimals: 0, from_zero: true }],
     method: { tolerance_min: 10, roughness_m: 0.0002, target_height_m: 10, delay_h: 1, direction_min_kn: 5, min_hours: 24,
       obs_interval_min: 30, forecast_interval_h: 3, ci_percent: 95 },
@@ -38,6 +38,7 @@ const ANSWERS: Record<string, unknown> = {
     models: { om_a: HOURS.map((i) => ({ t: T0 + i * H, wspd: 11 + 4 * Math.sin(i / 4 + 0.3), wdir: 100 })) } },
   status: { busy: false, phase: "", done: 0, total: 0, step: "", current: "", started_at: 0, finished_at: T0 },
   model_cells: { station: "LDRI", cells: {} },
+  recent: { stations: [{ id: "LDRI", name: "Rijeka", viewed: T0 }, { id: "LDSP", name: "Split airport", viewed: T0 - H }] },
 };
 
 function fakeFetch(url: string): Promise<Response> {
@@ -63,6 +64,9 @@ describe("the page", () => {
     // The scientific view: its columns and the analysis tabs.
     // The settings pane: search, map of all stations, period, lead time, view.
     expect(wrapper.find("aside input[type=search]").exists()).toBe(true);
+    // The stations viewed last, by anyone; the open one is marked.
+    expect(wrapper.find("aside .recent").text()).toContain("Split airport");
+    expect(wrapper.find("aside .recent [aria-current=true]").text()).toContain("Rijeka");
     await wrapper.findAll("aside button").find((b) => b.text().includes("Map of all stations"))?.trigger("click");
     const { useMapView } = await import("./composables/useMapView");
     expect(useMapView().expanded.value).toBe(true);
