@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The about page: what Model check does, its data and credits, SailRouter,
 // who makes it, and the licence.
-import { COPYRIGHT_YEAR, DATA_SOURCES, PAGE_MAIN, PUBLISHER, SAILROUTER_URL, SOURCE_CODE_URL } from "../config";
+import { AUTHOR, COPYRIGHT_YEAR, DATA_SOURCES, PAGE_MAIN, PUBLISHER, SAILROUTER_URL, SOURCE_CODE_URL } from "../config";
 import { usePage } from "../composables/usePage";
 import { useText } from "../composables/useText";
 
@@ -41,7 +41,7 @@ const { go } = usePage();
 
     <section class="card">
       <h2 class="card-title">{{ t("about.authorTitle") }}</h2>
-      <p>{{ t("about.author", { publisher: PUBLISHER }) }}</p>
+      <p>{{ t("about.author", { publisher: PUBLISHER, author: AUTHOR }) }}</p>
     </section>
 
     <section class="card">

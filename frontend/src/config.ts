@@ -329,6 +329,8 @@ export type Page = typeof PAGE_MAIN | typeof PAGE_ABOUT;
 export const SAILROUTER_URL = "https://sailrouter.ai";
 export const SOURCE_CODE_URL = "https://github.com/sailrouter/modelcheck";
 export const PUBLISHER = "anares.ai GmbH";
+// Named on the about page ("Who makes it") as founder and developer.
+export const AUTHOR = "Jürgen Schmidt";
 export const PRODUCT = "SailRouter";
 // The footer's line: © SailRouter 2026.
 export const COPYRIGHT_YEAR = 2026;

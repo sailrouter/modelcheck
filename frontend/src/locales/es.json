@@ -9,7 +9,8 @@
     "resizeLeftAria": "Arrastrar para cambiar el ancho del panel izquierdo",
     "resizeListAria": "Arrastrar para repartir la altura entre la lista y el gráfico",
     "loading": "cargando",
-    "poweredBy": "Con la tecnología de SR.Intelligence"
+    "poweredBy": "Con la tecnología de SR.Intelligence",
+    "sailrouterTitle": "Sitio de SailRouter (se abre en una pestaña nueva)"
   },
   "header": {
     "searchPlaceholder": "Buscar entre {count} estaciones: nombre o código",
@@ -350,7 +351,7 @@
     "sailrouter1": "SailRouter es un software de enrutamiento meteorológico y rendimiento para veleros de crucero y de regata. Funciona en un pequeño ordenador a bordo, como una Raspberry Pi, un Mac o un equipo Linux o Windows, y cada teléfono, tableta o portátil en el wifi del barco lo usa en el navegador.",
     "sailrouter2": "Planifica rutas a través del pronóstico de viento, con olas y corrientes, y se mantiene alejado de tierra incluso entre miles de islas. Lee los instrumentos del barco y aprende su polar real a partir de sus propios registros. Model check nació del mismo trabajo: antes de fiarse de una ruta, uno quiere saber de qué pronóstico fiarse.",
     "authorTitle": "Quién lo hace",
-    "author": "Model check y SailRouter los desarrolla {publisher}.",
+    "author": "Model check y SailRouter los desarrolla {publisher}. Fundador y desarrollador: {author}.",
     "licenceTitle": "Licencia",
     "licence": "El código está bajo la licencia MIT, © {year} {publisher}. Los datos mantienen sus propias condiciones, indicadas arriba. SailRouter es un producto de {publisher}; su nombre y su logotipo no están cubiertos por la licencia del código."
   },

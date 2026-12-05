@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The top bar (the app's TopNav): language and theme. Everything else is
-// in the settings pane on the left.
-import { LANGUAGE_NAMES } from "../config";
+// The top bar (the app's TopNav): the logo (a link to sailrouter.ai),
+// language and theme. Everything else is in the settings pane on the left.
+import { LANGUAGE_NAMES, SAILROUTER_URL } from "../config";
 import { useText } from "../composables/useText";
 import { useTheme } from "../composables/useTheme";
 import { setLanguage } from "../i18n";
@@ -18,7 +18,10 @@ function onLanguage(event: Event): void {
 
 <template>
   <header>
-    <div class="brand"><img :src="LOGO" alt="">SailRouter <span>{{ t("app.title") }}</span></div>
+    <div class="brand">
+      <a :href="SAILROUTER_URL" target="_blank" rel="noopener" :title="t('app.sailrouterTitle')"><img :src="LOGO" alt="">SailRouter</a>
+      <span>{{ t("app.title") }}</span>
+    </div>
     <div class="header-end">
       <select :value="locale" :title="t('app.languageTitle')" :aria-label="t('app.languageTitle')" @change="onLanguage">
         <option v-for="(name, code) in LANGUAGE_NAMES" :key="code" :value="code">{{ name }}</option>
@@ -37,6 +40,8 @@ header {
   border-bottom: 1px solid var(--theme-border-subtle); box-shadow: var(--shadow-lg);
 }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .025em; flex-shrink: 0; }
+.brand a { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.brand a:hover { color: var(--accent-hover); }
 .brand img { width: 24px; height: 24px; }
 .brand span { color: var(--theme-text-secondary); font-weight: 600; letter-spacing: 0; }
 .header-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
