@@ -44,7 +44,6 @@ class Method(BaseModel):
     delay_h: int
     direction_min_kn: float
     min_hours: int
-    obs_interval_min: int
     forecast_interval_h: int
     ci_percent: int
 

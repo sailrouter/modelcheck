@@ -1,19 +1,20 @@
 """Background collection for the tracked stations, plus loading on demand.
 
 There are thousands of stations, far too many to collect for all of them.
-Only "tracked" stations are collected continuously (measurements every
-30 min, forecasts every 3 h). A station becomes tracked when someone opens
-it: that queues an activation, which reads an NDBC station's anemometer
-height, loads its last week of reports and past forecasts (Open-Meteo
-Previous Runs, lead day 0 to 7, and WeatherNext 3's past days), and saves
-its latest forecasts. Stations unseen for TRACKED_EXPIRY_DAYS, or beyond
-TRACKED_MAX, stop being collected.
+Only "tracked" stations get their latest forecasts saved every 3 h (a
+forecast must be saved when it is issued). A station becomes tracked when
+someone opens it: that queues an activation, which reads an NDBC station's
+anemometer height, loads its last week of reports and past forecasts
+(Open-Meteo Previous Runs, lead day 0 to 7, and WeatherNext 3's past days),
+and saves its latest forecasts. Stations unseen for TRACKED_EXPIRY_DAYS, or
+beyond TRACKED_MAX, stop being collected.
 
-A restart loads nothing: the stored data stays, and the regular turns
-carry on (the forecast turn at its usual time after the last one in the
-database). Gaps, from the server being down or a source failing, are
-filled when someone opens the station: missing_since() finds them and a
-catch-up run loads just that stretch.
+Measurements are not polled: the sources keep days to weeks of them, so
+they are loaded when someone opens the station. missing_since() finds
+what is missing since its last load (newer reports, or a gap from the
+server being down) and a catch-up run loads just that stretch. A restart
+loads nothing: the stored data stays, and the forecast turn carries on at
+its usual time after the last one in the database.
 
 One worker thread does everything in turn, so the progress bar always
 shows exactly one run. A failing source is logged and retried at its next
@@ -47,7 +48,6 @@ from modelcheck.storage import store
 logger = logging.getLogger("modelcheck")
 
 # Run names shown by the page's progress bar (codes; app.js has the text).
-PHASE_OBSERVATIONS = "observations"
 PHASE_FORECASTS = "forecasts"
 PHASE_ACTIVATE = "activate"
 PHASE_CATCHUP = "catchup"
@@ -216,21 +216,6 @@ def _read_height(s: Station) -> None:
 # --- Runs over several stations --------------------------------------------------
 
 
-def collect_observations(stations: list[Station], hours: int) -> int:
-    """Every given station's reports, one progress step per station."""
-    now = int(time.time())
-    batch = ObsBatch()
-    for s in stations:
-        progress.working_on(STEP_MEASUREMENTS, _station_label(s))
-        got = _fetch_station(s, hours, now)
-        if got is not None:
-            batch.extend(got)
-        progress.step()
-    added = _save_observations(batch)
-    logger.info("observations: %d fetched, %d new", len(batch.wind), added)
-    return added
-
-
 def collect_forecasts(stations: list[Station], issued: int) -> int:
     """Every given station's latest forecasts, one progress step per station."""
     added = 0
@@ -323,10 +308,6 @@ def _forecast_turn() -> None:
         logger.info("no longer tracked (unseen or over the limit): %s", ", ".join(dropped))
 
 
-def _observation_turn() -> None:
-    collect_observations(tracked_stations(), config.METAR_RECENT_HOURS)
-
-
 def _run_load(station_id: str, phase: str) -> None:
     try:
         s = station(station_id)
@@ -363,30 +344,23 @@ def _wait_for_work(stop: threading.Event, until: float) -> tuple[str, str] | Non
 def _first_forecast_turn(now: float) -> float:
     """When the first forecast turn is due: its usual interval after the
     last forecasts in the database, but never right at the start (an
-    overdue turn waits as long as the first measurement turn)."""
-    earliest = now + config.OBS_INTERVAL_S
+    overdue turn waits FIRST_FORECAST_DELAY_S)."""
+    earliest = now + config.FIRST_FORECAST_DELAY_S
     last = store.last_forecast_issued(None, SOURCE_ARCHIVE)
     return earliest if last is None else max(earliest, last + config.FORECAST_INTERVAL_S)
 
 
 def run_forever(stop: threading.Event) -> None:
-    """The collection loop; returns when `stop` is set.
-
-    A start loads nothing: the first measurement turn comes after its
-    interval, the first forecast turn on its usual schedule."""
-    now = time.time()
-    store.seed_tracked([s.id for s in CURATED], int(now))
-    next_obs = now + config.OBS_INTERVAL_S
-    next_fc = _first_forecast_turn(now)
+    """The collection loop: the forecast turn on its schedule, and in
+    between the stations' loads as they are asked for. Returns when `stop`
+    is set."""
+    store.seed_tracked([s.id for s in CURATED], int(time.time()))
+    next_fc = _first_forecast_turn(time.time())
     while not stop.is_set():
-        now = time.time()
-        if now >= next_obs:
-            _run_safely(PHASE_OBSERVATIONS, len(store.tracked()), _observation_turn)
-            next_obs = now + config.OBS_INTERVAL_S
-        if now >= next_fc:
+        if time.time() >= next_fc:
             _run_safely(PHASE_FORECASTS, len(store.tracked()), _forecast_turn)
-            next_fc = now + config.FORECAST_INTERVAL_S
-        requested = _wait_for_work(stop, min(next_obs, next_fc))
+            next_fc = time.time() + config.FORECAST_INTERVAL_S
+        requested = _wait_for_work(stop, next_fc)
         if requested is not None:
             _run_load(*requested)
 

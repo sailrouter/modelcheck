@@ -422,23 +422,19 @@
     "skill": "Skill = 1 − MAE / MAE der Persistenz; Persistenz ist der zur Vorhersagezeit gemessene Wert, unverändert beibehalten.",
     "direction": "Richtungen: kleinster Winkel zwischen vorhergesagter und gemessener Richtung, + im Uhrzeigersinn; beim Wind nur, wo beide {kn} kn erreichen.",
     "minHours": "Ein Modell wird ab {n} verglichenen Stunden bewertet.",
-    "collection": "Beobachtete Stationen werden alle {obs} min (Messungen) und alle {fc} h (Vorhersagen) gesammelt."
+    "collection": "Messungen werden geladen, wenn eine Station geöffnet wird; die neuesten Vorhersagen beobachteter Stationen werden alle {fc} h gespeichert."
   },
   "progress": {
     "loading": "Lädt",
     "count": "{done} von {total}",
     "phase": {
-      "observations": {
-        "title": "Messungen werden geladen",
-        "explain": "Die neuesten Messungen der beobachteten Stationen werden geholt. Das läuft alle 30 Minuten; jede Messung wird später mit den Vorhersagen verglichen, die vor ihr gemacht wurden."
-      },
       "forecasts": {
         "title": "Vorhersagen werden geladen",
         "explain": "Die neueste Vorhersage jedes Modells für die beobachteten Stationen wird gespeichert. Das läuft alle 3 Stunden; sobald die vorhergesagten Stunden vorbei sind, werden sie mit den Messungen verglichen."
       },
       "activate": {
         "title": "Eine neue Station wird geladen",
-        "explain": "Diese Station wird zum ersten Mal geöffnet. Der Server liest ihre Messhöhe, lädt die Messungen der letzten Woche und was die Modelle dafür vorhergesagt hatten, und sammelt sie ab jetzt laufend."
+        "explain": "Diese Station wird zum ersten Mal geöffnet. Der Server liest ihre Messhöhe, lädt die Messungen der letzten Woche und was die Modelle dafür vorhergesagt hatten, und speichert ab jetzt alle 3 Stunden ihre Vorhersagen."
       },
       "catchup": {
         "title": "Fehlende Daten werden ergänzt",

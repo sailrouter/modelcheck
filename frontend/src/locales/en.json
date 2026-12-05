@@ -422,23 +422,19 @@
     "skill": "Skill = 1 − MAE / MAE of persistence; persistence is the value measured at the hour the forecast was made, kept unchanged.",
     "direction": "Directions: smallest angle between forecast and measured direction, + clockwise; for the wind only where both reach {kn} kn.",
     "minHours": "A model gets a score from {n} compared hours on.",
-    "collection": "Tracked stations are collected every {obs} min (measurements) and every {fc} h (forecasts)."
+    "collection": "Measurements are loaded when a station is opened; the latest forecasts of tracked stations are saved every {fc} h."
   },
   "progress": {
     "loading": "Loading",
     "count": "{done} of {total}",
     "phase": {
-      "observations": {
-        "title": "Loading measurements",
-        "explain": "Fetching the newest measurements of the tracked stations. This runs every 30 minutes; each measurement is later compared with the forecasts made before it."
-      },
       "forecasts": {
         "title": "Loading forecasts",
         "explain": "Saving every model's newest forecast for the tracked stations. This runs every 3 hours; once the forecast hours have passed, they are compared with the measurements."
       },
       "activate": {
         "title": "Loading a new station",
-        "explain": "This station is opened for the first time. The server reads its measuring height, loads its last week of measurements and what the models had forecast for it, and from now on collects it continuously."
+        "explain": "This station is opened for the first time. The server reads its measuring height, loads its last week of measurements and what the models had forecast for it, and from now on saves its forecasts every 3 hours."
       },
       "catchup": {
         "title": "Filling in missing data",

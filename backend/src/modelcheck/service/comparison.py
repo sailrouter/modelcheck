@@ -61,7 +61,6 @@ def method_body() -> dict[str, Any]:
         "delay_h": config.PUBLIC_DELAY_S // 3600,
         "direction_min_kn": config.DIRECTION_MIN_KN,
         "min_hours": config.MIN_OBS_FOR_SCORE,
-        "obs_interval_min": config.OBS_INTERVAL_S // 60,
         "forecast_interval_h": config.FORECAST_INTERVAL_S // 3600,
         "ci_percent": config.CI_PERCENT,
     }

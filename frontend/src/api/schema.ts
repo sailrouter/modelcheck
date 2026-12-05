@@ -257,8 +257,6 @@ export interface components {
             direction_min_kn: number;
             /** Min Hours */
             min_hours: number;
-            /** Obs Interval Min */
-            obs_interval_min: number;
             /** Forecast Interval H */
             forecast_interval_h: number;
             /** Ci Percent */

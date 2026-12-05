@@ -422,23 +422,19 @@
     "skill": "Skill = 1 − MAE / MAE de la persistencia; la persistencia es el valor medido a la hora en que se hizo el pronóstico, mantenido sin cambios.",
     "direction": "Direcciones: ángulo más pequeño entre la dirección pronosticada y la medida, + sentido horario; para el viento solo donde ambos alcanzan {kn} kn.",
     "minHours": "Un modelo recibe puntuación a partir de {n} horas comparadas.",
-    "collection": "Las estaciones seguidas se recopilan cada {obs} min (mediciones) y cada {fc} h (pronósticos)."
+    "collection": "Las mediciones se cargan al abrir una estación; los últimos pronósticos de las estaciones seguidas se guardan cada {fc} h."
   },
   "progress": {
     "loading": "Cargando",
     "count": "{done} de {total}",
     "phase": {
-      "observations": {
-        "title": "Cargando mediciones",
-        "explain": "Obteniendo las mediciones más recientes de las estaciones seguidas. Se hace cada 30 minutos; cada medición se compara después con los pronósticos hechos antes de ella."
-      },
       "forecasts": {
         "title": "Cargando pronósticos",
         "explain": "Guardando el último pronóstico de cada modelo para las estaciones seguidas. Se hace cada 3 horas; cuando pasan las horas pronosticadas, se comparan con las mediciones."
       },
       "activate": {
         "title": "Cargando una estación nueva",
-        "explain": "Esta estación se abre por primera vez. El servidor lee su altura de medición, carga las mediciones de la última semana y lo que los modelos habían pronosticado para ella, y desde ahora la recopila de forma continua."
+        "explain": "Esta estación se abre por primera vez. El servidor lee su altura de medición, carga las mediciones de la última semana y lo que los modelos habían pronosticado para ella, y desde ahora guarda sus pronósticos cada 3 horas."
       },
       "catchup": {
         "title": "Completando datos que faltan",

@@ -80,7 +80,6 @@ METAR_URL = "https://aviationweather.gov/api/data/metar"
 # aviationweather.gov keeps about 7 days; the backfill asks for all of it,
 # one station per request (an answer stops at 400 reports).
 METAR_BACKFILL_HOURS = 168
-METAR_RECENT_HOURS = 3
 # NOAA NDBC buoys: the realtime text file of one station (about 45 days,
 # every 10-30 min). Speeds in m/s, "MM" for a missing value. Public domain.
 NDBC_URL = "https://www.ndbc.noaa.gov/data/realtime2/{station}.txt"
@@ -113,10 +112,10 @@ COPERNICUS_GOOD_QC = (1, 2)
 # rounded to this many decimals, wind directions to whole degrees.
 COPERNICUS_DECIMALS = 3
 # Copernicus platforms deliver hours to a day late (Spain about 3 h, Italy and
-# France about a day, as probed 2026-12-05). The regular measurement turn
-# reads this far back, so data that arrives late is still picked up, and a
-# station only counts as having a hole when its newest measurement is older
-# than COPERNICUS_DELAY_S.
+# France about a day, as probed 2026-12-05). A load always reads at least
+# this far back, so data that arrived late since the last load is picked up,
+# and a station only counts as having a hole when its newest measurement is
+# older than COPERNICUS_DELAY_S.
 COPERNICUS_RECENT_HOURS = 48
 COPERNICUS_DELAY_S = 30 * 3600
 # Open-Meteo subscription key (empty = free tier). With a key every
@@ -142,12 +141,16 @@ PREVIOUS_RUNS_TIMEOUT_S = 120.0
 
 # --- Collection schedule -------------------------------------------------
 
-OBS_INTERVAL_S = 30 * 60
+# The tracked stations' latest forecasts are saved this often. Measurements
+# are not polled: they are loaded when a station is opened (below).
 FORECAST_INTERVAL_S = 3 * 60 * 60
+# After a start, an overdue forecast turn waits this long (the server is not
+# busy loading the moment it comes up).
+FIRST_FORECAST_DELAY_S = 30 * 60
 # Opening a tracked station loads what is missing (with the progress card):
 # a hole of more than CATCHUP_OBS_GAP_S between stored measurements (or up
 # to now) since its last load, or no forecast saved for CATCHUP_FORECAST_GAP_S.
-# Nothing is loaded at a restart; the regular turns carry on from the database.
+# Nothing is loaded at a restart; the forecast turn carries on from the database.
 CATCHUP_OBS_GAP_S = 2 * 60 * 60
 # A station whose load finds no measurement in the whole past week is
 # "silent": untracked and hidden from map and search for SILENT_DAYS, then

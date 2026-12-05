@@ -422,23 +422,19 @@
     "skill": "Skill = 1 − MAE / MAE de la persistance ; la persistance est la valeur mesurée à l'heure où la prévision a été faite, gardée telle quelle.",
     "direction": "Directions : plus petit angle entre direction prévue et mesurée, + sens horaire ; pour le vent seulement là où les deux atteignent {kn} kn.",
     "minHours": "Un modèle reçoit un score à partir de {n} heures comparées.",
-    "collection": "Les stations suivies sont collectées toutes les {obs} min (mesures) et toutes les {fc} h (prévisions)."
+    "collection": "Les mesures sont chargées à l'ouverture d'une station ; les dernières prévisions des stations suivies sont enregistrées toutes les {fc} h."
   },
   "progress": {
     "loading": "Chargement",
     "count": "{done} sur {total}",
     "phase": {
-      "observations": {
-        "title": "Chargement des mesures",
-        "explain": "Récupération des mesures les plus récentes des stations suivies. Cela tourne toutes les 30 minutes ; chaque mesure est ensuite comparée aux prévisions faites avant elle."
-      },
       "forecasts": {
         "title": "Chargement des prévisions",
         "explain": "Enregistrement de la dernière prévision de chaque modèle pour les stations suivies. Cela tourne toutes les 3 heures ; une fois les heures prévues passées, elles sont comparées aux mesures."
       },
       "activate": {
         "title": "Chargement d'une nouvelle station",
-        "explain": "Cette station est ouverte pour la première fois. Le serveur lit sa hauteur de mesure, charge les mesures de la dernière semaine et ce que les modèles avaient prévu pour elle, puis la collecte en continu."
+        "explain": "Cette station est ouverte pour la première fois. Le serveur lit sa hauteur de mesure, charge les mesures de la dernière semaine et ce que les modèles avaient prévu pour elle, puis enregistre ses prévisions toutes les 3 heures."
       },
       "catchup": {
         "title": "Complément des données manquantes",

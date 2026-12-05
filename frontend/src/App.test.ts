@@ -20,7 +20,7 @@ const ANSWERS: Record<string, unknown> = {
     tracked: ["LDRI"], lead_buckets_h: [[0, 24], [24, 48]], min_obs: 24, chat_available: true,
     variables: [{ id: "wind", label: "Wind", unit: "kn", kind: "scalar", decimals: 0, from_zero: true }],
     method: { tolerance_min: 10, roughness_m: 0.0002, target_height_m: 10, delay_h: 1, direction_min_kn: 5, min_hours: 24,
-      obs_interval_min: 30, forecast_interval_h: 3, ci_percent: 95 },
+      forecast_interval_h: 3, ci_percent: 95 },
   },
   station: {
     id: "LDRI", name: "Rijeka", lat: 45.2, lon: 14.6, note: "", curated: false, region: "Adriatic", source: "metar",

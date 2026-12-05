@@ -24,7 +24,7 @@ const params = computed(() => {
   const s = scores.value;
   return {
     tol: m?.tolerance_min ?? "", z0: m?.roughness_m ?? "", h: m?.target_height_m ?? "", delay: m?.delay_h ?? "",
-    kn: m?.direction_min_kn ?? "", n: m?.min_hours ?? "", obs: m?.obs_interval_min ?? "",
+    kn: m?.direction_min_kn ?? "", n: m?.min_hours ?? "",
     fc: m?.forecast_interval_h ?? "", pct: m?.ci_percent ?? "", hours,
     period: s ? `${isoMinute(s.since)} – ${isoMinute(s.until)} UTC` : "–",
     updated: finishedAt.value ? `${isoMinute(finishedAt.value)} UTC` : "–",

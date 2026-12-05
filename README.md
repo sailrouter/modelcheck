@@ -66,7 +66,7 @@ ones below it:
 | --- | --- |
 | `api/` | `app.py` (password check on every request, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
 | `service/` | `stations.py` (station list, one station, model grid cells, tracking), `comparison.py` (scores and series for a selection), `intelligence.py` (descriptions and explanations with cache and rate limits) |
-| `collect/` | `collector.py` (one worker thread: measurements every 30 min, forecasts every 3 h, a station's last week when it is first opened), `sources/` (`metar`, `ndbc`, `copernicus` (daily NetCDF files), `open_meteo`, `hourly` for what the buoy sources share, and `web` for the shared HTTP requests with retries) |
+| `collect/` | `collector.py` (one worker thread: the tracked stations' forecasts every 3 h; a station's last week when it is first opened, and what it misses when it is opened again), `sources/` (`metar`, `ndbc`, `copernicus` (daily NetCDF files), `open_meteo`, `hourly` for what the buoy sources share, and `web` for the shared HTTP requests with retries) |
 | `llm/` | `chat.py`: the fixed prompts, the facts handed to the model, the daily token budget |
 | `engine/` | station and model catalogue, quantities, scoring, statistics (confidence intervals, shared ranks, skill) |
 | `storage/` | `store.py`: the SQLite store |
@@ -139,11 +139,12 @@ In development no password is asked (`python -m modelcheck --dev`, refused
 unless the server listens on a loopback address); `npm start` always asks
 for it. After a change to Python code, stop with Ctrl+C and start again.
 
-The collector runs inside the API process: tracked stations get new
-measurements every 30 min and new forecasts every 3 h. A station opened for
-the first time is tracked from then on, and its last week is loaded at once.
-Copernicus platforms deliver hours to a day late, so each turn reads their
-last two days again.
+The collector runs inside the API process: tracked stations get their
+newest forecasts saved every 3 h. Measurements are not polled; they are
+loaded when a station is opened. A station opened for the first time is
+tracked from then on and its last week is loaded at once; opened again, it
+loads what is missing since its last load. Copernicus platforms deliver
+hours to a day late, so each load reads at least their last two days.
 
 ## Run in production
 

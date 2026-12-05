@@ -422,23 +422,19 @@
     "skill": "Skill = 1 − MAE / MAE della persistenza; la persistenza è il valore misurato all'ora in cui è stata fatta la previsione, mantenuto invariato.",
     "direction": "Direzioni: angolo più piccolo tra direzione prevista e misurata, + senso orario; per il vento solo dove entrambi raggiungono {kn} kn.",
     "minHours": "Un modello riceve un punteggio da {n} ore confrontate in poi.",
-    "collection": "Le stazioni seguite sono raccolte ogni {obs} min (misure) e ogni {fc} h (previsioni)."
+    "collection": "Le misure vengono caricate quando si apre una stazione; le ultime previsioni delle stazioni seguite vengono salvate ogni {fc} h."
   },
   "progress": {
     "loading": "Caricamento",
     "count": "{done} di {total}",
     "phase": {
-      "observations": {
-        "title": "Caricamento delle misure",
-        "explain": "Recupero delle misure più recenti delle stazioni seguite. Avviene ogni 30 minuti; ogni misura viene poi confrontata con le previsioni fatte prima di essa."
-      },
       "forecasts": {
         "title": "Caricamento delle previsioni",
         "explain": "Salvataggio dell'ultima previsione di ogni modello per le stazioni seguite. Avviene ogni 3 ore; passate le ore previste, vengono confrontate con le misure."
       },
       "activate": {
         "title": "Caricamento di una nuova stazione",
-        "explain": "Questa stazione viene aperta per la prima volta. Il server legge la sua altezza di misura, carica le misure dell'ultima settimana e ciò che i modelli avevano previsto per essa, e da ora la raccoglie di continuo."
+        "explain": "Questa stazione viene aperta per la prima volta. Il server legge la sua altezza di misura, carica le misure dell'ultima settimana e ciò che i modelli avevano previsto per essa, e da ora salva le sue previsioni ogni 3 ore."
       },
       "catchup": {
         "title": "Completamento dei dati mancanti",
