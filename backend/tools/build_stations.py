@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Build the worldwide station catalogue (stations_world.json).
+
+Offline tool, not part of the server. It needs Shapely and pyshp, and the
+GSHHG coastline (high resolution, level 1; download in the README):
+
+    uv run --no-project --with shapely --with pyshp python backend/tools/build_stations.py \
+        path/to/GSHHS_shp/h/GSHHS_h_L1.shp
+
+It stands alone (no import from the modelcheck package), so it runs
+without the backend's environment.
+
+Sources (both public domain, NOAA):
+  - every METAR station of aviationweather.gov (stations.cache.json.gz)
+  - every active NDBC station that reports weather (activestations.xml)
+
+A station is kept when it lies in the sea (a buoy or platform, at any
+distance offshore) or on land within COAST_MAX_KM of the coastline. The
+coastline is GSHHG level 1 (sea against land), so lake shores do not
+count.
+
+It must also really send wind measurements: the station lists name every
+ICAO code and NDBC id, including military airfields that publish nothing,
+seasonal airports and wave-only buoys.
+  - METAR: in aviationweather.gov's current-reports file (the last 1-2
+    hours) with a wind, or else at least one report with a wind in the
+    last REPORT_LOOKBACK_H (asked in batches, for airports closed at night).
+  - NDBC: a wind speed in the latest report of latest_obs.txt.
+Run it again now and then; station lists change slowly.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import io
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+import shapefile  # pyshp
+from shapely import STRtree, box, prepared
+from shapely.geometry import LineString, Point, shape
+from shapely.ops import nearest_points
+
+# backend/tools/ -> backend/data/stations_world.json
+OUT_FILE = Path(__file__).resolve().parents[1] / "data" / "stations_world.json"
+METAR_URL = "https://aviationweather.gov/data/cache/stations.cache.json.gz"
+NDBC_URL = "https://www.ndbc.noaa.gov/activestations.xml"
+# Where the GSHHG coastline is found when no path is given as an argument.
+GSHHG_ENV = "MODELCHECK_GSHHG"
+USER_AGENT = "modelcheck/1.0"
+COAST_MAX_KM = 2.0
+EARTH_RADIUS_KM = 6371.0
+# Degrees of latitude per km; the search box round a station is this many km wide.
+KM_PER_DEG_LAT = 111.32
+SEARCH_KM = COAST_MAX_KM * 1.5
+# Points per coastline piece in the distance index.
+CHUNK_POINTS = 64
+# Floor for cos(latitude) when widening the search box near the poles.
+MIN_COS_LAT = 0.05
+NDBC_KINDS = {"buoy": "buoy", "fixed": "fixed", "oilrig": "oilrig"}
+# Which stations really report (see the module text).
+METAR_NOW_URL = "https://aviationweather.gov/data/cache/metars.cache.csv.gz"
+METAR_API_URL = "https://aviationweather.gov/api/data/metar"
+NDBC_LATEST_URL = "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt"
+REPORT_LOOKBACK_H = 72
+# Airports per request when asking for the last days; the API stops at
+# METAR_API_CAP reports, so a full answer is split and asked again.
+METAR_BATCH = 20
+METAR_API_CAP = 400
+# Pause between API requests, to be gentle with aviationweather.gov; it
+# answers 502 now and then, so a request is tried METAR_TRIES times with
+# METAR_RETRY_PAUSE_S between tries.
+METAR_PAUSE_S = 0.5
+METAR_TRIES = 5
+METAR_RETRY_PAUSE_S = 3.0
+NDBC_WSPD_COLUMN = 9
+NDBC_MISSING = "MM"
+
+
+def fetch(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 (fixed https URLs)
+    with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310
+        return resp.read()
+
+
+def metar_stations() -> list[dict[str, Any]]:
+    """Every METAR-reporting station with an ICAO id and a position."""
+    raw = json.loads(gzip.decompress(fetch(METAR_URL)))
+    out = []
+    for s in raw:
+        if not s.get("icaoId") or "METAR" not in (s.get("siteType") or []):
+            continue
+        if s.get("lat") is None or s.get("lon") is None:
+            continue
+        elev = s.get("elev")
+        out.append({"id": s["icaoId"], "name": s.get("site") or s["icaoId"], "lat": float(s["lat"]),
+                    "lon": float(s["lon"]), "source": "metar", "kind": "airport",
+                    "country": s.get("country") or "", "state": s.get("state") or "",
+                    "elevation_m": float(elev) if elev is not None else None})
+    return out
+
+
+def ndbc_stations() -> list[dict[str, Any]]:
+    """Every active NDBC station with weather data."""
+    root = ET.fromstring(fetch(NDBC_URL))  # noqa: S314 (NOAA's own station list over https, run by hand)
+    out = []
+    for s in root.findall("station"):
+        if s.get("met") != "y":
+            continue
+        kind = NDBC_KINDS.get(s.get("type", ""), "fixed")
+        out.append({"id": s.get("id", "").upper(), "name": s.get("name") or s.get("id"),
+                    "lat": float(s.get("lat", "nan")), "lon": float(s.get("lon", "nan")),
+                    "source": "ndbc", "kind": kind, "operator": s.get("owner") or "",
+                    # A buoy floats at sea level; other stations' site elevation
+                    # is read from their station page when they are first tracked.
+                    "elevation_m": 0.0 if kind == "buoy" else None})
+    return [s for s in out if math.isfinite(s["lat"]) and math.isfinite(s["lon"])]
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
+
+
+def coast_chunks(polys: list[Any]) -> list[LineString]:
+    """Every land outline cut into short pieces, so a distance query only
+    measures the few pieces near a station (Eurasia alone has hundreds of
+    thousands of points at this resolution)."""
+    chunks: list[LineString] = []
+    for poly in polys:
+        coords = list(poly.exterior.coords)
+        for start in range(0, len(coords) - 1, CHUNK_POINTS):
+            piece = coords[start: start + CHUNK_POINTS + 1]
+            if len(piece) >= 2:
+                chunks.append(LineString(piece))
+    return chunks
+
+
+class Coast:
+    """GSHHG land polygons and coastline pieces, both indexed."""
+
+    def __init__(self, path: Path) -> None:
+        with shapefile.Reader(str(path)) as sf:
+            self.polys = [shape(rec.__geo_interface__) for rec in sf.shapes()]
+        self.poly_tree = STRtree(self.polys)
+        self.prepared = [prepared.prep(p) for p in self.polys]
+        self.chunks = coast_chunks(self.polys)
+        self.chunk_tree = STRtree(self.chunks)
+
+    def on_land(self, pt: Point) -> bool:
+        return any(self.prepared[i].contains(pt) for i in self.poly_tree.query(pt))
+
+    def coast_km(self, lat: float, lon: float) -> float | None:
+        """0.0 in the sea; on land the distance to the coast when it is
+        within SEARCH_KM; None for land farther inland."""
+        pt = Point(lon, lat)
+        if not self.on_land(pt):
+            return 0.0
+        dlat = SEARCH_KM / KM_PER_DEG_LAT
+        dlon = dlat / max(math.cos(math.radians(lat)), MIN_COS_LAT)
+        best = None
+        for i in self.chunk_tree.query(box(lon - dlon, lat - dlat, lon + dlon, lat + dlat)):
+            near = nearest_points(pt, self.chunks[i])[1]
+            d = haversine_km(lat, lon, near.y, near.x)
+            best = d if best is None else min(best, d)
+        return best
+
+
+def keep(stations: list[dict[str, Any]], coast: Coast) -> list[dict[str, Any]]:
+    kept = []
+    for s in stations:
+        d = coast.coast_km(s["lat"], s["lon"])
+        if d is not None and d <= COAST_MAX_KM:
+            kept.append(s | {"coast_km": round(d, 2)})
+    return kept
+
+
+def sort_key(s: dict[str, Any]) -> tuple[str, str]:
+    return (s["source"], s["id"])
+
+
+# --- Which stations really report --------------------------------------------
+
+
+def metar_reporting_now() -> set[str]:
+    """Airports with a wind in the current-reports file (last 1-2 hours)."""
+    text = gzip.decompress(fetch(METAR_NOW_URL)).decode("utf-8", errors="replace")
+    return {r["station_id"] for r in csv.DictReader(io.StringIO(text)) if r.get("wind_speed_kt")}
+
+
+def _metar_api(ids: list[str]) -> list[dict[str, Any]]:
+    query = urllib.parse.urlencode({"ids": ",".join(ids), "format": "json",
+                                    "hours": str(REPORT_LOOKBACK_H)})
+    time.sleep(METAR_PAUSE_S)
+    for attempt in range(1, METAR_TRIES + 1):
+        try:
+            data = fetch(f"{METAR_API_URL}?{query}")
+        except urllib.error.HTTPError as exc:
+            if attempt == METAR_TRIES or exc.code < 500:
+                raise
+            time.sleep(METAR_RETRY_PAUSE_S)
+            continue
+        return json.loads(data) if data.strip() else []
+    return []
+
+
+def metar_reported_lately(ids: list[str]) -> set[str]:
+    """Of these airports, those with a wind report in the last REPORT_LOOKBACK_H.
+    A batch whose answer is cut at the cap is split and asked again."""
+    found: set[str] = set()
+    pending = [ids[i: i + METAR_BATCH] for i in range(0, len(ids), METAR_BATCH)]
+    while pending:
+        batch = pending.pop()
+        reports = _metar_api(batch)
+        if len(reports) >= METAR_API_CAP and len(batch) > 1:
+            half = len(batch) // 2
+            pending += [batch[:half], batch[half:]]
+            continue
+        found |= {str(r["icaoId"]) for r in reports if r.get("wspd") is not None}
+    return found
+
+
+def ndbc_reporting() -> set[str]:
+    """NDBC stations whose latest report holds a wind speed."""
+    out = set()
+    for line in fetch(NDBC_LATEST_URL).decode("utf-8", errors="replace").splitlines():
+        cols = line.split()
+        if line.startswith("#") or len(cols) <= NDBC_WSPD_COLUMN:
+            continue
+        if cols[NDBC_WSPD_COLUMN] != NDBC_MISSING:
+            out.add(cols[0].upper())
+    return out
+
+
+def reporting(metar: list[dict[str, Any]], ndbc: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The stations that really send wind measurements."""
+    now = metar_reporting_now()
+    quiet = [s["id"] for s in metar if s["id"] not in now]
+    lately = metar_reported_lately(quiet)
+    wind = ndbc_reporting()
+    airports = [s for s in metar if s["id"] in now or s["id"] in lately]
+    buoys = [s for s in ndbc if s["id"] in wind]
+    print(f"reporting: airports {len(airports)} of {len(metar)} ({len(lately)} only found in the "
+          f"last {REPORT_LOOKBACK_H} h), NDBC {len(buoys)} of {len(ndbc)}")
+    return airports + buoys
+
+
+def gshhg_file() -> Path | None:
+    """The coastline shapefile: the first argument, else $MODELCHECK_GSHHG."""
+    if len(sys.argv) > 1:
+        return Path(sys.argv[1]).expanduser()
+    path = os.environ.get(GSHHG_ENV, "").strip()
+    return Path(path).expanduser() if path else None
+
+
+def main() -> int:
+    path = gshhg_file()
+    if path is None or not path.is_file():
+        print(f"Give the GSHHG level-1 shapefile (GSHHS_h_L1.shp) as the first argument "
+              f"or in ${GSHHG_ENV}; see the README.", file=sys.stderr)
+        return 1
+    coast = Coast(path)
+    metar, ndbc = metar_stations(), ndbc_stations()
+    kept = reporting(keep(metar, coast), keep(ndbc, coast))
+    kept.sort(key=sort_key)
+    OUT_FILE.write_text(json.dumps({"coast_max_km": COAST_MAX_KM, "stations": kept},
+                                   ensure_ascii=False, separators=(",", ":")))
+    print(f"METAR {len(metar)}, NDBC {len(ndbc)} -> kept {len(kept)} -> {OUT_FILE}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

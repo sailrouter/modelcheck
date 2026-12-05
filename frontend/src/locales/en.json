@@ -1,0 +1,446 @@
+{
+  "app": {
+    "title": "Model check",
+    "languageTitle": "Language of the page",
+    "themeDark": "◐ Dark",
+    "themeBright": "◐ Bright",
+    "themeTitle": "Switch between bright and dark",
+    "resizeTitle": "Drag to resize",
+    "resizeLeftAria": "Drag to resize the left pane",
+    "resizeListAria": "Drag to resize the list and the chart",
+    "loading": "loading"
+  },
+  "header": {
+    "searchPlaceholder": "Search {count} stations: name or code",
+    "searchAria": "Search a station",
+    "period": "Period",
+    "periodTitle": "How many past days are compared. More days give a steadier ranking; fewer show how the models did lately.",
+    "days3": "3 days",
+    "days7": "7 days",
+    "days14": "14 days",
+    "days30": "30 days",
+    "leadTitle": "How long before the measured hour the forecast was made. 0–24 h: the forecast from the day before; 72–96 h: from three days before. Forecasts get worse the further ahead they look."
+  },
+  "map": {
+    "allStations": "All stations",
+    "clickHint": "Click a station to see its data",
+    "close": "✕ Close",
+    "closeTitle": "Back to the small map (Esc)",
+    "expand": "⤢ Map of all stations",
+    "expandTitle": "Show every station on a large map",
+    "aria": "Map of the stations",
+    "all": "All",
+    "tracked": "tracked"
+  },
+  "kind": {
+    "airport": "airport",
+    "buoy": "buoy",
+    "fixed": "coastal station",
+    "oilrig": "platform"
+  },
+  "region": {
+    "Adriatic": "Adriatic",
+    "Mediterranean": "Mediterranean",
+    "Black Sea": "Black Sea",
+    "Baltic": "Baltic",
+    "North Sea": "North Sea",
+    "Atlantic Europe": "Atlantic Europe",
+    "Atlantic islands": "Atlantic islands",
+    "Gulf of Mexico": "Gulf of Mexico",
+    "Caribbean": "Caribbean",
+    "North America east": "North America east",
+    "North America west": "North America west",
+    "Alaska": "Alaska",
+    "Hawaii": "Hawaii",
+    "Red Sea": "Red Sea",
+    "Indian Ocean": "Indian Ocean",
+    "Southeast Asia": "Southeast Asia",
+    "East Asia": "East Asia",
+    "Australia and New Zealand": "Australia and New Zealand",
+    "South Pacific": "South Pacific",
+    "South America": "South America",
+    "Africa": "Africa",
+    "Other waters": "Other waters"
+  },
+  "hemi": {
+    "N": "N",
+    "S": "S",
+    "E": "E",
+    "W": "W"
+  },
+  "compass": {
+    "N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE", "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
+    "S": "S", "SSW": "SSW", "SW": "SW", "WSW": "WSW", "W": "W", "WNW": "WNW", "NW": "NW", "NNW": "NNW"
+  },
+  "station": {
+    "atSeaLevel": "at sea level",
+    "aboveSeaLevel": "{m} m above sea level",
+    "fromSea": "{km} km from the sea",
+    "atSea": "at sea",
+    "anemometer": "anemometer {m} m above the sea, brought to 10 m",
+    "trackedBadge": "tracked",
+    "openFailed": "Could not open the station: {error}",
+    "shortRecord": "NDBC publishes only the last 24 hours for this station; the Model check builds its own record from now on, so scores appear after about a day.",
+    "silent": "This station has sent no measurements in the last week, so there is nothing to compare. It has been taken off the map and the list, and is offered again in a month in case it starts reporting.",
+    "aiLabel": "Written by SR.Intelligence"
+  },
+  "note": {
+    "kind": {
+      "airport": "Airport, {km} km from the sea.",
+      "buoy": "Moored buoy at sea ({owner}).",
+      "fixed": "Coastal station ({owner}), {km} km from the sea.",
+      "oilrig": "Offshore platform ({owner})."
+    },
+    "station": {
+      "LDRI": "On Krk, a few hundred metres from the sea; open to the bora.",
+      "LDSP": "Kaštela bay, about 1 km from the sea.",
+      "LDPL": "Southern Istria, about 3 km from the sea.",
+      "42058": "NOAA buoy in open water between Jamaica and Colombia; anemometer 4.1 m, raised to 10 m.",
+      "42060": "NOAA buoy west of Guadeloupe and Montserrat; anemometer 4.1 m, raised to 10 m.",
+      "41053": "CARICOOS buoy just off San Juan, Puerto Rico; anemometer 4 m, raised to 10 m.",
+      "42085": "CARICOOS buoy off the south coast of Puerto Rico; anemometer 4 m, raised to 10 m.",
+      "41056": "CARICOOS buoy between Puerto Rico and Vieques; anemometer 4 m, raised to 10 m.",
+      "TNCM": "Princess Juliana, on the beach of Simpson Bay.",
+      "TAPA": "V.C. Bird, northeast Antigua, about 1 km from the windward coast.",
+      "TFFR": "Pointe-à-Pitre, by the mangroves of the Petit Cul-de-Sac Marin.",
+      "TLPL": "Southern tip of St Lucia, open to the trade wind from the Atlantic side.",
+      "TBPB": "Southeast Barbados, close to the windward coast.",
+      "TGPY": "Point Salines, the southwest tip of Grenada, by the sea."
+    }
+  },
+  "var": {
+    "tabsAria": "Compared value",
+    "wind": {
+      "label": "Wind",
+      "inline": "wind",
+      "description": "Mean wind speed and direction 10 m above the sea, averaged over 10 minutes. The direction is where the wind comes from."
+    },
+    "gust": {
+      "label": "Gusts",
+      "inline": "gusts",
+      "description": "The strongest short burst of wind (a few seconds) within the hour. Airports only report a gust when it is clearly above the mean wind; buoys report one every hour."
+    },
+    "pressure": {
+      "label": "Air pressure",
+      "inline": "air pressure",
+      "description": "Air pressure reduced to sea level, in hectopascals. Falling pressure means a low or a front is coming; its pattern decides where the wind blows. Airports that give no sea-level value report QNH, which is close at the coast."
+    },
+    "temperature": {
+      "label": "Air temperature",
+      "inline": "air temperature",
+      "description": "Air temperature 2 m above the ground or the sea."
+    },
+    "dewpoint": {
+      "label": "Dew point",
+      "inline": "dew point",
+      "description": "The temperature to which the air would have to cool for its moisture to condense into dew, mist or fog. Close to the air temperature means humid air and a risk of fog; far below it means dry air."
+    },
+    "wave_height": {
+      "label": "Wave height",
+      "inline": "wave height",
+      "description": "Significant wave height: the mean height of the highest third of the waves, trough to crest, wind sea and swell together. Single waves can be about twice as high."
+    },
+    "wave_period": {
+      "label": "Wave period",
+      "inline": "wave period",
+      "description": "Mean time between two wave crests, in seconds. Short periods (under 6 s) mean a steep, choppy wind sea; long periods mean swell."
+    },
+    "wave_direction": {
+      "label": "Wave direction",
+      "inline": "wave direction",
+      "description": "The direction the waves come from, in degrees (90 = from the east). The error is the angle between forecast and measured direction."
+    },
+    "water_temp": {
+      "label": "Water temperature",
+      "inline": "water temperature",
+      "description": "Sea surface temperature at the buoy. Only one ocean model forecasts it, so there is a comparison but no ranking."
+    }
+  },
+  "ranking": {
+    "rankTitle": "Rank by error: 1 came closest to what was measured. It stays the same however the list is sorted.",
+    "toggleAllTitle": "Show all or no models in the chart",
+    "sortHint": " Click to sort, click again to reverse.",
+    "collecting": "collecting · {n} of {min} hours",
+    "noForecasts": "No forecasts for this lead time yet.",
+    "loadFailed": "Could not load data: {error}",
+    "turnRight": "On average the forecast direction lies {deg}° clockwise of the measured one: veered, to the right when you face the wind.",
+    "turnLeft": "On average the forecast direction lies {deg}° counter-clockwise of the measured one: backed, to the left when you face the wind.",
+    "col": {
+      "model": {
+        "name": "Model",
+        "title": "The weather model. Tick the box to show it in the chart. Click to sort by name."
+      },
+      "hours": {
+        "name": "Hours compared",
+        "title": "How many hours of the period had both a measurement at the station and a forecast from this model made at the chosen lead time (e.g. 24–48 h before). Every such hour is one comparison; the errors are averages over them. A model needs 24 hours before it gets a score. Short-range models have no hours at longer lead times."
+      },
+      "speedError": {
+        "name": "Speed error",
+        "title": "How far the forecast wind speed was off, on average, whether too high or too low. Smaller is better; the list is ranked by it."
+      },
+      "windBias": {
+        "name": "Bias",
+        "title": "The average of forecast minus measured. Positive: the model forecasts too much wind; negative: too little. Near zero: no systematic error (it can still be off both ways)."
+      },
+      "directionError": {
+        "name": "Direction error",
+        "title": "Average angle between forecast and measured wind direction. Only hours where both winds reach 5 kn count; in a calm the direction means nothing. The arrow shows which way the forecast is off on average: ↻ clockwise (veered), ↺ counter-clockwise (backed)."
+      },
+      "gustError": {
+        "name": "Gust error",
+        "title": "How far the forecast gusts were off, on average. Only hours where the station reported a gust and the model forecasts gusts."
+      },
+      "error": {
+        "name": "Error",
+        "title": "How far the forecast was off, on average, whether too high or too low. Smaller is better; the list is ranked by it."
+      },
+      "bias": {
+        "name": "Bias",
+        "title": "The average of forecast minus measured. Positive: the model forecasts too high; negative: too low. Near zero: no systematic error (it can still be off both ways)."
+      },
+      "angleError": {
+        "name": "Error",
+        "title": "Average angle between forecast and measured direction, 0 to 180°. Smaller is better; the list is ranked by it. The arrow shows which way the forecast is off on average: ↻ clockwise, ↺ counter-clockwise."
+      },
+      "sciMae": {
+        "name": "MAE ± 95 %",
+        "title": "Mean absolute error with its 95 % confidence interval. The interval allows for neighbouring hours being alike, so it is wider than a textbook interval. Smaller is better."
+      },
+      "sciBias": {
+        "name": "Bias ± 95 %",
+        "title": "Mean of forecast minus measured, with its 95 % confidence interval. If the interval includes zero, the model shows no clear systematic error."
+      },
+      "rmse": {
+        "name": "RMSE",
+        "title": "Root mean square error: like the mean absolute error, but large misses weigh more. Smaller is better."
+      },
+      "corr": {
+        "name": "r",
+        "title": "Correlation between forecast and measurement, hour by hour: 1 = rises and falls exactly together, 0 = no relation. It ignores a constant offset."
+      },
+      "skill": {
+        "name": "Skill",
+        "title": "Skill against persistence: how much smaller the error is than if one had assumed the value measured when the forecast was made would stay. Above 0 % the model beats that; below 0 % it does worse."
+      },
+      "sciAngle": {
+        "name": "MAE ± 95 %",
+        "title": "Mean smallest angle between forecast and measured direction, with its 95 % confidence interval. The arrow shows which way the forecast is off on average."
+      },
+      "sciTurn": {
+        "name": "Turn ± 95 %",
+        "title": "Mean turn from measured to forecast direction, + clockwise, with its 95 % confidence interval."
+      },
+      "nHours": {
+        "name": "n",
+        "title": "Number of hours compared. The rank (#) is shared by models whose errors do not differ significantly on the hours both forecast (paired test, 95 %)."
+      }
+    }
+  },
+  "chart": {
+    "title": "Measured {value} (green) and forecasts",
+    "hint": "Mouse wheel to zoom · drag to move · double-click for the whole period ·",
+    "resetZoom": "Reset zoom",
+    "aria": "Measured and forecast values over time",
+    "measured": "Measured",
+    "noMeasurement": "No measurement",
+    "gust": "gust",
+    "all": "All",
+    "none": "None"
+  },
+  "model": {
+    "grid": "Grid {km} km · forecasts up to {lead} ahead",
+    "area": "Area: {area}",
+    "world": "the whole world",
+    "areaBox": "{south} to {north}, {west} to {east}",
+    "days": "{n} days",
+    "hours": "{n} hours",
+    "cellNear": "Read at a grid cell right at the station",
+    "cellFar": "Read {km} km {dir} of the station ({pos})",
+    "tempCorrected": "; temperatures corrected to {m} m above sea level",
+    "cellLoading": "Where it is read for this station: loading…"
+  },
+  "modelKind": {
+    "global": "global weather model",
+    "ai_global": "global model trained by machine learning (AI)",
+    "ai_ensemble_mean": "global AI ensemble, shown as the mean of its 64 members (smooths peaks)",
+    "regional": "regional high-resolution model",
+    "regional_europe": "regional model for Europe",
+    "wave_global": "global wave model",
+    "wave_global_coarse": "global wave model, coarser grid",
+    "wave_global_fine": "global wave model, finer grid",
+    "wave_regional": "regional wave model",
+    "ocean_sst": "ocean model (sea surface temperature)"
+  },
+  "provider": {
+    "ecmwf": "ECMWF (European Centre for Medium-Range Weather Forecasts)",
+    "ncep": "NOAA / NCEP (United States)",
+    "dwd": "DWD (German weather service)",
+    "metoffice": "Met Office (United Kingdom)",
+    "eccc": "Environment and Climate Change Canada",
+    "deepmind": "Google DeepMind",
+    "chmi": "CHMI (Czech weather service)",
+    "italiameteo": "ItaliaMeteo / ARPAE (Italy)",
+    "meteoswiss": "MeteoSwiss",
+    "geosphere": "GeoSphere Austria",
+    "meteofrance": "Météo-France",
+    "knmi": "KNMI (Dutch weather service)",
+    "dmi": "DMI (Danish weather service)"
+  },
+  "explain": {
+    "title": "Local situation",
+    "button": "Explain the local situation",
+    "sameData": "Already explained for this selection. Choose another station, value, period or lead time to explain again.",
+    "steps": {
+      "local": "Reading local information",
+      "numbers": "Reading the numbers",
+      "calculating": "Calculating",
+      "reasoning": "Reasoning"
+    },
+    "hint": "SR.Intelligence explains the surroundings of this station, its typical local winds, how they affect the measurements and which models handle the place well, from the numbers on this page.",
+    "errors": {
+      "chat_unavailable": "SR.Intelligence is not set up on this server yet.",
+      "chat_failed": "The explanation could not be fetched. Try again in a moment.",
+      "bad_request": "The request could not be sent.",
+      "chat_rate_limited": "That was a lot of requests in a short time. Please wait a few minutes.",
+      "chat_budget_used": "SR.Intelligence has written enough for today. It is back tomorrow."
+    }
+  },
+  "sidebar": {
+    "heading": "Settings",
+    "collapse": "Collapse the settings",
+    "expand": "Open the settings",
+    "station": "Station",
+    "comparison": "Comparison",
+    "lead": "Forecast made ahead",
+    "share": "Share"
+  },
+  "about": {
+    "link": "About",
+    "back": "Back to the comparison",
+    "title": "About Model check",
+    "intro": "Model check compares the saved forecasts of about 25 weather and wave models with what coastal stations and buoys really measured, all over the world. For every station it ranks the models by how close they came, for each lead time, so you can see which forecast to trust in your sailing area.",
+    "views": "The easy view shows the main numbers in plain words. The scientific view adds confidence intervals, ranks that are shared when models do not differ significantly, more measures of error, analysis charts, the method and a data export.",
+    "openSource": "Model check is open source.",
+    "sourceLink": "Source code on GitHub",
+    "sourcesTitle": "Data and credits",
+    "sources": {
+      "metar": "airport reports (METAR), public domain.",
+      "ndbc": "buoys and coastal stations of NOAA NDBC and CARICOOS, public domain. Buoy wind is raised from about 4 m to 10 m.",
+      "openMeteo": "weather and wave forecasts, past model runs and the models' grid cells. Weather data by Open-Meteo.com, CC BY 4.0.",
+      "weatherNext": "AI ensemble forecast, © 2024-2026 Google LLC. Only times at least one hour in the past are shown.",
+      "osm": "map tiles, © OpenStreetMap contributors (ODbL).",
+      "maplibre": "the map library (BSD licence).",
+      "gshhg": "the coastline used to pick stations near the sea (LGPL)."
+    },
+    "intelligence": "The station descriptions and the local-situation explanations are written by SR.Intelligence from the numbers on the page.",
+    "notForecast": "Model check is not a navigation forecast. For safety decisions use official forecasts and warnings.",
+    "sailrouter1": "SailRouter is weather routing and sailing performance software for cruising and racing yachts. It runs on a small computer on board, such as a Raspberry Pi, a Mac or a Linux or Windows machine, and every phone, tablet or laptop on the boat's wifi uses it in the browser.",
+    "sailrouter2": "It plans routes through the wind forecast, with waves and currents, and keeps clear of land even among thousands of islands. It reads the boat's instruments and learns the boat's real polar from its own logs. Model check grew out of the same work: before you trust a route, you want to know which forecast to trust.",
+    "authorTitle": "Who makes it",
+    "author": "Model check and SailRouter are made by {publisher}.",
+    "licenceTitle": "Licence",
+    "licence": "The code is under the MIT licence, © {year} {publisher}. The data keep their own terms, listed above. SailRouter is a product of {publisher}; its name and logo are not covered by the code licence."
+  },
+  "view": {
+    "aria": "View",
+    "easy": "Easy",
+    "sci": "Scientific",
+    "easyTitle": "The main numbers, explained in plain words.",
+    "sciTitle": "Confidence intervals, significance-based ranks, RMSE, correlation, skill, analysis charts, method and data export."
+  },
+  "share": {
+    "copy": "Copy link",
+    "copyTitle": "Copy a link that opens this station with the same value, period, lead time and view.",
+    "copied": "Copied",
+    "copyFailed": "Link is in the address bar",
+    "csvScores": "Scores CSV",
+    "csvScoresTitle": "Download every lead time's scores as a CSV file.",
+    "csvData": "Data CSV",
+    "csvDataTitle": "Download the hours of the chosen lead time (measured value and every model's forecast) as a CSV file."
+  },
+  "sci": {
+    "tabsAria": "Chart",
+    "tab": {
+      "time": "Time series",
+      "lead": "Lead time",
+      "scatter": "Scatter",
+      "diurnal": "Daily cycle",
+      "taylor": "Taylor diagram"
+    },
+    "title": {
+      "lead": "Mean absolute error of the {value} by lead time (± 95 %)",
+      "scatter": "{value}: forecast against measured",
+      "diurnal": "Mean error of the {value} by local solar time",
+      "taylor": "Taylor diagram of the {value}"
+    },
+    "about": {
+      "time": "Measured values and each model's forecasts for the same hours.",
+      "lead": "How fast each model loses accuracy the further ahead it looks: the error for forecasts made 0–24 h, 24–48 h … before the hour, with its 95 % interval.",
+      "scatter": "Every hour as a point: measured value across, forecast up. On the dashed 1:1 line the forecast was exactly right; above it too high, below too low.",
+      "diurnal": "The mean error for each hour of the day in local solar time. A pattern points to the daily cycle (sea breeze, nights) being handled badly.",
+      "taylor": "Correlation (angle) and spread relative to the measurement (distance from the corner) in one picture. The measurement sits at 1 on the axis; the closer a model, the better. Dashed rings: equal centred error."
+    },
+    "leadAxis": "Lead time [h]",
+    "maeAxis": "Mean absolute error",
+    "measuredAxis": "Measured",
+    "forecastAxis": "Forecast",
+    "solarHourAxis": "Local solar time",
+    "biasAxis": "Mean error (forecast − measured)",
+    "taylorStdAxis": "Standard deviation / measured",
+    "taylorCorrAxis": "Correlation",
+    "noData": "Not enough data for this chart yet.",
+    "notForDirection": "This chart is not made for directions.",
+    "tip": {
+      "lead": "Forecasts made {from}–{to} h ahead",
+      "hour": "{from}–{to} local solar time",
+      "error": "error",
+      "crmsd": "Centred error / measured spread"
+    }
+  },
+  "method": {
+    "title": "Method",
+    "close": "Close (Esc)",
+    "sample": "Period {period} · up to {hours} hours compared · last update {updated}",
+    "sources": "Measurements: METAR reports of airports (aviationweather.gov) and NDBC buoys and coastal stations (ndbc.noaa.gov). Forecasts: the models' saved runs via Open-Meteo, and its archive of past runs.",
+    "matching": "A forecast for a full hour is compared with the station's report within ±{tol} min of that hour, and only if the forecast was made before the measurement.",
+    "height": "Wind measured at another height is brought to 10 m with a logarithmic profile over the sea (roughness length {z0} m).",
+    "delay": "Only hours at least {delay} h in the past are shown.",
+    "leadTime": "Lead time is the time between when a forecast was made and the hour it is for; forecasts are grouped by day (0–24 h, 24–48 h …).",
+    "metrics": "Errors are averaged per hour first, so an hour with several forecast runs counts once. MAE = mean absolute error, bias = mean of forecast minus measured, RMSE = root mean square error, r = Pearson correlation.",
+    "ci": "{pct} % confidence intervals use the sample size reduced for the correlation between neighbouring hours (lag-1, after Wilks).",
+    "ranks": "Rank: 1 + the number of models significantly better on the hours both forecast (paired test of the absolute errors, Diebold-Mariano, 95 %); along the sorted list a rank never goes down.",
+    "skill": "Skill = 1 − MAE / MAE of persistence; persistence is the value measured at the hour the forecast was made, kept unchanged.",
+    "direction": "Directions: smallest angle between forecast and measured direction, + clockwise; for the wind only where both reach {kn} kn.",
+    "minHours": "A model gets a score from {n} compared hours on.",
+    "collection": "Tracked stations are collected every {obs} min (measurements) and every {fc} h (forecasts)."
+  },
+  "progress": {
+    "loading": "Loading",
+    "count": "{done} of {total}",
+    "continue": "Continue in the background",
+    "phase": {
+      "observations": {
+        "title": "Loading measurements",
+        "explain": "Fetching the newest measurements of the tracked stations. This runs every 30 minutes; each measurement is later compared with the forecasts made before it."
+      },
+      "forecasts": {
+        "title": "Loading forecasts",
+        "explain": "Saving every model's newest forecast for the tracked stations. This runs every 3 hours; once the forecast hours have passed, they are compared with the measurements."
+      },
+      "activate": {
+        "title": "Loading a new station",
+        "explain": "This station is opened for the first time. The server reads its measuring height, loads its last week of measurements and what the models had forecast for it, and from now on collects it continuously."
+      },
+      "catchup": {
+        "title": "Filling in missing data",
+        "explain": "Some hours are missing for this station (the server was off, or a source did not answer). The server loads just that stretch: what was measured, and what each model had forecast for those hours."
+      }
+    },
+    "step": {
+      "height": "Reading the anemometer height",
+      "measurements": "Measurements",
+      "past_forecasts": "Past forecasts",
+      "latest_forecasts": "Newest forecasts"
+    }
+  }
+}

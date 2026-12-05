@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model check · SailRouter</title>
+<link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml">
+<script>
+  // Apply the saved theme before the page paints (no bright flash in dark mode);
+  // the key is THEME_STORAGE_KEY in src/config.ts.
+  if (localStorage.getItem("modelcheck.theme") === "dark") document.documentElement.classList.add("dark");
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

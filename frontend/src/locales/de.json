@@ -1,0 +1,446 @@
+{
+  "app": {
+    "title": "Model check",
+    "languageTitle": "Sprache der Seite",
+    "themeDark": "◐ Dunkel",
+    "themeBright": "◐ Hell",
+    "themeTitle": "Zwischen hell und dunkel wechseln",
+    "resizeTitle": "Ziehen, um die Größe zu ändern",
+    "resizeLeftAria": "Ziehen, um die Breite des linken Bereichs zu ändern",
+    "resizeListAria": "Ziehen, um die Höhe von Liste und Diagramm zu ändern",
+    "loading": "lädt"
+  },
+  "header": {
+    "searchPlaceholder": "{count} Stationen durchsuchen: Name oder Kennung",
+    "searchAria": "Station suchen",
+    "period": "Zeitraum",
+    "periodTitle": "Wie viele vergangene Tage verglichen werden. Mehr Tage geben eine stabilere Rangliste; weniger zeigen, wie die Modelle zuletzt lagen.",
+    "days3": "3 Tage",
+    "days7": "7 Tage",
+    "days14": "14 Tage",
+    "days30": "30 Tage",
+    "leadTitle": "Wie lange vor der gemessenen Stunde die Vorhersage gemacht wurde. 0–24 h: die Vorhersage vom Vortag; 72–96 h: von drei Tagen davor. Je weiter eine Vorhersage vorausschaut, desto ungenauer wird sie."
+  },
+  "map": {
+    "allStations": "Alle Stationen",
+    "clickHint": "Station anklicken, um ihre Daten zu sehen",
+    "close": "✕ Schließen",
+    "closeTitle": "Zurück zur kleinen Karte (Esc)",
+    "expand": "⤢ Karte aller Stationen",
+    "expandTitle": "Alle Stationen auf einer großen Karte zeigen",
+    "aria": "Karte der Stationen",
+    "all": "Alle",
+    "tracked": "beobachtet"
+  },
+  "kind": {
+    "airport": "Flughafen",
+    "buoy": "Boje",
+    "fixed": "Küstenstation",
+    "oilrig": "Plattform"
+  },
+  "region": {
+    "Adriatic": "Adria",
+    "Mediterranean": "Mittelmeer",
+    "Black Sea": "Schwarzes Meer",
+    "Baltic": "Ostsee",
+    "North Sea": "Nordsee",
+    "Atlantic Europe": "Atlantikküste Europas",
+    "Atlantic islands": "Atlantische Inseln",
+    "Gulf of Mexico": "Golf von Mexiko",
+    "Caribbean": "Karibik",
+    "North America east": "Nordamerika Ost",
+    "North America west": "Nordamerika West",
+    "Alaska": "Alaska",
+    "Hawaii": "Hawaii",
+    "Red Sea": "Rotes Meer",
+    "Indian Ocean": "Indischer Ozean",
+    "Southeast Asia": "Südostasien",
+    "East Asia": "Ostasien",
+    "Australia and New Zealand": "Australien und Neuseeland",
+    "South Pacific": "Südpazifik",
+    "South America": "Südamerika",
+    "Africa": "Afrika",
+    "Other waters": "Andere Gewässer"
+  },
+  "hemi": {
+    "N": "N",
+    "S": "S",
+    "E": "O",
+    "W": "W"
+  },
+  "compass": {
+    "N": "N", "NNE": "NNO", "NE": "NO", "ENE": "ONO", "E": "O", "ESE": "OSO", "SE": "SO", "SSE": "SSO",
+    "S": "S", "SSW": "SSW", "SW": "SW", "WSW": "WSW", "W": "W", "WNW": "WNW", "NW": "NW", "NNW": "NNW"
+  },
+  "station": {
+    "atSeaLevel": "auf Meereshöhe",
+    "aboveSeaLevel": "{m} m über dem Meer",
+    "fromSea": "{km} km vom Meer",
+    "atSea": "auf See",
+    "anemometer": "Windmesser {m} m über dem Meer, auf 10 m umgerechnet",
+    "trackedBadge": "beobachtet",
+    "openFailed": "Die Station konnte nicht geöffnet werden: {error}",
+    "shortRecord": "NDBC veröffentlicht für diese Station nur die letzten 24 Stunden; der Model check baut ab jetzt eine eigene Aufzeichnung auf, Bewertungen erscheinen nach etwa einem Tag.",
+    "silent": "Diese Station hat in der letzten Woche keine Messungen gesendet, es gibt also nichts zu vergleichen. Sie wurde von der Karte und aus der Liste genommen und wird in einem Monat wieder angeboten, falls sie dann meldet.",
+    "aiLabel": "Geschrieben von SR.Intelligence"
+  },
+  "note": {
+    "kind": {
+      "airport": "Flughafen, {km} km vom Meer.",
+      "buoy": "Verankerte Boje auf See ({owner}).",
+      "fixed": "Küstenstation ({owner}), {km} km vom Meer.",
+      "oilrig": "Offshore-Plattform ({owner})."
+    },
+    "station": {
+      "LDRI": "Auf Krk, wenige hundert Meter vom Meer; offen für die Bora.",
+      "LDSP": "Bucht von Kaštela, etwa 1 km vom Meer.",
+      "LDPL": "Südistrien, etwa 3 km vom Meer.",
+      "42058": "NOAA-Boje im offenen Wasser zwischen Jamaika und Kolumbien; Windmesser 4,1 m, auf 10 m umgerechnet.",
+      "42060": "NOAA-Boje westlich von Guadeloupe und Montserrat; Windmesser 4,1 m, auf 10 m umgerechnet.",
+      "41053": "CARICOOS-Boje direkt vor San Juan, Puerto Rico; Windmesser 4 m, auf 10 m umgerechnet.",
+      "42085": "CARICOOS-Boje vor der Südküste von Puerto Rico; Windmesser 4 m, auf 10 m umgerechnet.",
+      "41056": "CARICOOS-Boje zwischen Puerto Rico und Vieques; Windmesser 4 m, auf 10 m umgerechnet.",
+      "TNCM": "Princess Juliana, am Strand der Simpson Bay.",
+      "TAPA": "V.C. Bird, Nordosten von Antigua, etwa 1 km von der Luvküste.",
+      "TFFR": "Pointe-à-Pitre, an den Mangroven des Petit Cul-de-Sac Marin.",
+      "TLPL": "Südspitze von St. Lucia, offen für den Passat von der Atlantikseite.",
+      "TBPB": "Südosten von Barbados, nahe der Luvküste.",
+      "TGPY": "Point Salines, die Südwestspitze von Grenada, am Meer."
+    }
+  },
+  "var": {
+    "tabsAria": "Verglichener Wert",
+    "wind": {
+      "label": "Wind",
+      "inline": "Wind",
+      "description": "Mittlere Windgeschwindigkeit und -richtung 10 m über dem Meer, über 10 Minuten gemittelt. Die Richtung ist die, aus der der Wind kommt."
+    },
+    "gust": {
+      "label": "Böen",
+      "inline": "Böen",
+      "description": "Der stärkste kurze Windstoß (wenige Sekunden) innerhalb der Stunde. Flughäfen melden eine Böe nur, wenn sie deutlich über dem mittleren Wind liegt; Bojen melden jede Stunde eine."
+    },
+    "pressure": {
+      "label": "Luftdruck",
+      "inline": "Luftdruck",
+      "description": "Luftdruck, auf Meereshöhe reduziert, in Hektopascal. Fallender Druck kündigt ein Tief oder eine Front an; die Druckverteilung bestimmt, wo der Wind weht. Flughäfen ohne Wert auf Meereshöhe melden QNH, das an der Küste nahe daran liegt."
+    },
+    "temperature": {
+      "label": "Lufttemperatur",
+      "inline": "Lufttemperatur",
+      "description": "Lufttemperatur 2 m über dem Boden oder dem Meer."
+    },
+    "dewpoint": {
+      "label": "Taupunkt",
+      "inline": "Taupunkt",
+      "description": "Die Temperatur, auf die die Luft abkühlen müsste, damit ihre Feuchtigkeit zu Tau, Dunst oder Nebel kondensiert. Nahe an der Lufttemperatur heißt feuchte Luft und Nebelgefahr; weit darunter heißt trockene Luft."
+    },
+    "wave_height": {
+      "label": "Wellenhöhe",
+      "inline": "Wellenhöhe",
+      "description": "Signifikante Wellenhöhe: die mittlere Höhe des höchsten Drittels der Wellen, von Tal zu Kamm, Windsee und Dünung zusammen. Einzelne Wellen können etwa doppelt so hoch sein."
+    },
+    "wave_period": {
+      "label": "Wellenperiode",
+      "inline": "Wellenperiode",
+      "description": "Mittlere Zeit zwischen zwei Wellenkämmen, in Sekunden. Kurze Perioden (unter 6 s) bedeuten eine steile, kabbelige Windsee; lange Perioden bedeuten Dünung."
+    },
+    "wave_direction": {
+      "label": "Wellenrichtung",
+      "inline": "Wellenrichtung",
+      "description": "Die Richtung, aus der die Wellen kommen, in Grad (90 = aus Osten). Der Fehler ist der Winkel zwischen vorhergesagter und gemessener Richtung."
+    },
+    "water_temp": {
+      "label": "Wassertemperatur",
+      "inline": "Wassertemperatur",
+      "description": "Meerestemperatur an der Oberfläche bei der Boje. Nur ein Ozeanmodell sagt sie vorher, es gibt also einen Vergleich, aber keine Rangliste."
+    }
+  },
+  "ranking": {
+    "rankTitle": "Rang nach Fehler: 1 lag am nächsten an der Messung. Er bleibt gleich, wie auch immer die Liste sortiert ist.",
+    "toggleAllTitle": "Alle oder keine Modelle im Diagramm zeigen",
+    "sortHint": " Klicken zum Sortieren, erneut klicken zum Umkehren.",
+    "collecting": "sammelt · {n} von {min} Stunden",
+    "noForecasts": "Für diese Vorlaufzeit gibt es noch keine Vorhersagen.",
+    "loadFailed": "Die Daten konnten nicht geladen werden: {error}",
+    "turnRight": "Im Mittel liegt die vorhergesagte Richtung {deg}° im Uhrzeigersinn neben der gemessenen: rechtsdrehend, nach rechts, wenn man in den Wind schaut.",
+    "turnLeft": "Im Mittel liegt die vorhergesagte Richtung {deg}° gegen den Uhrzeigersinn neben der gemessenen: rückdrehend, nach links, wenn man in den Wind schaut.",
+    "col": {
+      "model": {
+        "name": "Modell",
+        "title": "Das Wettermodell. Kästchen anhaken, um es im Diagramm zu zeigen. Klicken, um nach Namen zu sortieren."
+      },
+      "hours": {
+        "name": "Verglichene Stunden",
+        "title": "Wie viele Stunden des Zeitraums sowohl eine Messung an der Station als auch eine Vorhersage dieses Modells mit der gewählten Vorlaufzeit hatten (z. B. 24–48 h vorher gemacht). Jede solche Stunde ist ein Vergleich; die Fehler sind Mittelwerte darüber. Ein Modell braucht 24 Stunden, bevor es bewertet wird. Kurzfristige Modelle haben bei langen Vorlaufzeiten keine Stunden."
+      },
+      "speedError": {
+        "name": "Stärkefehler",
+        "title": "Wie weit die vorhergesagte Windgeschwindigkeit im Mittel daneben lag, zu hoch oder zu niedrig. Kleiner ist besser; die Liste ist danach geordnet."
+      },
+      "windBias": {
+        "name": "Tendenz",
+        "title": "Der Mittelwert aus Vorhersage minus Messung. Positiv: das Modell sagt zu viel Wind vorher; negativ: zu wenig. Nahe null: kein systematischer Fehler (es kann trotzdem in beide Richtungen danebenliegen)."
+      },
+      "directionError": {
+        "name": "Richtungsfehler",
+        "title": "Mittlerer Winkel zwischen vorhergesagter und gemessener Windrichtung. Es zählen nur Stunden, in denen beide Winde 5 kn erreichen; bei Flaute sagt die Richtung nichts. Der Pfeil zeigt, wohin die Vorhersage im Mittel abweicht: ↻ im Uhrzeigersinn (rechtsdrehend), ↺ gegen den Uhrzeigersinn (rückdrehend)."
+      },
+      "gustError": {
+        "name": "Böenfehler",
+        "title": "Wie weit die vorhergesagten Böen im Mittel daneben lagen. Nur Stunden, in denen die Station eine Böe gemeldet hat und das Modell Böen vorhersagt."
+      },
+      "error": {
+        "name": "Fehler",
+        "title": "Wie weit die Vorhersage im Mittel daneben lag, zu hoch oder zu niedrig. Kleiner ist besser; die Liste ist danach geordnet."
+      },
+      "bias": {
+        "name": "Tendenz",
+        "title": "Der Mittelwert aus Vorhersage minus Messung. Positiv: das Modell sagt zu hoch vorher; negativ: zu niedrig. Nahe null: kein systematischer Fehler (es kann trotzdem in beide Richtungen danebenliegen)."
+      },
+      "angleError": {
+        "name": "Fehler",
+        "title": "Mittlerer Winkel zwischen vorhergesagter und gemessener Richtung, 0 bis 180°. Kleiner ist besser; die Liste ist danach geordnet. Der Pfeil zeigt, wohin die Vorhersage im Mittel abweicht: ↻ im Uhrzeigersinn, ↺ gegen den Uhrzeigersinn."
+      },
+      "sciMae": {
+        "name": "MAE ± 95 %",
+        "title": "Mittlerer absoluter Fehler mit 95-%-Konfidenzintervall. Das Intervall berücksichtigt, dass benachbarte Stunden einander ähneln, und ist daher breiter als ein Lehrbuch-Intervall. Kleiner ist besser."
+      },
+      "sciBias": {
+        "name": "Bias ± 95 %",
+        "title": "Mittelwert aus Vorhersage minus Messung, mit 95-%-Konfidenzintervall. Enthält das Intervall die Null, zeigt das Modell keinen klaren systematischen Fehler."
+      },
+      "rmse": {
+        "name": "RMSE",
+        "title": "Wurzel aus dem mittleren quadratischen Fehler: wie der mittlere absolute Fehler, aber große Ausreißer zählen mehr. Kleiner ist besser."
+      },
+      "corr": {
+        "name": "r",
+        "title": "Korrelation zwischen Vorhersage und Messung, Stunde für Stunde: 1 = steigen und fallen genau gemeinsam, 0 = kein Zusammenhang. Ein konstanter Versatz zählt nicht."
+      },
+      "skill": {
+        "name": "Skill",
+        "title": "Skill gegenüber Persistenz: um wie viel der Fehler kleiner ist, als wenn man angenommen hätte, der zur Vorhersagezeit gemessene Wert bleibt. Über 0 % schlägt das Modell diese Annahme, darunter ist es schlechter."
+      },
+      "sciAngle": {
+        "name": "MAE ± 95 %",
+        "title": "Mittlerer kleinster Winkel zwischen vorhergesagter und gemessener Richtung, mit 95-%-Konfidenzintervall. Der Pfeil zeigt, wohin die Vorhersage im Mittel abweicht."
+      },
+      "sciTurn": {
+        "name": "Drehung ± 95 %",
+        "title": "Mittlere Drehung von der gemessenen zur vorhergesagten Richtung, + im Uhrzeigersinn, mit 95-%-Konfidenzintervall."
+      },
+      "nHours": {
+        "name": "n",
+        "title": "Anzahl der verglichenen Stunden. Den Rang (#) teilen sich Modelle, deren Fehler sich auf den gemeinsamen Stunden nicht signifikant unterscheiden (gepaarter Test, 95 %)."
+      }
+    }
+  },
+  "chart": {
+    "title": "Gemessen: {value} (grün) und Vorhersagen",
+    "hint": "Mausrad zum Zoomen · ziehen zum Verschieben · Doppelklick für den ganzen Zeitraum ·",
+    "resetZoom": "Zoom zurücksetzen",
+    "aria": "Gemessene und vorhergesagte Werte über die Zeit",
+    "measured": "Gemessen",
+    "noMeasurement": "Keine Messung",
+    "gust": "Böe",
+    "all": "Alle",
+    "none": "Keine"
+  },
+  "model": {
+    "grid": "Gitter {km} km · Vorhersagen bis {lead} im Voraus",
+    "area": "Gebiet: {area}",
+    "world": "die ganze Welt",
+    "areaBox": "{south} bis {north}, {west} bis {east}",
+    "days": "{n} Tage",
+    "hours": "{n} Stunden",
+    "cellNear": "Gelesen an einer Gitterzelle direkt an der Station",
+    "cellFar": "Gelesen {km} km {dir} der Station ({pos})",
+    "tempCorrected": "; Temperaturen auf {m} m über dem Meer korrigiert",
+    "cellLoading": "Wo es für diese Station gelesen wird: lädt…"
+  },
+  "modelKind": {
+    "global": "globales Wettermodell",
+    "ai_global": "globales Modell, mit maschinellem Lernen trainiert (KI)",
+    "ai_ensemble_mean": "globales KI-Ensemble, gezeigt als Mittel seiner 64 Mitglieder (glättet Spitzen)",
+    "regional": "regionales hochauflösendes Modell",
+    "regional_europe": "regionales Modell für Europa",
+    "wave_global": "globales Wellenmodell",
+    "wave_global_coarse": "globales Wellenmodell, gröberes Gitter",
+    "wave_global_fine": "globales Wellenmodell, feineres Gitter",
+    "wave_regional": "regionales Wellenmodell",
+    "ocean_sst": "Ozeanmodell (Meerestemperatur an der Oberfläche)"
+  },
+  "provider": {
+    "ecmwf": "ECMWF (Europäisches Zentrum für mittelfristige Wettervorhersage)",
+    "ncep": "NOAA / NCEP (USA)",
+    "dwd": "DWD (Deutscher Wetterdienst)",
+    "metoffice": "Met Office (Großbritannien)",
+    "eccc": "Environment and Climate Change Canada",
+    "deepmind": "Google DeepMind",
+    "chmi": "CHMI (Tschechischer Wetterdienst)",
+    "italiameteo": "ItaliaMeteo / ARPAE (Italien)",
+    "meteoswiss": "MeteoSchweiz",
+    "geosphere": "GeoSphere Austria",
+    "meteofrance": "Météo-France",
+    "knmi": "KNMI (Niederländischer Wetterdienst)",
+    "dmi": "DMI (Dänischer Wetterdienst)"
+  },
+  "explain": {
+    "title": "Örtliche Lage",
+    "button": "Die örtliche Lage erklären",
+    "sameData": "Für diese Auswahl schon erklärt. Andere Station, anderen Wert, Zeitraum oder andere Vorlaufzeit wählen, um neu zu erklären.",
+    "steps": {
+      "local": "Örtliche Angaben lesen",
+      "numbers": "Zahlen lesen",
+      "calculating": "Berechnen",
+      "reasoning": "Nachdenken"
+    },
+    "hint": "SR.Intelligence erklärt aus den Zahlen dieser Seite die Umgebung der Station, ihre typischen örtlichen Winde, wie sie die Messungen beeinflussen und welche Modelle den Ort gut treffen.",
+    "errors": {
+      "chat_unavailable": "SR.Intelligence ist auf diesem Server noch nicht eingerichtet.",
+      "chat_failed": "Die Erklärung konnte nicht geholt werden. Bitte gleich noch einmal versuchen.",
+      "bad_request": "Die Anfrage konnte nicht gesendet werden.",
+      "chat_rate_limited": "Das waren viele Anfragen in kurzer Zeit. Bitte ein paar Minuten warten.",
+      "chat_budget_used": "SR.Intelligence hat für heute genug geschrieben. Morgen geht es weiter."
+    }
+  },
+  "sidebar": {
+    "heading": "Einstellungen",
+    "collapse": "Einstellungen einklappen",
+    "expand": "Einstellungen öffnen",
+    "station": "Station",
+    "comparison": "Vergleich",
+    "lead": "Vorhersage im Voraus",
+    "share": "Teilen"
+  },
+  "about": {
+    "link": "Über",
+    "back": "Zurück zum Vergleich",
+    "title": "Über Model check",
+    "intro": "Model check vergleicht die gespeicherten Vorhersagen von rund 25 Wetter- und Wellenmodellen mit dem, was Küstenstationen und Bojen auf der ganzen Welt tatsächlich gemessen haben. Für jede Station ordnet es die Modelle danach, wie nah sie lagen, getrennt nach Vorlaufzeit, damit man sieht, welcher Vorhersage man im eigenen Segelrevier trauen kann.",
+    "views": "Die einfache Ansicht zeigt die wichtigsten Zahlen in einfachen Worten. Die wissenschaftliche Ansicht ergänzt Konfidenzintervalle, gemeinsame Ränge für Modelle ohne signifikanten Unterschied, weitere Fehlermaße, Analysediagramme, die Methode und einen Datenexport.",
+    "openSource": "Model check ist Open Source.",
+    "sourceLink": "Quellcode auf GitHub",
+    "sourcesTitle": "Daten und Quellen",
+    "sources": {
+      "metar": "Flughafenmeldungen (METAR), gemeinfrei.",
+      "ndbc": "Bojen und Küstenstationen von NOAA NDBC und CARICOOS, gemeinfrei. Der Bojenwind wird von etwa 4 m auf 10 m umgerechnet.",
+      "openMeteo": "Wetter- und Wellenvorhersagen, frühere Modellläufe und die Gitterzellen der Modelle. Wetterdaten von Open-Meteo.com, CC BY 4.0.",
+      "weatherNext": "KI-Ensemblevorhersage, © 2024-2026 Google LLC. Es werden nur Zeiten gezeigt, die mindestens eine Stunde zurückliegen.",
+      "osm": "Kartenkacheln, © OpenStreetMap-Mitwirkende (ODbL).",
+      "maplibre": "die Kartenbibliothek (BSD-Lizenz).",
+      "gshhg": "die Küstenlinie, mit der Stationen nahe am Meer ausgewählt werden (LGPL)."
+    },
+    "intelligence": "Die Stationsbeschreibungen und die Erklärungen der örtlichen Lage schreibt SR.Intelligence aus den Zahlen auf der Seite.",
+    "notForecast": "Model check ist keine Vorhersage für die Navigation. Für Sicherheitsentscheidungen gelten die offiziellen Vorhersagen und Warnungen.",
+    "sailrouter1": "SailRouter ist eine Software für Wetterrouting und Segelleistung für Fahrten- und Regattayachten. Sie läuft auf einem kleinen Rechner an Bord, etwa einem Raspberry Pi, einem Mac oder einem Linux- oder Windows-Rechner, und jedes Telefon, Tablet oder Notebook im WLAN des Bootes nutzt sie im Browser.",
+    "sailrouter2": "Sie plant Routen durch die Windvorhersage, mit Wellen und Strömung, und hält Abstand zum Land, auch zwischen Tausenden von Inseln. Sie liest die Instrumente des Bootes und lernt aus seinen eigenen Aufzeichnungen seine wirkliche Polare. Model check ist aus derselben Arbeit entstanden: Bevor man einer Route traut, will man wissen, welcher Vorhersage man trauen kann.",
+    "authorTitle": "Wer dahintersteht",
+    "author": "Model check und SailRouter werden von {publisher} entwickelt.",
+    "licenceTitle": "Lizenz",
+    "licence": "Der Code steht unter der MIT-Lizenz, © {year} {publisher}. Die Daten behalten ihre eigenen Bedingungen, siehe oben. SailRouter ist ein Produkt der {publisher}; Name und Logo sind nicht von der Code-Lizenz erfasst."
+  },
+  "view": {
+    "aria": "Ansicht",
+    "easy": "Einfach",
+    "sci": "Wissenschaftlich",
+    "easyTitle": "Die wichtigsten Zahlen, in einfachen Worten erklärt.",
+    "sciTitle": "Konfidenzintervalle, Ränge nach Signifikanz, RMSE, Korrelation, Skill, Analysediagramme, Methode und Datenexport."
+  },
+  "share": {
+    "copy": "Link kopieren",
+    "copyTitle": "Einen Link kopieren, der diese Station mit demselben Wert, Zeitraum, derselben Vorlaufzeit und Ansicht öffnet.",
+    "copied": "Kopiert",
+    "copyFailed": "Link steht in der Adresszeile",
+    "csvScores": "Bewertungen CSV",
+    "csvScoresTitle": "Die Bewertungen aller Vorlaufzeiten als CSV-Datei herunterladen.",
+    "csvData": "Daten CSV",
+    "csvDataTitle": "Die Stunden der gewählten Vorlaufzeit (Messwert und Vorhersage jedes Modells) als CSV-Datei herunterladen."
+  },
+  "sci": {
+    "tabsAria": "Diagramm",
+    "tab": {
+      "time": "Zeitreihe",
+      "lead": "Vorlaufzeit",
+      "scatter": "Streudiagramm",
+      "diurnal": "Tagesgang",
+      "taylor": "Taylor-Diagramm"
+    },
+    "title": {
+      "lead": "Mittlerer absoluter Fehler ({value}) nach Vorlaufzeit (± 95 %)",
+      "scatter": "{value}: Vorhersage gegen Messung",
+      "diurnal": "Mittlerer Fehler ({value}) nach wahrer Ortszeit",
+      "taylor": "Taylor-Diagramm ({value})"
+    },
+    "about": {
+      "time": "Gemessene Werte und die Vorhersagen jedes Modells für dieselben Stunden.",
+      "lead": "Wie schnell jedes Modell an Genauigkeit verliert, je weiter es vorausschaut: der Fehler der Vorhersagen, die 0–24 h, 24–48 h … vor der Stunde gemacht wurden, mit 95-%-Intervall.",
+      "scatter": "Jede Stunde als Punkt: Messwert nach rechts, Vorhersage nach oben. Auf der gestrichelten 1:1-Linie lag die Vorhersage genau richtig, darüber zu hoch, darunter zu niedrig.",
+      "diurnal": "Der mittlere Fehler für jede Tagesstunde in wahrer Ortszeit. Ein Muster zeigt, dass der Tagesgang (Seebrise, Nächte) schlecht getroffen wird.",
+      "taylor": "Korrelation (Winkel) und Streuung im Verhältnis zur Messung (Abstand von der Ecke) in einem Bild. Die Messung liegt bei 1 auf der Achse; je näher ein Modell, desto besser. Gestrichelte Ringe: gleicher zentrierter Fehler."
+    },
+    "leadAxis": "Vorlaufzeit [h]",
+    "maeAxis": "Mittlerer absoluter Fehler",
+    "measuredAxis": "Gemessen",
+    "forecastAxis": "Vorhersage",
+    "solarHourAxis": "Wahre Ortszeit",
+    "biasAxis": "Mittlerer Fehler (Vorhersage − Messung)",
+    "taylorStdAxis": "Standardabweichung / Messung",
+    "taylorCorrAxis": "Korrelation",
+    "noData": "Für dieses Diagramm gibt es noch nicht genug Daten.",
+    "notForDirection": "Dieses Diagramm ist nicht für Richtungen gedacht.",
+    "tip": {
+      "lead": "Vorhersagen {from}–{to} h im Voraus",
+      "hour": "{from}–{to} wahre Ortszeit",
+      "error": "Fehler",
+      "crmsd": "Zentrierter Fehler / Streuung der Messung"
+    }
+  },
+  "method": {
+    "title": "Methode",
+    "close": "Schließen (Esc)",
+    "sample": "Zeitraum {period} · bis zu {hours} Stunden verglichen · letzte Aktualisierung {updated}",
+    "sources": "Messungen: METAR-Meldungen von Flughäfen (aviationweather.gov) sowie NDBC-Bojen und Küstenstationen (ndbc.noaa.gov). Vorhersagen: die gespeicherten Läufe der Modelle über Open-Meteo und dessen Archiv früherer Läufe.",
+    "matching": "Eine Vorhersage für eine volle Stunde wird mit der Meldung der Station innerhalb von ±{tol} min um diese Stunde verglichen, und nur wenn die Vorhersage vor der Messung gemacht wurde.",
+    "height": "In anderer Höhe gemessener Wind wird mit einem logarithmischen Profil über dem Meer auf 10 m umgerechnet (Rauigkeitslänge {z0} m).",
+    "delay": "Es werden nur Stunden gezeigt, die mindestens {delay} h zurückliegen.",
+    "leadTime": "Die Vorlaufzeit ist die Zeit zwischen der Erstellung einer Vorhersage und der Stunde, für die sie gilt; Vorhersagen werden nach Tagen gruppiert (0–24 h, 24–48 h …).",
+    "metrics": "Fehler werden zuerst je Stunde gemittelt, sodass eine Stunde mit mehreren Vorhersageläufen einmal zählt. MAE = mittlerer absoluter Fehler, Bias = Mittel aus Vorhersage minus Messung, RMSE = Wurzel des mittleren quadratischen Fehlers, r = Pearson-Korrelation.",
+    "ci": "{pct}-%-Konfidenzintervalle verwenden einen um die Korrelation benachbarter Stunden verringerten Stichprobenumfang (Lag 1, nach Wilks).",
+    "ranks": "Rang: 1 + Anzahl der Modelle, die auf den gemeinsamen Stunden signifikant besser sind (gepaarter Test der absoluten Fehler, Diebold-Mariano, 95 %); entlang der sortierten Liste sinkt ein Rang nie.",
+    "skill": "Skill = 1 − MAE / MAE der Persistenz; Persistenz ist der zur Vorhersagezeit gemessene Wert, unverändert beibehalten.",
+    "direction": "Richtungen: kleinster Winkel zwischen vorhergesagter und gemessener Richtung, + im Uhrzeigersinn; beim Wind nur, wo beide {kn} kn erreichen.",
+    "minHours": "Ein Modell wird ab {n} verglichenen Stunden bewertet.",
+    "collection": "Beobachtete Stationen werden alle {obs} min (Messungen) und alle {fc} h (Vorhersagen) gesammelt."
+  },
+  "progress": {
+    "loading": "Lädt",
+    "count": "{done} von {total}",
+    "continue": "Im Hintergrund weitermachen",
+    "phase": {
+      "observations": {
+        "title": "Messungen werden geladen",
+        "explain": "Die neuesten Messungen der beobachteten Stationen werden geholt. Das läuft alle 30 Minuten; jede Messung wird später mit den Vorhersagen verglichen, die vor ihr gemacht wurden."
+      },
+      "forecasts": {
+        "title": "Vorhersagen werden geladen",
+        "explain": "Die neueste Vorhersage jedes Modells für die beobachteten Stationen wird gespeichert. Das läuft alle 3 Stunden; sobald die vorhergesagten Stunden vorbei sind, werden sie mit den Messungen verglichen."
+      },
+      "activate": {
+        "title": "Eine neue Station wird geladen",
+        "explain": "Diese Station wird zum ersten Mal geöffnet. Der Server liest ihre Messhöhe, lädt die Messungen der letzten Woche und was die Modelle dafür vorhergesagt hatten, und sammelt sie ab jetzt laufend."
+      },
+      "catchup": {
+        "title": "Fehlende Daten werden ergänzt",
+        "explain": "Für diese Station fehlen einige Stunden (der Server war aus, oder eine Quelle hat nicht geantwortet). Der Server lädt nur diesen Abschnitt: was gemessen wurde und was jedes Modell für diese Stunden vorhergesagt hatte."
+      }
+    },
+    "step": {
+      "height": "Messhöhe des Windmessers wird gelesen",
+      "measurements": "Messungen",
+      "past_forecasts": "Frühere Vorhersagen",
+      "latest_forecasts": "Neueste Vorhersagen"
+    }
+  }
+}

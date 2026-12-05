@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+import unittest
+
+from helpers import STATION
+
+from modelcheck.engine import catalogue
+from modelcheck.engine.catalogue import ENDPOINT_FORECAST, Model, covers, models_for, station
+
+
+class CatalogueTest(unittest.TestCase):
+    def test_regional_model_only_inside_its_domain(self) -> None:
+        d2 = Model("om_icond2", "ICON-D2", "icon_d2", ENDPOINT_FORECAST, 48,
+                   (44.0, 57.0, 0.0, 17.0), True, 2.0)
+        split = station("LDSP")
+        assert split is not None
+        self.assertTrue(covers(d2, STATION))
+        self.assertFalse(covers(d2, split))
+
+    def test_caribbean_stations_get_only_global_models(self) -> None:
+        buoy = station("42058")
+        assert buoy is not None
+        ids = [m.id for m in models_for(buoy)]
+        self.assertIn("om_weathernext3", ids)
+        self.assertNotIn("om_aladin_ce", ids)
+
+
+class WorldCatalogueTest(unittest.TestCase):
+    def test_world_list_with_curated_stations_on_top(self) -> None:
+        # Only stations that really report (build_stations.py): about 1,350 in December 2026.
+        self.assertGreater(len(catalogue.STATIONS), 1000)
+        self.assertIsNone(station("LGSY"))  # Skyros air base: publishes no METAR
+        pula = station("LDPL")  # 3 km inland: dropped by the filter, kept as curated
+        assert pula is not None
+        self.assertEqual(pula.note, "Southern Istria, about 3 km from the sea.")
+        rijeka = station("LDRI")
+        assert rijeka is not None
+        self.assertGreater(rijeka.coast_km, 0.0)  # taken from the world list
+
+    def test_elevation_and_country_come_from_the_world_list(self) -> None:
+        rijeka = station("LDRI")
+        assert rijeka is not None
+        self.assertEqual((rijeka.elevation_m, rijeka.country), (80.0, "HR"))
+        buoy = station("42058")
+        assert buoy is not None
+        self.assertEqual(buoy.elevation_m, 0.0)
+
+    def test_sea_areas(self) -> None:
+        self.assertEqual(catalogue.region_of(43.5, 16.3), "Adriatic")
+        self.assertEqual(catalogue.region_of(16.4, -63.2), "Caribbean")
+        self.assertEqual(catalogue.region_of(-60.0, 0.0), catalogue.REGION_OTHER)
+
+    def test_generated_buoys_default_to_four_metres(self) -> None:
+        buoys = [s for s in catalogue.STATIONS if s.kind == catalogue.KIND_BUOY]
+        self.assertTrue(buoys)
+        generated = [s for s in buoys if s.id not in {c.id for c in catalogue.CURATED}]
+        self.assertTrue(all(s.height_m == 4.0 for s in generated))

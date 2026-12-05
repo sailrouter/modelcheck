@@ -1,0 +1,50 @@
+[project]
+name = "modelcheck"
+version = "1.0.0"
+description = "Weather model forecasts compared with station measurements, for sailors"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "httpx2>=2.18.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/modelcheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "S", "A", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "N802"]
+
+[tool.pyright]
+include = ["src", "tests", "tools"]
+# The offline catalogue builder runs on its own with untyped Shapely and pyshp.
+exclude = ["tools/build_stations.py", ".venv"]
+# Standard for now: the code predates type checking, and strict mode reports
+# about a hundred partially-unknown dict and list types in it.
+typeCheckingMode = "standard"
+pythonVersion = "3.12"
+reportMissingModuleSource = false
