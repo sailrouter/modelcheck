@@ -417,7 +417,6 @@
   "progress": {
     "loading": "Chargement",
     "count": "{done} sur {total}",
-    "continue": "Continuer en arrière-plan",
     "phase": {
       "observations": {
         "title": "Chargement des mesures",

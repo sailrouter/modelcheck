@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Download progress: a card in the centre of the page while the server
-// loads data; "Continue in the background" moves it into the top bar.
+// Download progress: a card in the centre of the page while the server loads data.
 import { computed } from "vue";
 
 import { PERCENT } from "../config";
@@ -9,9 +8,9 @@ import { useText } from "../composables/useText";
 import WheelSpinner from "./WheelSpinner.vue";
 
 const { t, tOr } = useText();
-const { status, dismissedRun, sendToBackground } = useStatus();
+const { status } = useStatus();
 
-const open = computed(() => status.value !== null && status.value.busy && status.value.started_at !== dismissedRun.value);
+const open = computed(() => status.value !== null && status.value.busy);
 const pct = computed(() => (status.value?.total ? Math.round((PERCENT * status.value.done) / status.value.total) : 0));
 const phase = computed(() => tOr(`progress.phase.${status.value?.phase ?? ""}.title`, t("progress.loading")));
 const explain = computed(() => tOr(`progress.phase.${status.value?.phase ?? ""}.explain`, ""));
@@ -37,9 +36,6 @@ const current = computed(() => {
           <strong>{{ t("progress.count", { done: status.done, total: status.total }) }}</strong>
           <span class="muted current">{{ current }}</span>
         </div>
-        <div class="actions">
-          <button type="button" @click="sendToBackground">{{ t("progress.continue") }}</button>
-        </div>
       </div>
     </div>
   </div>
@@ -59,5 +55,4 @@ const current = computed(() => {
 .fill { height: 100%; background: var(--accent-hover); transition: width .4s ease; }
 .meta { display: flex; gap: 10px; align-items: baseline; margin-top: 10px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actions { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

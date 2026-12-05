@@ -10,8 +10,9 @@ station's own anemometer height.
 
 ## The page
 
-- **Top bar:** language and bright/dark, and a small progress bar while a
-  download runs in the background.
+- **Top bar:** language and bright/dark.
+- **Download progress:** a card over the page while the server loads a
+  station's data (for a station opened the first time: its last week).
 - **Settings pane** (left, collapsible): station search and the map of all
   stations, the period (3, 7, 14 or 30 days), the lead time (forecast made
   0-24 h, 24-48 h … ahead), easy or scientific view, and a link that opens

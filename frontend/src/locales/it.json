@@ -417,7 +417,6 @@
   "progress": {
     "loading": "Caricamento",
     "count": "{done} di {total}",
-    "continue": "Continua in background",
     "phase": {
       "observations": {
         "title": "Caricamento delle misure",

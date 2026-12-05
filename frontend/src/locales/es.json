@@ -417,7 +417,6 @@
   "progress": {
     "loading": "Cargando",
     "count": "{done} de {total}",
-    "continue": "Seguir en segundo plano",
     "phase": {
       "observations": {
         "title": "Cargando mediciones",

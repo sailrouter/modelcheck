@@ -1,27 +1,20 @@
 // What the collector is loading: polled often while busy, rarely when idle.
-// A finished run reloads the station's data; a run can be sent to the
-// background (the small bar in the top bar instead of the card).
+// A finished run reloads the station's data.
 
 import { ref, shallowRef, watch } from "vue";
+
 
 import { fetchStatus, type Status } from "../api/client";
 import { STATUS_POLL_BUSY_MS, STATUS_POLL_IDLE_MS } from "../config";
 import { loadingStarted } from "./useSelection";
 
 const status = shallowRef<Status | null>(null);
-// `started_at` of the run sent to the background.
-const dismissedRun = ref<number | null>(null);
 // `finished_at` of the last run the page has data from.
 const finishedAt = ref<number | null>(null);
 let timer: number | null = null;
 
 export function useStatus() {
-  function sendToBackground(): void {
-    // This run continues in the top bar; the next run shows the card again.
-    if (status.value) dismissedRun.value = status.value.started_at;
-  }
-
-  return { status, dismissedRun, finishedAt, sendToBackground };
+  return { status, finishedAt };
 }
 
 async function poll(onFinished: () => void): Promise<void> {
