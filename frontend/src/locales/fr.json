@@ -298,9 +298,10 @@
     "knmi": "KNMI (service météo néerlandais)",
     "dmi": "DMI (service météo danois)"
   },
-  "pane": { "aria": "Station ou situation locale", "station": "Station", "explain": "Situation locale" },
+  "pane": { "aria": "Station ou situation locale", "station": "Station", "explain": "Expliquer la situation locale" },
   "explain": {
     "button": "Expliquer la situation locale",
+    "show": "Afficher l'explication",
     "sameData": "Déjà expliqué pour cette sélection. Choisissez une autre station, valeur, période ou échéance pour une nouvelle explication.",
     "steps": {
       "local": "Lecture des informations locales",
@@ -373,7 +374,7 @@
       },
       "intelligence": {
         "title": "SR.Intelligence",
-        "text": "SR.Intelligence rédige une courte description de l'emplacement de la station et, sur demande dans l'onglet « Situation locale », explique quels modèles s'y sont bien comportés récemment et pourquoi. Il ne travaille qu'avec les chiffres de la page et les données de la station ; comme tout modèle de langage, il peut se tromper : ce sont les chiffres qui comptent."
+        "text": "SR.Intelligence rédige une courte description de l'emplacement de la station et, sur demande avec le bouton « Expliquer la situation locale », explique quels modèles s'y sont bien comportés récemment et pourquoi. Il ne travaille qu'avec les chiffres de la page et les données de la station ; comme tout modèle de langage, il peut se tromper : ce sont les chiffres qui comptent."
       },
       "share": {
         "title": "Partager",

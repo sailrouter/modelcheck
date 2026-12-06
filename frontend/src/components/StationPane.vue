@@ -3,15 +3,14 @@
 // its local situation (SR.Intelligence's explanation). Both stay loaded and
 // are only hidden, so the map is not rebuilt and a running explanation goes
 // on while the other tab is open.
-import { ref } from "vue";
-
-import { PANE_EXPLAIN, PANE_STATION, PANE_TABS, type PaneTab } from "../config";
+import { PANE_EXPLAIN, PANE_STATION, PANE_TABS } from "../config";
+import { usePane } from "../composables/usePane";
 import { useText } from "../composables/useText";
 import ExplainTab from "./ExplainTab.vue";
 import StationTab from "./StationTab.vue";
 
 const { t } = useText();
-const tab = ref<PaneTab>(PANE_STATION);
+const { paneTab: tab } = usePane();
 </script>
 
 <template>

@@ -298,9 +298,10 @@
     "knmi": "KNMI (Dutch weather service)",
     "dmi": "DMI (Danish weather service)"
   },
-  "pane": { "aria": "Station or local situation", "station": "Station", "explain": "Local situation" },
+  "pane": { "aria": "Station or local situation", "station": "Station", "explain": "Explain the local situation" },
   "explain": {
     "button": "Explain the local situation",
+    "show": "Show the explanation",
     "sameData": "Already explained for this selection. Choose another station, value, period or lead time to explain again.",
     "steps": {
       "local": "Reading local information",
@@ -373,7 +374,7 @@
       },
       "intelligence": {
         "title": "SR.Intelligence",
-        "text": "SR.Intelligence writes a short description of where the station stands and, on request in the tab \"Local situation\", explains which models did well there recently and why. It works only from the numbers on the page and the station's facts; like any language model it can be wrong, so the numbers themselves count."
+        "text": "SR.Intelligence writes a short description of where the station stands and, on request with the button \"Explain the local situation\", explains which models did well there recently and why. It works only from the numbers on the page and the station's facts; like any language model it can be wrong, so the numbers themselves count."
       },
       "share": {
         "title": "Sharing",

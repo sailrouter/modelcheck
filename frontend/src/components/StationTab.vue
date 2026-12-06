@@ -1,12 +1,16 @@
 <script setup lang="ts">
-// The station pane's first tab: the map, the description by SR.Intelligence,
-// the note (curated, or built from kind and distance), and in the scientific
-// view the method box. A drag handle sets the map's height (kept per
-// browser); until then the map takes the room the text leaves.
+// The station pane's first tab: the map, a big button that opens the local
+// situation and asks SR.Intelligence for it, the description by
+// SR.Intelligence, the note (curated, or built from kind and distance), and
+// in the scientific view the method box. A drag handle sets the map's height (kept
+// per browser); until then the map takes the room the text leaves.
 import { computed, defineAsyncComponent, ref } from "vue";
 
-import { MAP_HEIGHT_STORAGE_KEY, RATE_LIMITED, SPLIT_MIN_INFO_PX, SPLIT_MIN_MAP_PX } from "../config";
+import { MAP_HEIGHT_STORAGE_KEY, PANE_EXPLAIN, RATE_LIMITED, SPLIT_MIN_INFO_PX, SPLIT_MIN_MAP_PX } from "../config";
+import { useCatalogue } from "../composables/useCatalogue";
 import { useComparison } from "../composables/useComparison";
+import { useExplain } from "../composables/useExplain";
+import { usePane } from "../composables/usePane";
 import { useSelection } from "../composables/useSelection";
 import { useStoredNumber } from "../composables/useStoredNumber";
 import { useText } from "../composables/useText";
@@ -17,9 +21,18 @@ import WheelSpinner from "./WheelSpinner.vue";
 // The map library is most of the page's code: loaded as its own file, after the rest.
 const StationMap = defineAsyncComponent(() => import("./StationMap.vue"));
 
-const { t, tOr } = useText();
+const { t, tOr, locale } = useText();
 const { station, stationId, openError, isSci } = useSelection();
 const { describing } = useComparison();
+const { chatAvailable } = useCatalogue();
+const { paneTab } = usePane();
+const explain = useExplain(() => locale.value);
+
+function openExplanation(): void {
+  // To the local situation; it is written now unless this selection already has one (or one is on its way).
+  paneTab.value = PANE_EXPLAIN;
+  void explain.ask();
+}
 
 const note = computed(() => {
   const s = station.value;
@@ -54,6 +67,10 @@ function resizeMap(delta: number): void {
       <StationMap />
     </div>
     <PaneSplitter :aria-label="t('station.resizeMapAria')" :title="t('app.resizeTitle')" @resize="resizeMap" />
+    <!-- Right under the map, outside the scrolling text, so it is always in sight. -->
+    <button v-if="chatAvailable && station" type="button" class="btn-primary explain-button" @click="openExplanation">
+      {{ explain.alreadyExplained.value ? t("explain.show") : t("explain.button") }}
+    </button>
     <div class="info">
       <p v-if="station?.description" class="description">{{ station.description }}</p>
       <WheelSpinner v-else-if="describing === stationId" class="description" />
@@ -72,4 +89,7 @@ function resizeMap(delta: number): void {
 .sized .info { flex: 1 1 auto; }
 .description { margin: 0 0 6px; line-height: 1.5; color: var(--theme-text-primary); }
 .note { color: var(--theme-text-secondary); }
+/* Big and full width: the way to SR.Intelligence's explanation should not be missed. */
+.explain-button { flex: none; display: block; width: 100%; margin: 4px 0 10px; padding: 10px 16px; font-size: 15px;
+  font-weight: 600; }
 </style>

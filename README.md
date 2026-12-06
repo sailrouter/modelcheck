@@ -37,7 +37,8 @@ at anares.ai GmbH.
   24-48 h … ahead), easy or scientific view, and the 10 stations anyone
   viewed last. The address bar always holds a link to the same selection.
 - **Station pane**, two tabs: *Station* (a map, the station's facts and a
-  short description) and *Local situation* (an explanation on request);
+  short description, and a big button that opens the second tab) and
+  *Explain the local situation* (an explanation on request);
   both texts are written by SR.Intelligence. A click on the small map opens
   the large map centred on the station, which carries an orange halo.
 - **Ranking list and chart:** one tab per quantity the station measures,

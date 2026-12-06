@@ -39,6 +39,7 @@ const ANSWERS: Record<string, unknown> = {
   status: { busy: false, phase: "", done: 0, total: 0, step: "", current: "", started_at: 0, finished_at: T0 },
   model_cells: { station: "LDRI", cells: {} },
   recent: { stations: [{ id: "LDRI", name: "Rijeka", viewed: T0 }, { id: "LDSP", name: "Split airport", viewed: T0 - H }] },
+  explain: { explanation: "A sea breeze sets in every afternoon." },
 };
 
 function fakeFetch(url: string): Promise<Response> {
@@ -68,11 +69,21 @@ async function opensStation(): Promise<void> {
   expect(text).toContain("By the sea.");
   // The station pane: the station tab first, the local situation behind the second tab.
   const paneTabs = wrapper.findAll(".station-pane [role=tab]");
-  expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Local situation"]);
-  await paneTabs[1]?.trigger("click");
+  expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Explain the local situation"]);
+  expect(wrapper.find(".explain-tab").attributes("style")).toContain("display: none");
+  expect(wrapper.findAll("tbody tr").length).toBe(1);
+}
+
+async function explainButtonOpensTheExplanation(): Promise<void> {
+  // The station tab's big button opens the local situation and has it written; afterwards it only shows it.
+  const button = wrapper.find(".station-tab .explain-button");
+  expect(button.text()).toBe("Explain the local situation");
+  await button.trigger("click");
+  await flushPromises();
   expect(wrapper.find(".explain-tab").attributes("style") ?? "").not.toContain("display: none");
   expect(wrapper.find(".station-tab").attributes("style")).toContain("display: none");
-  expect(wrapper.findAll("tbody tr").length).toBe(1);
+  expect(wrapper.find(".explain-tab").text()).toContain("A sea breeze sets in every afternoon.");
+  expect(wrapper.find(".station-tab .explain-button").text()).toBe("Show the explanation");
 }
 
 async function showsSettings(): Promise<void> {
@@ -191,6 +202,7 @@ describe("the page", () => {
   beforeAll(openPage);
   afterAll(closePage);
   it("opens a station with its tabs and list", opensStation);
+  it("opens the explanation from the station tab's button", explainButtonOpensTheExplanation);
   it("shows the settings pane: search, recent stations, map of all stations", showsSettings);
   it("switches to the scientific view and opens the method", showsScientificView);
   it("draws the marks of every chart tab", drawsEveryChart);
