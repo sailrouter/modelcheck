@@ -4,10 +4,23 @@
 
 import { computed } from "vue";
 
-import { allColumns, columnByKey, compareRows, headColumns } from "../utils/ranking";
+import type { ScoreRow } from "../api/client";
+import type { CellContext } from "../utils/cells";
+import { allColumns, columnByKey, compareRows, headColumns, positions } from "../utils/ranking";
 import { useComparison } from "./useComparison";
 import { useSelection } from "./useSelection";
 import { useText } from "./useText";
+
+export function chooseVariable(id: string): void {
+  // Show another quantity. A sort by a column the new quantity lacks falls back to the ranking.
+  const selection = useSelection();
+  if (id === selection.variable.value) return;
+  selection.variable.value = id;
+  const columns = headColumns(selection.isSci.value, selection.isWind.value, selection.isDirection.value);
+  if (!columnByKey(allColumns(columns, selection.isSci.value), selection.sort.value.key)) {
+    selection.sort.value = { key: null, desc: false };
+  }
+}
 
 export function useTableOrder() {
   const selection = useSelection();
@@ -23,6 +36,18 @@ export function useTableOrder() {
   });
   // The model ids, in the list's order.
   const order = computed(() => sorted.value.map((row) => row.model));
+  // What a cell needs to write its number (null until the quantity is known).
+  const context = computed<CellContext | null>(() => {
+    const v = selection.currentVar.value;
+    return v ? { wind: selection.isWind.value, direction: selection.isDirection.value, v, unit: selection.unit.value } : null;
+  });
 
-  return { columns, sorted, order };
+  const positionOf = computed(() => positions(rows.value));
+
+  function rankOf(row: ScoreRow): number | string {
+    // Scientific view: the shared rank (equal within the noise); else the position.
+    return (selection.isSci.value ? row.rank : positionOf.value.get(row.model)) ?? "";
+  }
+
+  return { columns, sorted, order, context, rankOf };
 }

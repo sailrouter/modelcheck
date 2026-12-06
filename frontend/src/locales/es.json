@@ -511,6 +511,17 @@
       }
     }
   },
+  "mobile": {
+    "note": "Se ve mejor en una tableta o un portátil: allí el mapa, la tabla completa y los gráficos de análisis están uno al lado del otro.",
+    "noteHide": "Ocultar esta nota",
+    "change": "Cambiar",
+    "bestTitle": "El más preciso aquí",
+    "bestText": "{quantity}: error medio de {error} · últimos {days} días · pronósticos hechos {from}–{to} h antes",
+    "noBest": "Ningún modelo tiene todavía suficientes horas comparadas aquí. Vuelve a mirar en unas horas.",
+    "tapHint": "Toca un modelo para ver sus otros números.",
+    "settings": "Ajustes",
+    "menu": "Menú"
+  },
   "view": {
     "aria": "Vista",
     "easy": "Sencilla",

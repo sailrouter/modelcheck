@@ -2,12 +2,14 @@
 // The page: top bar, the station's headline, the left pane (tabs: station
 // with its map, local situation) and the right pane (ranking list, chart,
 // resizable against each other), the panes side by side and resizable, plus
-// the download progress card and the about page as an overlay.
+// the download progress card and the about page as an overlay. On a phone
+// the panes give way to the phone layout (MobileView).
 import { computed, onMounted, ref, watch } from "vue";
 
 import AboutPage from "./components/AboutPage.vue";
 import AppHeader from "./components/AppHeader.vue";
 import ChartCard from "./components/ChartCard.vue";
+import MobileView from "./components/MobileView.vue";
 import PaneSplitter from "./components/PaneSplitter.vue";
 import ProgressOverlay from "./components/ProgressOverlay.vue";
 import RankingCard from "./components/RankingCard.vue";
@@ -18,6 +20,7 @@ import {
   COL_DEFAULT_LEFT_PX, COL_MAX_LEFT_PX, COL_MIN_LEFT_PX, COL_MIN_RIGHT_PX, COL_STORAGE_KEY, COPYRIGHT_YEAR,
   PRODUCT, SPLIT_MIN_CHART_PX, SPLIT_MIN_LIST_PX, SPLIT_STORAGE_KEY,
 } from "./config";
+import { useNarrow } from "./composables/useNarrow";
 import { usePage } from "./composables/usePage";
 import { useCatalogue } from "./composables/useCatalogue";
 import { installComparison } from "./composables/useComparison";
@@ -33,6 +36,8 @@ const { t, locale } = useText();
 const catalogue = useCatalogue();
 const selection = useSelection();
 const { isAbout } = usePage();
+// A phone-sized window gets the phone layout (MobileView) instead of the panes.
+const { narrow } = useNarrow();
 const ready = ref(false);
 const startError = ref<string | null>(null);
 
@@ -91,7 +96,8 @@ function resizeList(delta: number): void {
 <template>
   <div class="page">
     <AppHeader v-if="ready" />
-    <div v-if="ready" class="body">
+    <MobileView v-if="ready && narrow" />
+    <div v-else-if="ready" class="body">
       <SidePanel />
       <div class="content">
         <StationHead />
@@ -126,7 +132,8 @@ function resizeList(delta: number): void {
 .content { flex: 1; min-width: 0; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
 /* Left pane width is set by the column splitter (--left-w). */
 main { display: grid; grid-template-columns: var(--left-w) 12px 1fr; padding: 12px 16px; min-height: 0; }
-.col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+/* min-width 0: a wide table scrolls inside its card instead of widening the page. */
+.col { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
 /* The list and the chart are split by a drag handle, which takes the place of the gap. */
 .right-col { gap: 0; }
 .ranking-card { flex: 0 1 48%; }

@@ -511,6 +511,17 @@
       }
     }
   },
+  "mobile": {
+    "note": "Best viewed on a tablet or a laptop: there you see the map, the full table and the analysis charts side by side.",
+    "noteHide": "Hide this note",
+    "change": "Change",
+    "bestTitle": "Most accurate here",
+    "bestText": "{quantity} off by {error} on average · last {days} days · forecasts made {from}–{to} h ahead",
+    "noBest": "No model has enough compared hours here yet. Check back in a few hours.",
+    "tapHint": "Tap a model for its other numbers.",
+    "settings": "Settings",
+    "menu": "Menu"
+  },
   "view": {
     "aria": "View",
     "easy": "Easy",

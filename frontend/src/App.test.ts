@@ -161,6 +161,24 @@ async function escClosesAbout(): Promise<void> {
   expect(location.pathname).toBe(import.meta.env.BASE_URL);
 }
 
+async function showsPhoneLayout(): Promise<void> {
+  // A phone-sized window: the answer first, a simple ranking, the settings in a sheet.
+  const { useNarrow } = await import("./composables/useNarrow");
+  useNarrow().narrow.value = true;
+  await flushPromises();
+  expect(wrapper.find(".mobile .best").text()).toContain("Model A");
+  expect(wrapper.find(".mobile .best").text()).toContain("1.2 kn");
+  expect(wrapper.findAll(".mobile-ranking li").length).toBe(1);
+  expect(wrapper.find(".body").exists()).toBe(false);
+  await wrapper.find(".settings-bar button").trigger("click");
+  expect(document.body.querySelector(".sheet")?.textContent).toContain("Forecast made ahead");
+  document.body.querySelector<HTMLButtonElement>(".sheet .close")?.click();
+  await flushPromises();
+  expect(document.body.querySelector(".sheet")).toBeNull();
+  useNarrow().narrow.value = false;
+  await flushPromises();
+}
+
 async function openPage(): Promise<void> {
   wrapper = await mountPage();
 }
@@ -178,4 +196,5 @@ describe("the page", () => {
   it("draws the marks of every chart tab", drawsEveryChart);
   it("opens the about overlay from the header and closes it with ✕", visitsAboutPage);
   it("closes the about overlay with Esc", escClosesAbout);
+  it("shows the phone layout on a narrow window", showsPhoneLayout);
 });

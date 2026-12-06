@@ -23,6 +23,15 @@ export const MAP_HEIGHT_STORAGE_KEY = "modelcheck.mapHeight";
 export const COL_STORAGE_KEY = "modelcheck.leftWidth.v2";
 // "1" while the settings pane is collapsed to its strip.
 export const SIDEBAR_STORAGE_KEY = "modelcheck.sidebarCollapsed";
+// The phone layout's note "best viewed on a tablet or laptop", once hidden.
+export const MOBILE_NOTE_STORAGE_KEY = "modelcheck.mobileNoteHidden";
+
+// --- Phone layout -------------------------------------------------------------------------------
+// Up to this window width the page shows the phone layout (answer first, settings in a sheet);
+// wider windows, tablets included, get the full page.
+export const MOBILE_MAX_PX = 700;
+// Between the parts of the settings summary in the phone layout's bottom bar: "7 days · 0–24 h · Easy".
+export const MOBILE_SEPARATOR = " · ";
 
 // --- Theme and views ----------------------------------------------------------
 export const THEME_DARK_CLASS = "dark";

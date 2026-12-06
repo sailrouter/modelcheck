@@ -10,10 +10,10 @@ import { useComparison } from "../composables/useComparison";
 import { useModels } from "../composables/useModels";
 import { useSelection } from "../composables/useSelection";
 import { useCatalogue } from "../composables/useCatalogue";
-import { useTableOrder } from "../composables/useTableOrder";
+import { chooseVariable, useTableOrder } from "../composables/useTableOrder";
 import { useText } from "../composables/useText";
 import { cellContent, type CellContext } from "../utils/cells";
-import { allColumns, columnByKey, hoursColumn, nextSort, positions } from "../utils/ranking";
+import { hoursColumn, nextSort } from "../utils/ranking";
 import ModelSwatch from "./ModelSwatch.vue";
 import TurnMark from "./TurnMark.vue";
 
@@ -22,22 +22,12 @@ const selection = useSelection();
 const { variables, minObs } = useCatalogue();
 const { rows, loadError } = useComparison();
 const { modelTooltip } = useModels();
-const { columns, sorted } = useTableOrder();
+const { columns, sorted, context, rankOf } = useTableOrder();
 
 const hours = computed(() => hoursColumn(selection.isSci.value));
-const ranks = computed(() => positions(rows.value));
-const context = computed<CellContext | null>(() => {
-  const v = selection.currentVar.value;
-  return v ? { wind: selection.isWind.value, direction: selection.isDirection.value, v, unit: selection.unit.value } : null;
-});
 const allShown = computed(() => rows.value.length > 0 && selection.hidden.size === 0);
 const someHidden = computed(() => selection.hidden.size > 0 && selection.hidden.size < rows.value.length);
 const tabs = computed(() => (selection.station.value?.variables ?? []).filter((id) => variables.value.has(id)));
-
-function rankOf(row: ScoreRow): number | string {
-  // Scientific view: the shared rank (equal within the noise); else the position.
-  return (selection.isSci.value ? row.rank : ranks.value.get(row.model)) ?? "";
-}
 
 function cellsOf(row: ScoreRow, ctx: CellContext) {
   // The row's value cells, in column order.
@@ -69,14 +59,6 @@ function onRowClick(event: MouseEvent, model: string): void {
   if (!(event.target as HTMLElement).closest("label")) toggle(model);
 }
 
-function selectVariable(id: string): void {
-  if (id === selection.variable.value) return;
-  selection.variable.value = id;
-  // A sort by a column the new quantity lacks falls back to the ranking.
-  if (!columnByKey(allColumns(columns.value, selection.isSci.value), selection.sort.value.key)) {
-    selection.sort.value = { key: null, desc: false };
-  }
-}
 </script>
 
 <template>
@@ -84,7 +66,7 @@ function selectVariable(id: string): void {
     <div class="tabs var-tabs" role="tablist" :aria-label="t('var.tabsAria')">
       <button
         v-for="id in tabs" :key="id" type="button" role="tab" :aria-selected="id === selection.variable.value"
-        :title="varText(id, 'description')" @click="selectVariable(id)"
+        :title="varText(id, 'description')" @click="chooseVariable(id)"
       >{{ varText(id, "label") }}</button>
     </div>
     <div class="scroll">

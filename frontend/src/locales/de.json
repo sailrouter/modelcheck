@@ -511,6 +511,17 @@
       }
     }
   },
+  "mobile": {
+    "note": "Am besten auf einem Tablet oder Laptop: Dort stehen Karte, vollständige Tabelle und Analysediagramme nebeneinander.",
+    "noteHide": "Hinweis ausblenden",
+    "change": "Ändern",
+    "bestTitle": "Hier am genauesten",
+    "bestText": "{quantity} im Mittel {error} daneben · letzte {days} Tage · Vorhersagen {from}–{to} h im Voraus",
+    "noBest": "Noch hat kein Modell hier genug verglichene Stunden. In ein paar Stunden lohnt sich ein neuer Blick.",
+    "tapHint": "Ein Tipp auf ein Modell zeigt seine weiteren Zahlen.",
+    "settings": "Einstellungen",
+    "menu": "Menü"
+  },
   "view": {
     "aria": "Ansicht",
     "easy": "Einfach",

@@ -511,6 +511,17 @@
       }
     }
   },
+  "mobile": {
+    "note": "Mieux sur une tablette ou un ordinateur portable : la carte, le tableau complet et les graphiques d'analyse y sont côte à côte.",
+    "noteHide": "Masquer cette note",
+    "change": "Changer",
+    "bestTitle": "Le plus juste ici",
+    "bestText": "{quantity} : écart moyen de {error} · {days} derniers jours · prévisions faites {from}–{to} h à l'avance",
+    "noBest": "Aucun modèle n'a encore assez d'heures comparées ici. Revenez dans quelques heures.",
+    "tapHint": "Touchez un modèle pour voir ses autres chiffres.",
+    "settings": "Réglages",
+    "menu": "Menu"
+  },
   "view": {
     "aria": "Vue",
     "easy": "Simple",
