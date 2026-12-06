@@ -209,7 +209,7 @@ class Pair:
 def _db() -> Iterator[sqlite3.Connection]:
     """A connection for one request or job: committed, then closed."""
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_FILE, timeout=30.0)
+    conn = sqlite3.connect(config.DB_FILE, timeout=config.DB_TIMEOUT_S)
     try:
         with conn:
             yield conn

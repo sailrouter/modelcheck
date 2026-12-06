@@ -25,7 +25,7 @@ def lag1_autocorrelation(values: list[float]) -> float:
     """Lag-1 autocorrelation of a time-ordered series, clipped to
     [0, AUTOCORR_MAX] (a negative value would claim more certainty)."""
     n = len(values)
-    if n < 3:
+    if n < config.MIN_SERIES_VALUES:
         return 0.0
     m = mean(values)
     c0 = sum((x - m) ** 2 for x in values)
@@ -54,7 +54,7 @@ def mean_ci(values: list[float]) -> tuple[float, float | None]:
 
 def pearson(x: list[float], y: list[float]) -> float | None:
     """Correlation coefficient r, or None when either series is constant."""
-    if len(x) < 3:
+    if len(x) < config.MIN_SERIES_VALUES:
         return None
     mx, my = mean(x), mean(y)
     sxy = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True))

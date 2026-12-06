@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // The about page: what Model check does, its data and credits, SailRouter,
 // who makes it, and the licence.
-import { AUTHOR, COPYRIGHT_YEAR, DATA_SOURCES, PAGE_MAIN, PUBLISHER, SAILROUTER_URL, SOURCE_CODE_URL } from "../config";
+import {
+  AUTHOR, COPYRIGHT_YEAR, DATA_SOURCES, PAGE_MAIN, PRODUCT, PUBLISHER, SAILROUTER_HOST, SAILROUTER_URL, SOURCE_CODE_URL,
+} from "../config";
 import { usePage } from "../composables/usePage";
 import { useText } from "../composables/useText";
 
@@ -33,10 +35,10 @@ const { go } = usePage();
     </section>
 
     <section class="card">
-      <h2 class="card-title">SailRouter</h2>
+      <h2 class="card-title">{{ PRODUCT }}</h2>
       <p>{{ t("about.sailrouter1") }}</p>
       <p>{{ t("about.sailrouter2") }}</p>
-      <p><a :href="SAILROUTER_URL" target="_blank" rel="noopener">sailrouter.ai</a></p>
+      <p><a :href="SAILROUTER_URL" target="_blank" rel="noopener">{{ SAILROUTER_HOST }}</a></p>
     </section>
 
     <section class="card">

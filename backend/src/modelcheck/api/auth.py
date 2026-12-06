@@ -27,6 +27,9 @@ from modelcheck import config
 if TYPE_CHECKING:
     from pathlib import Path
 
+# The scheme word an Authorization header starts with (RFC 7617).
+BASIC_PREFIX = "Basic "
+
 
 @dataclass(frozen=True)
 class Credentials:
@@ -55,10 +58,10 @@ def save(creds: Credentials, path: Path) -> None:
         "iterations": creds.iterations,
         "key": creds.key.hex(),
     }
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, config.SECRET_FILE_MODE)
     with os.fdopen(fd, "w") as f:
         json.dump(body, f, indent=2)
-    path.chmod(0o600)
+    path.chmod(config.SECRET_FILE_MODE)
 
 
 def load(path: Path) -> Credentials | None:
@@ -76,10 +79,10 @@ def load(path: Path) -> Credentials | None:
 
 def parse_basic(header: str | None) -> tuple[str, str] | None:
     """(username, password) from an `Authorization: Basic …` header."""
-    if not header or not header.startswith("Basic "):
+    if not header or not header.startswith(BASIC_PREFIX):
         return None
     try:
-        decoded = base64.b64decode(header[6:].strip(), validate=True).decode("utf-8")
+        decoded = base64.b64decode(header[len(BASIC_PREFIX):].strip(), validate=True).decode("utf-8")
     except (binascii.Error, UnicodeDecodeError):
         return None
     username, sep, password = decoded.partition(":")

@@ -34,7 +34,7 @@ export function viewRange(series: Series, zoom: Window | null): Window {
   return zoom ?? { from: series.since, to: series.until };
 }
 
-export function visibleExtent(series: Series, view: Window, drawn: Drawn): [number, number] | null {
+function visibleExtent(series: Series, view: Window, drawn: Drawn): [number, number] | null {
   // [lowest, highest] value drawn in the window (shown models only), or null.
   let lo = Infinity;
   let hi = -Infinity;

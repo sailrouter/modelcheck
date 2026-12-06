@@ -18,8 +18,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import {
-  type Background, BACKGROUND_STORAGE_KEY, BACKGROUNDS, MAP_FIT_PADDING_PX, MAP_REGION_ALL, MAP_WIDE_SPAN_DEG,
-  MAP_ZOOM_COAST, MAP_ZOOM_FOCUS, MAP_ZOOM_WIDE,
+  type Background, BACKGROUND_STORAGE_KEY, BACKGROUNDS, MAP_FIT_PADDING_PX, MAP_REGION_ALL, MAP_START,
+  MAP_WIDE_SPAN_DEG, MAP_ZOOM_COAST, MAP_ZOOM_FOCUS, MAP_ZOOM_WIDE,
 } from "../config";
 import { useCatalogue } from "../composables/useCatalogue";
 import { useElementSize } from "../composables/useElementSize";
@@ -164,7 +164,8 @@ function onKey(event: KeyboardEvent): void {
 onMounted(() => {
   if (!container.value) return;
   map = new MapLibreMap({
-    container: container.value, style: baseStyle(background.value), center: [0, 30], zoom: 1, attributionControl: false,
+    container: container.value, style: baseStyle(background.value), center: MAP_START.center, zoom: MAP_START.zoom,
+    attributionControl: false,
   });
   map.addControl(new NavigationControl({ showCompass: false }));
   showCredit();

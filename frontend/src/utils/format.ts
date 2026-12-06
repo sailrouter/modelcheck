@@ -1,7 +1,10 @@
 // Numbers and times as the page writes them.
 
 import type { VariableDef } from "../api/client";
-import { DAY_S, HOUR_S, MINUTE_S, MS_PER_S, PERCENT, RECENT_NOW_S, SCI_MAX_DECIMALS } from "../config";
+import {
+  DAY_S, HOUR_S, ISO_HOUR, ISO_MINUTE, ISO_MONTH_DAY, ISO_MONTH_MINUTE, MINUTE_S, MS_PER_S, PERCENT, RECENT_NOW_S,
+  SCI_MAX_DECIMALS,
+} from "../config";
 
 export function isMissing(value: number | null | undefined): value is null | undefined {
   return value === null || value === undefined;
@@ -42,18 +45,19 @@ export function skillText(skill: number | null | undefined): string {
 
 export function isoMinute(time: number): string {
   // "2026-12-05 14:00" (UTC).
-  return new Date(time * MS_PER_S).toISOString().slice(0, 16).replace("T", " ");
+  return new Date(time * MS_PER_S).toISOString().slice(...ISO_MINUTE).replace("T", " ");
 }
 
 export function utcText(time: number): string {
   // "12-05 14:00 UTC": the tooltips' time.
-  return `${new Date(time * MS_PER_S).toISOString().slice(5, 16).replace("T", " ")} UTC`;
+  return `${new Date(time * MS_PER_S).toISOString().slice(...ISO_MONTH_MINUTE).replace("T", " ")} UTC`;
 }
 
 export function timeLabel(time: number, step: number): string {
   // A time axis label: the date, with the hour when lines are closer than a day.
   const iso = new Date(time * MS_PER_S).toISOString();
-  return step >= DAY_S ? iso.slice(5, 10) : `${iso.slice(5, 10)} ${iso.slice(11, 13)}h`;
+  const day = iso.slice(...ISO_MONTH_DAY);
+  return step >= DAY_S ? day : `${day} ${iso.slice(...ISO_HOUR)}h`;
 }
 
 export function agoText(time: number, now: number, locale: string): string {

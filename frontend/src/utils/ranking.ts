@@ -72,8 +72,12 @@ export function positions(rows: ScoreRow[]): Map<string, number> {
 export function inOrder(ids: string[], order: string[]): string[] {
   // The ids in the list's order (`order`); ids the list lacks follow, as they came.
   const place = new Map(order.map((id, i) => [id, i]));
-  const rank = (id: string): number => place.get(id) ?? order.length;
-  return [...ids].sort((a, b) => rank(a) - rank(b));
+  return [...ids].sort((a, b) => placeIn(place, a) - placeIn(place, b));
+}
+
+function placeIn(place: Map<string, number>, id: string): number {
+  // An id's position in the list, or after every listed one.
+  return place.get(id) ?? place.size;
 }
 
 export function allColumns(columns: Column[], sci: boolean): Column[] {

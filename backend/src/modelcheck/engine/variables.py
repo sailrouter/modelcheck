@@ -65,8 +65,3 @@ MARINE = tuple(v for v in VARIABLES if v.group in (GROUP_WAVE, GROUP_SST))
 
 def variable(variable_id: str) -> Variable | None:
     return _BY_ID.get(variable_id)
-
-
-def is_generic(variable_id: str) -> bool:
-    """True for quantities stored in the generic tables."""
-    return variable_id not in (WIND, GUST)

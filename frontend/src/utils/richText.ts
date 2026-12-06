@@ -1,7 +1,7 @@
 // SR.Intelligence's answers: blank-line paragraphs, "- " lists and **bold**,
 // turned into blocks the page draws as elements (never as raw HTML).
 
-export interface Span {
+interface Span {
   text: string;
   bold: boolean;
 }
@@ -16,7 +16,7 @@ const LIST_LINE = /^\s*[-•]\s+/;
 const BOLD = /\*\*(.+?)\*\*/g;
 const PARAGRAPH_BREAK = /\n\s*\n/;
 
-export function spans(line: string): Span[] {
+function spans(line: string): Span[] {
   // A line split into plain and **bold** parts.
   const out: Span[] = [];
   let last = 0;

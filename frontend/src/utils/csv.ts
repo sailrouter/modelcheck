@@ -12,7 +12,7 @@ export function csvCell(value: Cell): string {
   return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
-export function csvLine(cells: Cell[]): string {
+function csvLine(cells: Cell[]): string {
   return cells.map(csvCell).join(",");
 }
 

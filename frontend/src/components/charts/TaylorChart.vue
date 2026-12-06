@@ -2,11 +2,11 @@
 // Correlation (angle) and spread relative to the measurement (distance from
 // the corner) in one picture; the measurement sits at 1 on the axis and the
 // dashed rings mark equal centred error round it. Hover picks a model.
-import { computed } from "vue";
+import { computed, useId } from "vue";
 
 import type { Series } from "../../api/client";
 import {
-  CORR_DECIMALS, CSS_AXIS_TEXT, CSS_GRID, SCI_TICK_GAP_PX, TAYLOR_CORR_LABEL, TAYLOR_EXTENT_MARGIN, TAYLOR_MIN_EXTENT, TAYLOR_POINT_RADIUS_PX,
+  CORR_DECIMALS, CSS_AXIS_TEXT, CSS_GRID, FLOAT_EPSILON, SCI_TICK_GAP_PX, TAYLOR_CORR_LABEL, TAYLOR_EXTENT_MARGIN, TAYLOR_MIN_EXTENT, TAYLOR_POINT_RADIUS_PX,
   TAYLOR_R_TICKS, TAYLOR_RMS_RINGS, TICK_LABEL_GAP_PX,
 } from "../../config";
 import { useModels } from "../../composables/useModels";
@@ -56,7 +56,7 @@ function radiusOf(value: number): number {
 
 const arcs = computed(() => {
   const out: { rad: number; label: string }[] = [];
-  for (let s = step.value; s <= extent.value + 1e-9; s += step.value) out.push({ rad: radiusOf(s), label: s.toFixed(stepDecimals(step.value)) });
+  for (let s = step.value; s <= extent.value + FLOAT_EPSILON; s += step.value) out.push({ rad: radiusOf(s), label: s.toFixed(stepDecimals(step.value)) });
   return out;
 });
 const spokes = computed(() => TAYLOR_R_TICKS.map((r) => ({ r, end: xy(extent.value, r) })));
@@ -73,7 +73,8 @@ const clip = computed(() => {
   const g = geo.value;
   return `M${g.x0} ${g.y0} h${g.radius} A${g.radius} ${g.radius} 0 0 0 ${g.x0} ${g.y0 - g.radius} Z`;
 });
-const clipId = `taylor-clip-${Math.random().toString(36).slice(2)}`;
+// Unique per chart on the page (Vue's own id), so two clip paths never clash.
+const clipId = `taylor-clip-${useId()}`;
 
 function onPoint(x: number, y: number): void {
   const [mx, my] = measuredAt.value;

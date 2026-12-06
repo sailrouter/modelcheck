@@ -48,6 +48,9 @@ from modelcheck.service.errors import BAD_REQUEST, ServiceError
 _ERRORS: dict[int | str, dict[str, Any]] = {
     HTTPStatus.BAD_REQUEST.value: {"model": ErrorBody},
 }
+_LIMITED_ERRORS: dict[int | str, dict[str, Any]] = _ERRORS | {
+    HTTPStatus.TOO_MANY_REQUESTS.value: {"model": ErrorBody},
+}
 _CHAT_ERRORS: dict[int | str, dict[str, Any]] = _ERRORS | {
     status.value: {"model": ErrorBody}
     for status in (HTTPStatus.TOO_MANY_REQUESTS, HTTPStatus.BAD_GATEWAY, HTTPStatus.SERVICE_UNAVAILABLE)
@@ -65,7 +68,10 @@ def client_of(request: Request) -> str:
 
 
 def limit_body(request: Request) -> None:
-    """Refuse a request body larger than MAX_BODY_BYTES before reading it."""
+    """Refuse a request body larger than MAX_BODY_BYTES before reading it,
+    and a body of unstated length (chunked), which could be any size."""
+    if "transfer-encoding" in request.headers:
+        raise ServiceError(HTTPStatus.BAD_REQUEST, BAD_REQUEST)
     try:
         length = int(request.headers.get("content-length", "0"))
     except ValueError:
@@ -91,8 +97,8 @@ def get_description(request: Request, station: str, lang: str | None = None) -> 
 
 
 @router.get("/model_cells", response_model=ModelCells, responses=_ERRORS)
-def get_model_cells(station: str) -> dict[str, Any]:
-    return stations.model_cells_body(stations.station_or_error(station))
+def get_model_cells(request: Request, station: str) -> dict[str, Any]:
+    return stations.model_cells_body(stations.station_or_error(station), client_of(request))
 
 
 @router.get("/status", response_model=Status)
@@ -105,9 +111,9 @@ def get_recent() -> dict[str, Any]:
     return stations.recent_body()
 
 
-@router.post("/track", response_model=Track, responses=_ERRORS, dependencies=[Depends(limit_body)])
-def post_track(body: TrackRequest) -> dict[str, Any]:
-    return stations.track_body(stations.station_or_error(body.station))
+@router.post("/track", response_model=Track, responses=_LIMITED_ERRORS, dependencies=[Depends(limit_body)])
+def post_track(request: Request, body: TrackRequest) -> dict[str, Any]:
+    return stations.track_body(stations.station_or_error(body.station), client_of(request))
 
 
 @router.get("/scores", response_model=Scores, response_model_exclude_none=True, responses=_ERRORS)

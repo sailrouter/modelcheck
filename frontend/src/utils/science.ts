@@ -52,13 +52,13 @@ export function signedError(f: number, o: number, direction: boolean): number {
   return direction ? ((f - o + 540) % 360) - 180 : f - o;
 }
 
-export function meanOf(values: number[]): number {
+function meanOf(values: number[]): number {
   let sum = 0;
   for (const v of values) sum += v;
   return sum / values.length;
 }
 
-export function stdOf(values: number[]): number {
+function stdOf(values: number[]): number {
   const m = meanOf(values);
   let sum = 0;
   for (const v of values) sum += (v - m) * (v - m);

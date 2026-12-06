@@ -54,6 +54,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,8 @@ NDBC_URL = "https://www.ndbc.noaa.gov/activestations.xml"
 # Where the GSHHG coastline is found when no path is given as an argument.
 GSHHG_ENV = "MODELCHECK_GSHHG"
 USER_AGENT = "modelcheck/1.0"
+# The station lists and the Copernicus index are large: generous per request.
+FETCH_TIMEOUT_S = 120
 COAST_MAX_KM = 2.0
 EARTH_RADIUS_KM = 6371.0
 # Degrees of latitude per km; the search box round a station is this many km wide.
@@ -115,7 +118,7 @@ CM_NUMBERED_NAME = "Moored platform {code}"
 
 def fetch(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 (fixed https URLs)
-    with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_S) as resp:  # noqa: S310
         return resp.read()
 
 
@@ -234,7 +237,7 @@ def _metar_api(ids: list[str]) -> list[dict[str, Any]]:
         try:
             data = fetch(f"{METAR_API_URL}?{query}")
         except urllib.error.HTTPError as exc:
-            if attempt == METAR_TRIES or exc.code < 500:
+            if attempt == METAR_TRIES or exc.code < HTTPStatus.INTERNAL_SERVER_ERROR:
                 raise
             time.sleep(METAR_RETRY_PAUSE_S)
             continue

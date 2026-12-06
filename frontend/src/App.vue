@@ -69,7 +69,7 @@ onMounted(async () => {
 
 // Another language: the station's description in it.
 watch(locale, reload);
-watch(locale, () => { document.title = `${t("app.title")} · SailRouter`; }, { immediate: true });
+watch(locale, () => { document.title = `${t("app.title")} · ${PRODUCT}`; }, { immediate: true });
 
 // --- Resizable panes ---------------------------------------------------------------
 const main = ref<HTMLElement | null>(null);

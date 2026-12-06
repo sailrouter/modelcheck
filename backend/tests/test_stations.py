@@ -9,6 +9,7 @@ from modelcheck.collect import collector
 from modelcheck.collect.sources import web
 from modelcheck.engine.catalogue import station
 from modelcheck.service import comparison, intelligence, stations
+from modelcheck.service.errors import RATE_LIMITED, ServiceError
 from modelcheck.storage import store
 from modelcheck.storage.store import Forecast, Observation
 
@@ -87,6 +88,18 @@ class TrackTest(StoreTestCase):
                                    for h in range((now - 3 * 86400) // HOUR, now // HOUR + 1)])
         store.insert_forecasts([Forecast("LDSP", "om_a", now - HOUR, now + HOUR, 2.0, 9.0, None, None, "archive")])
         self.assertFalse(stations.track_body(s)["loading"])
+
+    def test_loads_are_limited_per_client(self) -> None:
+        s = station("LDSP")
+        assert s is not None
+        for _ in range(config.OPEN_RATE_PER_MINUTE):
+            stations.track_body(s, "203.0.113.5")
+            with collector._queued_lock:  # pyright: ignore[reportPrivateUsage]
+                collector._queued.clear()  # pyright: ignore[reportPrivateUsage]
+        with self.assertRaises(ServiceError) as refused:
+            stations.track_body(s, "203.0.113.5")
+        self.assertEqual((refused.exception.status, refused.exception.code), (429, RATE_LIMITED))
+        self.assertTrue(stations.track_body(s, "198.51.100.7")["loading"])  # another client is not affected
 
 
 class ComparisonTest(StoreTestCase):

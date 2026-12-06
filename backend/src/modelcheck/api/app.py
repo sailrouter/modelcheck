@@ -57,14 +57,18 @@ async def _without_collector(_app: FastAPI) -> AsyncIterator[None]:
 
 async def basic_auth(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     """Every request, the page and its files included, needs the password
-    (unless the app runs without a guard)."""
+    (unless the app runs without a guard). Every answer carries the
+    security headers."""
     guard: Guard | None = request.app.state.guard
     if guard is not None and not guard.allows(request.headers.get("authorization")):
-        return Response(status_code=HTTPStatus.UNAUTHORIZED,
-                        headers={"WWW-Authenticate": f'Basic realm="{config.AUTH_REALM}", charset="UTF-8"'})
+        refused = Response(status_code=HTTPStatus.UNAUTHORIZED,
+                           headers={"WWW-Authenticate": f'Basic realm="{config.AUTH_REALM}", charset="UTF-8"'})
+        refused.headers.update(config.SECURITY_HEADERS)
+        return refused
     response = await call_next(request)
     if request.url.path.startswith(f"{config.URL_PREFIX}/api/"):
         response.headers["Cache-Control"] = config.NO_CACHE_CONTROL
+    response.headers.update(config.SECURITY_HEADERS)
     return response
 
 

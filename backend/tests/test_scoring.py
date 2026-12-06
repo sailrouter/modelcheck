@@ -15,9 +15,9 @@ def _pairs(n: int, fc: float, obs: float) -> list[store.Pair]:
 
 
 class WindScoreTest(unittest.TestCase):
-    def test_direction_error_wraps_round_north(self) -> None:
-        self.assertEqual(scoring.direction_error(350, 10), 20)
-        self.assertEqual(scoring.direction_error(10, 190), 180)
+    def test_the_turn_wraps_round_north(self) -> None:
+        self.assertEqual(abs(scoring.direction_turn(350, 10)), 20)
+        self.assertEqual(abs(scoring.direction_turn(10, 190)), 180)
 
     def test_direction_turn_is_positive_clockwise(self) -> None:
         self.assertEqual(scoring.direction_turn(100, 90), 10)  # forecast veered

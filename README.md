@@ -64,8 +64,8 @@ ones below it:
 
 | Layer | Holds |
 | --- | --- |
-| `api/` | `app.py` (password check on every request, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
-| `service/` | `stations.py` (station list, one station, model grid cells, tracking), `comparison.py` (scores and series for a selection), `intelligence.py` (descriptions and explanations with cache and rate limits) |
+| `api/` | `app.py` (password check and security headers on every request, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
+| `service/` | `stations.py` (station list, one station, model grid cells, tracking), `comparison.py` (scores and series for a selection), `intelligence.py` (descriptions and explanations with cache and rate limits), `ratelimit.py` (per-client limits), `errors.py` (refusals with a code the page writes out) |
 | `collect/` | `collector.py` (one worker thread: the tracked stations' forecasts every 3 h; a station's last week when it is first opened, and what it misses when it is opened again), `sources/` (`metar`, `ndbc`, `copernicus` (daily NetCDF files), `open_meteo`, `hourly` for what the buoy sources share, and `web` for the shared HTTP requests with retries) |
 | `llm/` | `chat.py`: the fixed prompts, the facts handed to the model, the daily token budget |
 | `engine/` | station and model catalogue, quantities, scoring, statistics (confidence intervals, shared ranks, skill) |
@@ -167,6 +167,24 @@ location /modelcheck/ {
     proxy_set_header X-Real-IP $remote_addr;
 }
 ```
+
+### Protection built in
+
+- Every request, the page included, needs the password (HTTP Basic). Run
+  it only behind HTTPS. Passwords are at least 12 characters.
+- Every answer carries `nosniff`, a strict Referrer-Policy, a ban on being
+  framed by other sites and a Permissions-Policy (`SECURITY_HEADERS` in
+  `config.py`).
+- Requests that cost money upstream are limited per client: explanations
+  and descriptions (`EXPLAIN_RATE_*`, `DESCRIBE_RATE_*`, plus the daily
+  token budget) and station loads and grid-cell fetches from Open-Meteo
+  (`OPEN_RATE_*`; beyond them `/track` answers 429 and the page asks to
+  wait a few minutes).
+- Bodies larger than `MAX_BODY_BYTES` or of unstated length (chunked) are
+  refused.
+
+Basic auth has no lockout after failed tries; limit login attempts in
+nginx (`limit_req`) in production.
 
 ## Settings
 

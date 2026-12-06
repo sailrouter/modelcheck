@@ -90,6 +90,7 @@
     "anemometer": "anemometer {m} m above the sea, brought to 10 m",
     "trackedBadge": "tracked",
     "openFailed": "Could not open the station: {error}",
+    "rateLimited": "Too many new stations opened in a short time. Please wait a few minutes and open the station again.",
     "shortRecord": "NDBC publishes only the last 24 hours for this station; the Model check builds its own record from now on, so scores appear after about a day.",
     "silent": "This station has sent no measurements in the last week, so there is nothing to compare. It has been taken off the map and the list, and is offered again in a month in case it starts reporting."
   },

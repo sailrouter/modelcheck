@@ -66,7 +66,7 @@ def issue_hour(obs_time: int, lead_h: float) -> int:
     return hour_of(obs_time - lead_h * _HOUR_S)
 
 
-def _round(value: float | None, digits: int = 2) -> float | None:
+def _round(value: float | None, digits: int = config.SCORE_DECIMALS) -> float | None:
     return None if value is None else round(value, digits)
 
 
@@ -108,8 +108,8 @@ def track_summary(track: _Track, kind: str) -> tuple[dict[str, Any], dict[int, f
     r = None if kind == KIND_DIRECTION else stats.pearson(h["fc"], h["obs"])
     sci = {
         "mae": _round(mae), "mae_ci": _round(mae_ci), "bias": _round(bias), "bias_ci": _round(bias_ci),
-        "rmse": _round(math.sqrt(stats.mean(h["sq"]))), "r": _round(r, 3),
-        "skill": _round(_skill(track, h["abs"]), 3), "n_hours": len(h["hours"]),
+        "rmse": _round(math.sqrt(stats.mean(h["sq"]))), "r": _round(r, config.RATIO_DECIMALS),
+        "skill": _round(_skill(track, h["abs"]), config.RATIO_DECIMALS), "n_hours": len(h["hours"]),
     }
     return sci, h["abs"]
 
@@ -130,11 +130,6 @@ def direction_turn(forecast: float, measured: float) -> float:
     return (forecast - measured + 180.0) % 360.0 - 180.0
 
 
-def direction_error(a: float, b: float) -> float:
-    """Smallest angle between two directions, 0-180 degrees."""
-    return abs(direction_turn(a, b))
-
-
 def _add(cell: _Cell, p: Pair, measured: dict[int, Observation]) -> None:
     before = measured.get(issue_hour(p.obs_time, p.lead_h))
     persist = before.wspd - p.obs_wspd if before is not None else None
@@ -147,7 +142,7 @@ def _add(cell: _Cell, p: Pair, measured: dict[int, Observation]) -> None:
 
 
 def _mean(values: list[float]) -> float | None:
-    return round(sum(values) / len(values), 2) if values else None
+    return round(sum(values) / len(values), config.SCORE_DECIMALS) if values else None
 
 
 def _summary(model_id: str, cell: _Cell) -> tuple[dict[str, Any], dict[int, float]]:
@@ -279,9 +274,9 @@ def _mean_direction(dirs: list[float]) -> float | None:
         return None
     x = sum(math.sin(math.radians(d)) for d in dirs)
     y = sum(math.cos(math.radians(d)) for d in dirs)
-    if abs(x) < 1e-9 and abs(y) < 1e-9:
+    if abs(x) < config.DIRECTION_EPSILON and abs(y) < config.DIRECTION_EPSILON:
         return None
-    return round(math.degrees(math.atan2(x, y)) % 360.0, 1)
+    return round(math.degrees(math.atan2(x, y)) % 360.0, config.SERIES_DECIMALS)
 
 
 def model_series(forecasts: list[Forecast]) -> dict[str, list[dict[str, Any]]]:
@@ -296,7 +291,7 @@ def model_series(forecasts: list[Forecast]) -> dict[str, list[dict[str, Any]]]:
         out.setdefault(model_id, []).append(
             {
                 "t": valid,
-                "wspd": round(sum(f.wspd for f in group) / len(group), 1),
+                "wspd": round(sum(f.wspd for f in group) / len(group), config.SERIES_DECIMALS),
                 "wdir": _mean_direction(dirs),
             }
         )

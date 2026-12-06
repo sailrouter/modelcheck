@@ -8,6 +8,8 @@ from http import HTTPStatus
 UNKNOWN_STATION = "unknown_station"
 BAD_REQUEST = "bad_request"
 NOT_FOUND = "not_found"
+# A client asked for more station loads than OPEN_RATE_PER_* allow.
+RATE_LIMITED = "rate_limited"
 
 
 class ServiceError(Exception):

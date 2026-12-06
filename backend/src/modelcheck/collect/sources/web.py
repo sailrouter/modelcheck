@@ -29,9 +29,16 @@ def _read(url: str, timeout: float) -> bytes:
         except Exception as exc:
             if attempt == config.HTTP_TRIES or not is_transient(exc):
                 raise
-            logger.warning("%s: %s, try %d of %d", url, type(exc).__name__, attempt + 1, config.HTTP_TRIES)
+            logger.warning("%s: %s, try %d of %d", without_query(url), type(exc).__name__, attempt + 1,
+                           config.HTTP_TRIES)
             time.sleep(config.HTTP_RETRY_PAUSE_S * attempt)
     raise AssertionError("unreachable")  # the loop returns or raises
+
+
+def without_query(url: str) -> str:
+    """The URL without its query, for the log: an Open-Meteo request carries
+    the subscription key there (apikey=...)."""
+    return urllib.parse.urlsplit(url)._replace(query="").geturl()
 
 
 def get_json(url: str, params: dict[str, str], timeout: float = config.HTTP_TIMEOUT_S) -> Any:

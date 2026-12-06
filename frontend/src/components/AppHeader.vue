@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The top bar (the app's TopNav): the logo (a link to sailrouter.ai),
 // language and theme. Everything else is in the settings pane on the left.
-import { LANGUAGE_NAMES, SAILROUTER_URL } from "../config";
+import { LANGUAGE_NAMES, PRODUCT, SAILROUTER_URL } from "../config";
 import { useText } from "../composables/useText";
 import { useTheme } from "../composables/useTheme";
 import { setLanguage } from "../i18n";
@@ -19,7 +19,7 @@ function onLanguage(event: Event): void {
 <template>
   <header>
     <div class="brand">
-      <a :href="SAILROUTER_URL" target="_blank" rel="noopener" :title="t('app.sailrouterTitle')"><img :src="LOGO" alt="">SailRouter</a>
+      <a :href="SAILROUTER_URL" target="_blank" rel="noopener" :title="t('app.sailrouterTitle')"><img :src="LOGO" alt="">{{ PRODUCT }}</a>
       <span>{{ t("app.title") }}</span>
     </div>
     <div class="header-end">

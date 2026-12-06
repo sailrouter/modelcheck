@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from modelcheck import config
+
 
 @dataclass(frozen=True)
 class ModelInfo:
@@ -61,7 +63,8 @@ MODEL_INFO: dict[str, ModelInfo] = {
 # Compass points for the direction from the station to a grid cell.
 _COMPASS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
             "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
-_EARTH_RADIUS_KM = 6371.0
+# Degrees each compass point covers (22.5 for 16 points).
+_POINT_DEG = 360.0 / len(_COMPASS)
 
 
 def info_for(model_id: str) -> ModelInfo | None:
@@ -73,14 +76,15 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * _EARTH_RADIUS_KM * math.asin(math.sqrt(a))
+    return 2 * config.EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
 
 def compass(lat1: float, lon1: float, lat2: float, lon2: float) -> str:
-    """Compass point (16) from the first position to the second."""
+    """Compass point (of 16) from the first position to the second: each
+    covers _POINT_DEG centred on its direction."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
     x = math.sin(dl) * math.cos(p2)
     y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
     bearing = math.degrees(math.atan2(x, y)) % 360.0
-    return _COMPASS[int((bearing + 11.25) // 22.5) % 16]
+    return _COMPASS[int((bearing + _POINT_DEG / 2) // _POINT_DEG) % len(_COMPASS)]

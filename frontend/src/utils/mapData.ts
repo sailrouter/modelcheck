@@ -8,29 +8,30 @@ import type {
 
 import type { StationSummary } from "../api/client";
 import {
-  BACKGROUND_SATELLITE, type Background, DARK_TILES, MAP_REGION_ALL, MARKER_BASE, MARKER_FILL, MARKER_HALO,
-  MARKER_KINDS, MARKER_SELECTED, MARKER_TRACKED, SATELLITE_ATTRIBUTION, SATELLITE_MAX_ZOOM, SATELLITE_TILE_URL,
-  TILE_ATTRIBUTION, TILE_MAX_ZOOM, TILE_SIZE_PX, TILE_URL, WORLD_BOUNDS,
+  BACKGROUND_SATELLITE, type Background, DARK_TILES, MAP_REGION_ALL, MAP_STYLE_VERSION, MARKER_BASE, MARKER_FILL,
+  MARKER_FILL_OTHER, MARKER_HALO, MARKER_KINDS, MARKER_OPACITY, MARKER_SELECTED, MARKER_TRACKED,
+  SATELLITE_ATTRIBUTION, SATELLITE_MAX_ZOOM, SATELLITE_TILE_URL, TILE_ATTRIBUTION, TILE_MAX_ZOOM, TILE_SIZE_PX,
+  TILE_URL, WORLD_BOUNDS,
 } from "../config";
 
-export const SOURCE_TILES = "osm";
-export const SOURCE_SATELLITE = "satellite";
+// MapLibre ids of the style's sources and layers.
+const SOURCE_TILES = "osm";
+const SOURCE_SATELLITE = "satellite";
 export const SOURCE_STATIONS = "stations";
 export const LAYER_TILES = "osm";
-export const LAYER_SATELLITE = "satellite";
+const LAYER_SATELLITE = "satellite";
 export const LAYER_STATIONS = "stations";
-export const LAYER_SELECTED = "selected";
-export const LAYER_HALO = "halo";
+const LAYER_SELECTED = "selected";
+const LAYER_HALO = "halo";
 // The layers that show the selected station (halo below, marker on top).
 export const SELECTED_LAYERS = [LAYER_HALO, LAYER_SELECTED];
-const DEFAULT_FILL = MARKER_FILL.airport ?? "#64748b";
-const MARKER_OPACITY = 0.9;
+
 
 export function baseStyle(background: Background): StyleSpecification {
   // Both backgrounds, only the chosen one visible (backgroundVisibility switches them).
   const visible = backgroundVisibility(background);
   return {
-    version: 8,
+    version: MAP_STYLE_VERSION,
     sources: {
       // Credits come from backgroundCredit: MapLibre does not update them when only visibility changes.
       [SOURCE_TILES]: { type: "raster", tiles: [TILE_URL], tileSize: TILE_SIZE_PX, maxzoom: TILE_MAX_ZOOM },
@@ -78,14 +79,14 @@ export function stationFeatures(stations: StationSummary[], tracked: Set<string>
 }
 
 function fillOf(kind: string): string {
-  return MARKER_FILL[kind] ?? DEFAULT_FILL;
+  return MARKER_FILL[kind] ?? MARKER_FILL_OTHER;
 }
 
 function kindColours(): ExpressionSpecification {
   // One fill colour per station kind (MARKER_KINDS), grey for anything else.
   const [airport = "", buoy = "", fixed = "", oilrig = "", moored = ""] = MARKER_KINDS;
   return ["match", ["get", "kind"], airport, fillOf(airport), buoy, fillOf(buoy), fixed, fillOf(fixed),
-    oilrig, fillOf(oilrig), moored, fillOf(moored), DEFAULT_FILL];
+    oilrig, fillOf(oilrig), moored, fillOf(moored), MARKER_FILL_OTHER];
 }
 
 export function stationsFilter(hiddenKinds: Iterable<string>, hiddenSources: Iterable<string>): FilterSpecification {

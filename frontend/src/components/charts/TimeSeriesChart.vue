@@ -3,7 +3,7 @@
 // zooms, dragging moves the window, a double click resets; hovering shows
 // every value of the hour under the pointer, the models in `models` order
 // (the ranking list's).
-import { computed, ref } from "vue";
+import { computed, ref, useId } from "vue";
 
 import type { Series, SeriesPoint } from "../../api/client";
 import {
@@ -139,7 +139,8 @@ function onReset(): void {
   selection.zoom.value = null;
 }
 
-const clipId = `plot-clip-${Math.random().toString(36).slice(2)}`;
+// Unique per chart on the page (Vue's own id), so two clip paths never clash.
+const clipId = `plot-clip-${useId()}`;
 </script>
 
 <template>

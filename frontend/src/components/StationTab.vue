@@ -5,7 +5,7 @@
 // browser); until then the map takes the room the text leaves.
 import { computed, defineAsyncComponent, ref } from "vue";
 
-import { MAP_HEIGHT_STORAGE_KEY, SPLIT_MIN_INFO_PX, SPLIT_MIN_MAP_PX } from "../config";
+import { MAP_HEIGHT_STORAGE_KEY, RATE_LIMITED, SPLIT_MIN_INFO_PX, SPLIT_MIN_MAP_PX } from "../config";
 import { useComparison } from "../composables/useComparison";
 import { useSelection } from "../composables/useSelection";
 import { useStoredNumber } from "../composables/useStoredNumber";
@@ -23,6 +23,7 @@ const { describing } = useComparison();
 
 const note = computed(() => {
   const s = station.value;
+  if (openError.value === RATE_LIMITED) return t("station.rateLimited");
   if (openError.value) return t("station.openFailed", { error: openError.value });
   if (!s) return "";
   if (s.silent) return t("station.silent");

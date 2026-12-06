@@ -52,7 +52,16 @@ export const CSS_OBS_SCI = "--obs-sci";
 export const CSS_GRID = "--grid";
 export const CSS_TIME_GRID = "--time-grid";
 export const CSS_AXIS_TEXT = "--axis-text";
-export const CSS_TEXT_PRIMARY = "--theme-text-primary";
+// Below this a floating-point difference counts as zero (rounding in loops of steps).
+export const FLOAT_EPSILON = 1e-9;
+// Coordinates in the station's facts: 45.218° N (three decimals, about 100 m).
+export const COORD_DECIMALS = 3;
+// Parts of an ISO time string (2026-12-05T14:00:00.000Z) as [start, end) indexes:
+// date and minute, month-day and minute, month-day, hour.
+export const ISO_MINUTE: [number, number] = [0, 16];
+export const ISO_MONTH_MINUTE: [number, number] = [5, 16];
+export const ISO_MONTH_DAY: [number, number] = [5, 10];
+export const ISO_HOUR: [number, number] = [11, 13];
 
 // --- Quantities ---------------------------------------------------------------------
 // The quantity shown first; every station has it except wave-only platforms,
@@ -222,7 +231,7 @@ export const SATELLITE_ATTRIBUTION =
 export const SATELLITE_MAX_ZOOM = 14;
 // The map backgrounds on offer (map.background.<name> in the locale files),
 // the first one the default; the choice is kept per browser.
-export const BACKGROUND_STREETS = "streets";
+const BACKGROUND_STREETS = "streets";
 export const BACKGROUND_SATELLITE = "satellite";
 export const BACKGROUNDS = [BACKGROUND_STREETS, BACKGROUND_SATELLITE] as const;
 export type Background = (typeof BACKGROUNDS)[number];
@@ -236,6 +245,10 @@ export const MAP_ZOOM_WIDE = 6;
 export const MAP_ZOOM_FOCUS = 7;
 export const MAP_WIDE_SPAN_DEG = 0.5;
 export const MAP_FIT_PADDING_PX = 40;
+// Before the station is known: the whole world, centred a little north.
+export const MAP_START = { center: [0, 30] as [number, number], zoom: 1 };
+// The MapLibre style specification version the base style is written in.
+export const MAP_STYLE_VERSION = 8;
 // "Map of all stations" opens on the station's sea area; without one, the world.
 export const MAP_REGION_ALL = "All";
 export const WORLD_BOUNDS: [[number, number], [number, number]] = [[-180, -70], [180, 80]];
@@ -249,6 +262,9 @@ export const MARKER_FILL: Record<string, string> = {
   airport: "#64748b", buoy: "#0891b2", fixed: "#7c3aed", oilrig: "#b45309", moored: "#16a34a",
 };
 export const MARKER_KINDS = ["airport", "buoy", "fixed", "oilrig", "moored"];
+// A kind not in MARKER_FILL.
+export const MARKER_FILL_OTHER = "#64748b";
+export const MARKER_OPACITY = 0.9;
 // The data providers (server catalogue.SOURCE_*), each a switch on the large
 // map (map.source.<name> in the locale files).
 export const MAP_SOURCES = ["metar", "ndbc", "copernicus"];
@@ -316,6 +332,8 @@ export const EXPLAIN_TICK_MS = 400;
 export const EXPLAIN_DONE_MARK = "✓";
 export const CHAT_FAILED = "chat_failed";
 export const CHAT_UNAVAILABLE = "chat_unavailable";
+// The server refused a station load: too many asked for by this browser (server errors.RATE_LIMITED).
+export const RATE_LIMITED = "rate_limited";
 // Loading indicator: a turning steering wheel in the text colour.
 export const WHEEL_SIZE_PX = 20;
 export const WHEEL_SPIN_MS = 1800;
@@ -327,6 +345,8 @@ export const PAGE_ABOUT = "about";
 export type Page = typeof PAGE_MAIN | typeof PAGE_ABOUT;
 // The about page's links and its list of data sources (text: about.sources.<key>).
 export const SAILROUTER_URL = "https://sailrouter.ai";
+// The same address as written out for reading.
+export const SAILROUTER_HOST = "sailrouter.ai";
 export const SOURCE_CODE_URL = "https://github.com/sailrouter/modelcheck";
 export const PUBLISHER = "anares.ai GmbH";
 // Named on the about page ("Who makes it") as founder and developer.

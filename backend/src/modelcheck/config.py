@@ -27,6 +27,9 @@ BACKEND_DIR = REPO_ROOT / "backend"
 # folder is gitignored and never deployed.
 DATA_DIR = Path(os.environ.get("MODELCHECK_DATA_DIR", str(REPO_ROOT / "var")))
 DB_FILE = DATA_DIR / "modelcheck.db"
+# How long a database call waits for another one's write lock (the
+# collector thread and the web requests share the file).
+DB_TIMEOUT_S = 30.0
 AUTH_FILE = DATA_DIR / "auth.json"
 LOG_FILE = DATA_DIR / "modelcheck.log"
 # The built single-page app the server hands out (npm run build). In
@@ -70,6 +73,11 @@ LOG_BACKUP_COUNT = 3
 
 PBKDF2_ITERATIONS = 300_000
 PBKDF2_SALT_BYTES = 16
+# tools/set_password.py refuses shorter passwords. Basic auth has no lockout
+# after failed tries, so the length is the main defence against guessing.
+PASSWORD_MIN_CHARS = 12
+# The password file and other secrets are written readable by their owner only.
+SECRET_FILE_MODE = 0o600
 # Verified Authorization headers are remembered (as SHA-256) so a page
 # load does not pay for PBKDF2 on every request. Capped, cleared on restart.
 AUTH_CACHE_MAX = 32
@@ -93,6 +101,8 @@ MS_TO_KN = 1.943844
 # u(10)/u(h) = ln(10/z0)/ln(h/z0), z0 = roughness length of open sea.
 TARGET_HEIGHT_M = 10.0
 SEA_ROUGHNESS_M = 0.0002
+# Mean earth radius for great-circle distances (station to model grid cell).
+EARTH_RADIUS_KM = 6371.0
 # METAR wind is measured at the standard 10 m.
 METAR_ANEMOMETER_HEIGHT_M = 10.0
 # Copernicus Marine In Situ TAC, global near-real-time product: one NetCDF
@@ -219,6 +229,16 @@ CHAT_MAX_TOKENS = 4000
 # written once and served from memory for this long: the scores behind it
 # change hourly, and asking again costs nothing.
 EXPLAIN_CACHE_S = 60 * 60
+# Opening a station costs upstream calls only when it loads data (a first
+# open: dozens of Open-Meteo requests; a catch-up) or fetches its models'
+# grid cells. Those are limited per client, against a script working
+# through the station list and using up the Open-Meteo plan; opening a
+# station that is up to date is never counted.
+OPEN_RATE_PER_MINUTE = 10
+OPEN_RATE_PER_HOUR = 60
+# The rate limiter keeps the recent request times of this many (kind,
+# client) pairs before it drops those with nothing left in their window.
+RATELIMIT_MAX_CLIENTS = 10_000
 EXPLAIN_RATE_PER_MINUTE = 3
 EXPLAIN_RATE_PER_HOUR = 20
 DESCRIBE_RATE_PER_HOUR = 20
@@ -235,6 +255,16 @@ CI_Z = 1.96
 AUTOCORR_MAX = 0.95
 # Two models are only compared on hours both forecast, at least this many.
 MIN_PAIRED_HOURS = 24
+# Fewer values than this give no correlation and no autocorrelation.
+MIN_SERIES_VALUES = 3
+# Decimals of the numbers the API returns: errors and biases, ratios
+# (correlation r, skill), and the chart's speeds and directions.
+SCORE_DECIMALS = 2
+RATIO_DECIMALS = 3
+SERIES_DECIMALS = 1
+# Below this both components of a mean direction vector are taken as zero:
+# opposite directions cancel and there is no mean direction.
+DIRECTION_EPSILON = 1e-9
 
 # The time series handed to the model is thinned to at most this many
 # points, so the brief stays small whatever the period.
@@ -252,5 +282,16 @@ CI_PERCENT = 95
 # assets/) may be cached for good; index.html never, so a new build shows at once.
 ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable"
 NO_CACHE_CONTROL = "no-store"
+# Sent with every answer: no MIME sniffing, no full URL in the Referer to
+# other sites, never shown inside another site's frame (clickjacking), no
+# camera, microphone or location. A full Content-Security-Policy belongs in
+# nginx once tested against the built page (see the security review).
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 SPA_ASSETS_DIR = "assets"
 SPA_INDEX = "index.html"

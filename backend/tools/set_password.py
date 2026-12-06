@@ -24,8 +24,8 @@ def main() -> int:
         print("A username is required and may not contain ':'.", file=sys.stderr)
         return 1
     password = getpass.getpass("Password: ")
-    if len(password) < 8:
-        print("Use at least 8 characters.", file=sys.stderr)
+    if len(password) < config.PASSWORD_MIN_CHARS:
+        print(f"Use at least {config.PASSWORD_MIN_CHARS} characters.", file=sys.stderr)
         return 1
     if getpass.getpass("Repeat password: ") != password:
         print("The passwords differ.", file=sys.stderr)

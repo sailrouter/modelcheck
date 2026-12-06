@@ -7,6 +7,7 @@ import unittest
 
 from modelcheck import config
 from modelcheck.engine.catalogue import ENDPOINT_FORECAST, Model, Station
+from modelcheck.service import ratelimit
 from modelcheck.storage import store
 
 HOUR = 3600
@@ -21,11 +22,12 @@ def basic(user: str, password: str) -> str:
 
 
 class StoreTestCase(unittest.TestCase):
-    """A fresh, empty database for every test."""
+    """A fresh, empty database and fresh rate limits for every test."""
 
     def setUp(self) -> None:
         config.DB_FILE.unlink(missing_ok=True)
         store.init_db()
+        ratelimit.reset()
 
 
 # --- Fake web.get_json answers -------------------------------------------------------

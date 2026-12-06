@@ -84,6 +84,17 @@ class ApiTest(AppCase):
         response = self.client.post(f"{PREFIX}/api/track", json=body, headers=AUTH)
         self.assertEqual((response.status_code, response.json()), (400, {"error": "bad_request"}))
 
+    def test_every_answer_carries_the_security_headers(self) -> None:
+        for response in (self.client.get(f"{PREFIX}/api/stations", headers=AUTH), self.client.get(f"{PREFIX}/"),
+                         self.client.get(f"{PREFIX}/assets/app-1a2b.js", headers=AUTH)):
+            for name, value in config.SECURITY_HEADERS.items():
+                self.assertEqual(response.headers[name], value)
+
+    def test_a_body_of_unstated_length_is_refused(self) -> None:
+        headers = AUTH | {"Transfer-Encoding": "chunked", "Content-Type": "application/json"}
+        response = self.client.post(f"{PREFIX}/api/track", content=iter([b'{"station": "LDRI"}']), headers=headers)
+        self.assertEqual((response.status_code, response.json()), (400, {"error": "bad_request"}))
+
     def test_scores_and_series_answer(self) -> None:
         scores = self.client.get(f"{PREFIX}/api/scores?station=LDRI&days=3&var=wind", headers=AUTH).json()
         self.assertEqual(len(scores["buckets"]), len(config.LEAD_BUCKETS_H))

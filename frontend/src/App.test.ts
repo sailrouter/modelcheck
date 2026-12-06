@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The whole page against a fake API: it starts, opens a station, draws the
 // list and every chart in both views. The map (WebGL) is left out.
-import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import App from "./App.vue";
 import { i18n } from "./i18n";
@@ -46,66 +46,98 @@ function fakeFetch(url: string): Promise<Response> {
   return Promise.resolve(new Response(JSON.stringify(ANSWERS[name] ?? {}), { status: 200 }));
 }
 
+async function mountPage(): Promise<VueWrapper> {
+  vi.stubGlobal("fetch", vi.fn(fakeFetch));
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  // happy-dom lays nothing out: every element gets the chart's size.
+  const box = { width: 800, height: 400, top: 0, left: 0, right: 800, bottom: 400, x: 0, y: 0 };
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ ...box, toJSON: () => box } as DOMRect);
+  const page = mount(App, { global: { plugins: [i18n], stubs: { StationMap: true } } });
+  await flushPromises();
+  await flushPromises();
+  return page;
+}
+
+// One page for all steps, in order: the page's state lives in shared modules.
+let wrapper: VueWrapper;
+
+async function opensStation(): Promise<void> {
+  const text = wrapper.text();
+  expect(text).toContain("Rijeka");
+  expect(text).toContain("Model A");
+  expect(text).toContain("By the sea.");
+  // The station pane: the station tab first, the local situation behind the second tab.
+  const paneTabs = wrapper.findAll(".station-pane [role=tab]");
+  expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Local situation"]);
+  await paneTabs[1]?.trigger("click");
+  expect(wrapper.find(".explain-tab").attributes("style") ?? "").not.toContain("display: none");
+  expect(wrapper.find(".station-tab").attributes("style")).toContain("display: none");
+  expect(wrapper.findAll("tbody tr").length).toBe(1);
+}
+
+async function showsSettings(): Promise<void> {
+  expect(wrapper.find("aside input[type=search]").exists()).toBe(true);
+  // The stations viewed last, by anyone; the open one is marked.
+  expect(wrapper.find("aside .recent").text()).toContain("Split airport");
+  expect(wrapper.find("aside .recent [aria-current=true]").text()).toContain("Rijeka");
+  await wrapper.findAll("aside button").find((b) => b.text().includes("Map of all stations"))?.trigger("click");
+  const { useMapView } = await import("./composables/useMapView");
+  expect(useMapView().expanded.value).toBe(true);
+  useMapView().closeFullMap();
+  expect(wrapper.findAll("aside .grid-buttons button").length).toBe(2);
+}
+
+async function showsScientificView(): Promise<void> {
+  const sci = wrapper.findAll("aside .segmented button").find((b) => b.text() === "Scientific");
+  await sci?.trigger("click");
+  expect(wrapper.text()).toContain("± 0.3");
+  // The method opens over the page and closes again.
+  await wrapper.find(".method-button").trigger("click");
+  expect(document.body.querySelector("[role=dialog]")?.textContent).toContain("Diebold-Mariano");
+  (document.body.querySelector("[role=dialog] .head button") as HTMLButtonElement).click();
+  await flushPromises();
+  expect(document.body.querySelector("[role=dialog]")).toBeNull();
+  expect(wrapper.text()).toContain("+30 %");
+}
+
+async function drawsEveryChart(): Promise<void> {
+  // Each tab draws its marks: lines or points.
+  const drawn: Record<string, number> = {};
+  for (const tab of ["Lead time", "Scatter", "Daily cycle", "Taylor diagram", "Time series"]) {
+    await wrapper.findAll(".chart-tabs button").find((b) => b.text() === tab)?.trigger("click");
+    expect(wrapper.find(".chart-tabs [aria-selected=true]").text()).toBe(tab);
+    drawn[tab] = wrapper.findAll(".chart-box polyline, .chart-box circle").length;
+  }
+  // Lead: line + 2 points; scatter: 60 hours; Taylor: 3 rings + measurement + model.
+  expect(drawn).toEqual({ "Lead time": 3, Scatter: 60, "Daily cycle": 1, "Taylor diagram": 5, "Time series": 2 });
+}
+
+async function visitsAboutPage(): Promise<void> {
+  // The about page has its own address and comes back to the same selection.
+  expect(wrapper.find("footer span").text()).toBe("© SailRouter 2026");
+  await wrapper.find("footer a").trigger("click");
+  expect(location.pathname).toBe(`${import.meta.env.BASE_URL}about`);
+  expect(wrapper.text()).toContain("anares.ai GmbH");
+  expect(wrapper.text()).toContain("CC BY 4.0");
+  await wrapper.find(".about .back").trigger("click");
+  expect(location.pathname).toBe(import.meta.env.BASE_URL);
+  expect(location.search).toContain("station=LDRI");
+}
+
+async function openPage(): Promise<void> {
+  wrapper = await mountPage();
+}
+
+function closePage(): void {
+  wrapper.unmount();
+}
+
 describe("the page", () => {
-  it("opens a station and draws every view", async () => {
-    vi.stubGlobal("fetch", vi.fn(fakeFetch));
-    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
-    // happy-dom lays nothing out: every element gets the chart's size.
-    const box = { width: 800, height: 400, top: 0, left: 0, right: 800, bottom: 400, x: 0, y: 0 };
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ ...box, toJSON: () => box } as DOMRect);
-    const wrapper = mount(App, { global: { plugins: [i18n], stubs: { StationMap: true } } });
-    await flushPromises();
-    await flushPromises();
-    const text = wrapper.text();
-    expect(text).toContain("Rijeka");
-    expect(text).toContain("Model A");
-    expect(text).toContain("By the sea.");
-    // The station pane: the station tab first, the local situation behind the second tab.
-    const paneTabs = wrapper.findAll(".station-pane [role=tab]");
-    expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Local situation"]);
-    await paneTabs[1]?.trigger("click");
-    expect(wrapper.find(".explain-tab").attributes("style") ?? "").not.toContain("display: none");
-    expect(wrapper.find(".station-tab").attributes("style")).toContain("display: none");
-    expect(wrapper.findAll("tbody tr").length).toBe(1);
-    // The scientific view: its columns and the analysis tabs.
-    // The settings pane: search, map of all stations, period, lead time, view.
-    expect(wrapper.find("aside input[type=search]").exists()).toBe(true);
-    // The stations viewed last, by anyone; the open one is marked.
-    expect(wrapper.find("aside .recent").text()).toContain("Split airport");
-    expect(wrapper.find("aside .recent [aria-current=true]").text()).toContain("Rijeka");
-    await wrapper.findAll("aside button").find((b) => b.text().includes("Map of all stations"))?.trigger("click");
-    const { useMapView } = await import("./composables/useMapView");
-    expect(useMapView().expanded.value).toBe(true);
-    useMapView().closeFullMap();
-    expect(wrapper.findAll("aside .grid-buttons button").length).toBe(2);
-    const sci = wrapper.findAll("aside .segmented button").find((b) => b.text() === "Scientific");
-    await sci?.trigger("click");
-    expect(wrapper.text()).toContain("± 0.3");
-    // The method opens over the page and closes again.
-    await wrapper.find(".method-button").trigger("click");
-    expect(document.body.querySelector("[role=dialog]")?.textContent).toContain("Diebold-Mariano");
-    (document.body.querySelector("[role=dialog] .head button") as HTMLButtonElement).click();
-    await flushPromises();
-    expect(document.body.querySelector("[role=dialog]")).toBeNull();
-    expect(wrapper.text()).toContain("+30 %");
-    // Each tab draws its marks: lines or points.
-    const drawn: Record<string, number> = {};
-    for (const tab of ["Lead time", "Scatter", "Daily cycle", "Taylor diagram", "Time series"]) {
-      await wrapper.findAll(".chart-tabs button").find((b) => b.text() === tab)?.trigger("click");
-      expect(wrapper.find(".chart-tabs [aria-selected=true]").text()).toBe(tab);
-      drawn[tab] = wrapper.findAll(".chart-box polyline, .chart-box circle").length;
-    }
-    // Lead: line + 2 points; scatter: 60 hours; Taylor: 3 rings + measurement + model.
-    expect(drawn).toEqual({ "Lead time": 3, Scatter: 60, "Daily cycle": 1, "Taylor diagram": 5, "Time series": 2 });
-    // The about page has its own address and comes back to the same selection.
-    expect(wrapper.find("footer span").text()).toBe("© SailRouter 2026");
-    await wrapper.find("footer a").trigger("click");
-    expect(location.pathname).toBe(`${import.meta.env.BASE_URL}about`);
-    expect(wrapper.text()).toContain("anares.ai GmbH");
-    expect(wrapper.text()).toContain("CC BY 4.0");
-    await wrapper.find(".about .back").trigger("click");
-    expect(location.pathname).toBe(import.meta.env.BASE_URL);
-    expect(location.search).toContain("station=LDRI");
-    wrapper.unmount();
-  });
+  beforeAll(openPage);
+  afterAll(closePage);
+  it("opens a station with its tabs and list", opensStation);
+  it("shows the settings pane: search, recent stations, map of all stations", showsSettings);
+  it("switches to the scientific view and opens the method", showsScientificView);
+  it("draws the marks of every chart tab", drawsEveryChart);
+  it("opens the about page and comes back", visitsAboutPage);
 });

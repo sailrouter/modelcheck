@@ -90,6 +90,7 @@
     "anemometer": "Windmesser {m} m über dem Meer, auf 10 m umgerechnet",
     "trackedBadge": "beobachtet",
     "openFailed": "Die Station konnte nicht geöffnet werden: {error}",
+    "rateLimited": "In kurzer Zeit wurden zu viele neue Stationen geöffnet. In ein paar Minuten lässt sich die Station wieder öffnen.",
     "shortRecord": "NDBC veröffentlicht für diese Station nur die letzten 24 Stunden; der Model check baut ab jetzt eine eigene Aufzeichnung auf, Bewertungen erscheinen nach etwa einem Tag.",
     "silent": "Diese Station hat in der letzten Woche keine Messungen gesendet, es gibt also nichts zu vergleichen. Sie wurde von der Karte und aus der Liste genommen und wird in einem Monat wieder angeboten, falls sie dann meldet."
   },

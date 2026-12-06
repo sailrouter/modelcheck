@@ -12,11 +12,52 @@ import { useSelection } from "./useSelection";
 import { useText } from "./useText";
 import { useTheme } from "./useTheme";
 
+const HOURS_PER_DAY = DAY_S / HOUR_S;
+
+function leadText(hours: number): string {
+  const { t } = useText();
+  if (hours >= 2 * HOURS_PER_DAY) return t("model.days", { n: Math.round(hours / HOURS_PER_DAY) });
+  return t("model.hours", { n: hours });
+}
+
+function areaText(domain: number[] | null): string {
+  // domain: [lat_min, lat_max, lon_min, lon_max], or null for the whole world.
+  const { t, hemi } = useText();
+  const [s, n, w, e] = domain ?? [];
+  if (s === undefined || n === undefined || w === undefined || e === undefined) return t("model.world");
+  return t("model.areaBox", { south: hemi(s, "N", "S"), north: hemi(n, "N", "S"),
+    west: hemi(w, "E", "W"), east: hemi(e, "E", "W") });
+}
+
+function cellText(m: ModelOut, cell: Cell): string {
+  // Where the model is read, and (atmospheric models) the height its temperatures are corrected to.
+  const { t, tOr, coordText } = useText();
+  let text = cell.km < CELL_NEAR_KM
+    ? t("model.cellNear")
+    : t("model.cellFar", { km: cell.km.toFixed(1), dir: tOr(`compass.${cell.compass}`, cell.compass),
+      pos: coordText(cell.lat, cell.lon) });
+  if (m.group === GROUP_ATMOS && cell.elevation_m !== null) {
+    text += t("model.tempCorrected", { m: Math.round(cell.elevation_m) });
+  }
+  return text;
+}
+
+function tooltipOf(m: ModelOut | null, cell: Cell | undefined): string {
+  // The model's facts, one per line, and where it is read for the station.
+  if (!m) return "";
+  const { t } = useText();
+  const lines = [m.label];
+  if (m.provider) lines.push(`${t(`provider.${m.provider}`)} · ${t(`modelKind.${m.kind}`)}`);
+  lines.push(t("model.grid", { km: m.resolution_km, lead: leadText(m.max_lead_h) }));
+  lines.push(t("model.area", { area: areaText(m.domain) }));
+  lines.push(cell ? cellText(m, cell) : t("model.cellLoading"));
+  return lines.join("\n");
+}
+
 export function useModels() {
   const selection = useSelection();
   const { modelCells } = useComparison();
   const { isDark, cssColor } = useTheme();
-  const { t, tOr, coordText, hemi } = useText();
 
   const index = computed(() => {
     const out = new Map<string, number>();
@@ -45,41 +86,8 @@ export function useModels() {
     return modelOf(id)?.label ?? id;
   }
 
-  function leadText(hours: number): string {
-    if (hours >= (2 * DAY_S) / HOUR_S) return t("model.days", { n: Math.round(hours / 24) });
-    return t("model.hours", { n: hours });
-  }
-
-  function areaText(domain: number[] | null): string {
-    // domain: [lat_min, lat_max, lon_min, lon_max], or null for the whole world.
-    const [s, n, w, e] = domain ?? [];
-    if (s === undefined || n === undefined || w === undefined || e === undefined) return t("model.world");
-    return t("model.areaBox", { south: hemi(s, "N", "S"), north: hemi(n, "N", "S"),
-      west: hemi(w, "E", "W"), east: hemi(e, "E", "W") });
-  }
-
-  function cellText(m: ModelOut, cell: Cell): string {
-    // Where the model is read, and (atmospheric models) the height its temperatures are corrected to.
-    let text = cell.km < CELL_NEAR_KM
-      ? t("model.cellNear")
-      : t("model.cellFar", { km: cell.km.toFixed(1), dir: tOr(`compass.${cell.compass}`, cell.compass),
-        pos: coordText(cell.lat, cell.lon) });
-    if (m.group === GROUP_ATMOS && cell.elevation_m !== null) {
-      text += t("model.tempCorrected", { m: Math.round(cell.elevation_m) });
-    }
-    return text;
-  }
-
   function modelTooltip(id: string): string {
-    const m = modelOf(id);
-    if (!m) return "";
-    const lines = [m.label];
-    if (m.provider) lines.push(`${t(`provider.${m.provider}`)} · ${t(`modelKind.${m.kind}`)}`);
-    lines.push(t("model.grid", { km: m.resolution_km, lead: leadText(m.max_lead_h) }));
-    lines.push(t("model.area", { area: areaText(m.domain) }));
-    const cell = modelCells.value[id];
-    lines.push(cell ? cellText(m, cell) : t("model.cellLoading"));
-    return lines.join("\n");
+    return tooltipOf(modelOf(id), modelCells.value[id]);
   }
 
   return { colorFor, dashFor, labelFor, modelOf, modelTooltip, obsColor };

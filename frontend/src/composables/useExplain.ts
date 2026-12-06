@@ -22,6 +22,14 @@ const now = ref(Date.now());
 let generation = 0;
 let ticker: number | null = null;
 
+// The step to show for the time since the request started.
+const step = computed(() => {
+  const elapsed = now.value - startedAt.value;
+  let index = 0;
+  for (const [i, s] of EXPLAIN_STEPS.entries()) if (elapsed >= s.atMs) index = i;
+  return index;
+});
+
 function tick(): void {
   now.value = Date.now();
 }
@@ -35,15 +43,6 @@ export function useExplain(lang: () => string) {
   // The explanation on screen is for exactly the current selection.
   const alreadyExplained = computed(() => explanation.value !== null && explainedKey.value === key.value);
   const canAsk = computed(() => !busy.value && chatAvailable.value && !alreadyExplained.value);
-  const step = computed(() => {
-    // The step to show for the time since the request started.
-    const elapsed = now.value - startedAt.value;
-    let index = 0;
-    EXPLAIN_STEPS.forEach((s, i) => {
-      if (elapsed >= s.atMs) index = i;
-    });
-    return index;
-  });
 
   async function ask(): Promise<void> {
     if (!canAsk.value) return;

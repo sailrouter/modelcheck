@@ -66,6 +66,14 @@ class RetryTest(unittest.TestCase):
             web.get_json("https://example.org/a", {})
         self.assertEqual(len(_URLOPEN_CALLS), 1)
 
+    def test_the_log_never_shows_the_query(self) -> None:
+        url = "https://customer-api.open-meteo.com/v1/forecast?latitude=45&apikey=SECRET"
+        self.assertEqual(web.without_query(url), "https://customer-api.open-meteo.com/v1/forecast")
+        _URLOPEN_FAILURES.append(ConnectionResetError())
+        with self.assertLogs("modelcheck", level="WARNING") as logged:
+            web.get_json("https://customer-api.open-meteo.com/v1/forecast", {"apikey": "SECRET"})
+        self.assertNotIn("SECRET", "\n".join(logged.output))
+
     def test_a_missing_file_is_none(self) -> None:
         error = urllib.error.HTTPError("https://example.org/f.nc", 404, "Not Found", None, None)  # type: ignore[arg-type]
         _URLOPEN_FAILURES.append(error)

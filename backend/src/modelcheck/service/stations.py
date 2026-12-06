@@ -23,12 +23,15 @@ from modelcheck.engine.catalogue import (
     station,
 )
 from modelcheck.llm import chat
+from modelcheck.service import ratelimit
 from modelcheck.service.comparison import available_variables, method_body, variable_defs
-from modelcheck.service.errors import UNKNOWN_STATION, ServiceError
+from modelcheck.service.errors import RATE_LIMITED, UNKNOWN_STATION, ServiceError
 from modelcheck.storage import store
 
 logger = logging.getLogger("modelcheck")
 CURATED_IDS = frozenset(c.id for c in CURATED)
+# Station loads and grid-cell fetches one client may ask for (config.OPEN_RATE_*).
+OPEN_LIMITS = ((config.OPEN_RATE_PER_MINUTE, 60.0), (config.OPEN_RATE_PER_HOUR, 3600.0))
 
 
 def station_or_error(station_id: str) -> Station:
@@ -113,14 +116,16 @@ def model_body(m: Model) -> dict[str, Any]:
     }
 
 
-def model_cells_body(s: Station) -> dict[str, Any]:
+def model_cells_body(s: Station, client: str = "") -> dict[str, Any]:
     """Where each model is read for the station, with distance and direction
     from it. Missing cells are fetched now (one small request per model)
-    and kept; a model whose request fails is left out until next time."""
+    and kept, within the client's OPEN_LIMITS (beyond them: the stored cells
+    only); a model whose request fails is left out until next time."""
     cells = store.model_cells(s.id)
-    for m in all_models_for(s):
-        if m.id in cells:
-            continue
+    missing = [m for m in all_models_for(s) if m.id not in cells]
+    if missing and not ratelimit.allow("model_cells", client, OPEN_LIMITS):
+        missing = []
+    for m in missing:
         try:
             cells[m.id] = open_meteo.fetch_grid_cell(s, m)
         except Exception:
@@ -151,17 +156,25 @@ def elevation_of(s: Station) -> float | None:
     return store.station_elevation(s.id)
 
 
-def track_body(s: Station) -> dict[str, Any]:
+def track_body(s: Station, client: str = "") -> dict[str, Any]:
     """Mark the station as viewed; queue a load when it is new (its last
-    week) or misses data (just the missing stretch). `loading` tells the
-    page to show the progress card."""
+    week) or misses data (just the missing stretch). A load counts against
+    the client's OPEN_LIMITS (beyond them: 429 rate_limited, nothing marked).
+    `loading` tells the page to show the progress card."""
     now = int(time.time())
     if s.id in silent_ids():
         return {"station": s.id, "tracked": False, "loading": False, "silent": True}
-    if store.touch_tracked(s.id, now):
-        loading = collector.request_load(s.id, collector.PHASE_ACTIVATE)
-    elif collector.missing_since(s, now) is not None:
-        loading = collector.request_load(s.id, collector.PHASE_CATCHUP)
-    else:
-        loading = False
+    phase = load_phase(s, now)
+    if phase is not None and not ratelimit.allow("load", client, OPEN_LIMITS):
+        raise ServiceError(HTTPStatus.TOO_MANY_REQUESTS, RATE_LIMITED)
+    store.touch_tracked(s.id, now)
+    loading = phase is not None and collector.request_load(s.id, phase)
     return {"station": s.id, "tracked": True, "loading": loading, "silent": False}
+
+
+def load_phase(s: Station, now: int) -> str | None:
+    """The load opening the station needs: an activation (not tracked yet),
+    a catch-up (data missing), or none."""
+    if s.id not in dict(store.tracked()):
+        return collector.PHASE_ACTIVATE
+    return collector.PHASE_CATCHUP if collector.missing_since(s, now) is not None else None
