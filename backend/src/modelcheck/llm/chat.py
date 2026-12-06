@@ -42,7 +42,12 @@ close their saved forecasts came to the measured value, per lead time \
 
 Ground every number in DATA below. If DATA does not hold something, say so; \
 never invent measurements or scores. A cell with status "not_enough_data" \
-has too few hours to judge. Bias is forecast minus measured: positive means \
+has too few hours to judge. `km_from_sea` is the station's distance from the \
+sea: 0 means it stands in the water (a buoy or platform) or right on the \
+shore, more means inland. Place the station from its position, sea area \
+and kind in DATA; do not name a sea or region that does not follow from \
+them. Take the prevailing direction from the measured directions in DATA, \
+not from general knowledge; where the two differ, say so. Bias is forecast minus measured: positive means \
 the model forecast too much (too much wind, too high waves, too warm). For \
 the wind, `bias_kn` and `mae_kn` are in knots; for the other quantities \
 `bias` and `mae` are in DATA.quantity.unit. For a direction (the wind's \
@@ -103,18 +108,36 @@ maestral, the thermal sea breeze, their seasons). Keep it apart from DATA: \
 say what is typical for the place and what the numbers here show.
 
 Style: write in the language named in PAGE LANGUAGE. Keep model names, \
-station names and units as they are. Three to five short paragraphs, plain \
-text, bold only for the key points. No headings. This is not a navigation \
-forecast: for safety decisions point to official forecasts and warnings.
+station names and units as they are. Plain text, bold only for the key \
+points. No headings, no lists. Write for sailors, not for programmers:
+- Never write DATA's field names, codes or raw values (such as km_from_sea, \
+mae_kn, dir_bias_deg, not_enough_data, 0.0 km). Say it in words: "at sea", \
+"2 km inland", "direction error", "too few hours to judge".
+- Give position as a place (east of the Lesser Antilles, at the mouth of \
+the Kvarner), not as coordinates.
+- Use few numbers: at most three or four per paragraph, rounded as the page \
+shows them (1.1 kn, 7°). Never list every lead time. Name the best model, \
+the one furthest off, and how the ranking changes from the short to the \
+long lead times.
+
+Order, one short paragraph each, four or five in all:
+1. Where the station is and what surrounds it.
+2. The typical local winds and when they blow, and how they make this \
+station differ from the open water nearby.
+3. What the measurements in DATA show for this period.
+4. Which models do best and worst here, and how that changes with lead time.
+5. Why, from the background above, if it explains the result; then one \
+sentence that this is not a navigation forecast and that safety decisions \
+need official forecasts and warnings.
 """
 
 # The one request the page can make (fixed here; the page sends no text).
 EXPLAIN_REQUEST = """\
-Explain the local situation at {station}: the surroundings (sea, islands, \
-channels, mountains), the typical local winds and when they blow, how that \
-affects what this station measures compared with the open water nearby, \
-and what the numbers in DATA show about which models handle this place \
-well and why, for the quantity in DATA.quantity."""
+Explain the local situation at {station} for the quantity in \
+DATA.quantity, in the order and style the system prompt sets: the \
+surroundings, the typical local winds and their effect on this station, \
+what the measurements show, which models handle this place well or badly \
+and how that changes with lead time, and why."""
 
 
 DESCRIBE_PROMPT = """\
@@ -251,6 +274,19 @@ def record_usage(answer: dict[str, Any]) -> None:
     store.add_llm_usage(_today(), int(tokens) if isinstance(tokens, int) else 0)
 
 
+def request_body(system: str, messages: list[dict[str, str]], max_tokens: int) -> dict[str, Any]:
+    """The Chat Completions request; the reasoning effort only when one is set."""
+    body: dict[str, Any] = {
+        "model": config.CHAT_MODEL,
+        # `max_completion_tokens`, not `max_tokens`: gpt-5+ refuses the latter.
+        "max_completion_tokens": max_tokens,
+        "messages": [{"role": "system", "content": system}, *messages],
+    }
+    if config.CHAT_REASONING_EFFORT:
+        body["reasoning_effort"] = config.CHAT_REASONING_EFFORT
+    return body
+
+
 def _complete(system: str, messages: list[dict[str, str]], max_tokens: int) -> str:
     """One Chat Completions call within the daily budget; the reply text,
     or RuntimeError."""
@@ -258,15 +294,9 @@ def _complete(system: str, messages: list[dict[str, str]], max_tokens: int) -> s
     if key is None:
         raise RuntimeError("chat_unavailable")
     check_budget()
-    body: dict[str, Any] = {
-        "model": config.CHAT_MODEL,
-        # `max_completion_tokens`, not `max_tokens`: gpt-5+ refuses the latter.
-        "max_completion_tokens": max_tokens,
-        "messages": [{"role": "system", "content": system}, *messages],
-    }
     req = urllib.request.Request(  # noqa: S310 (fixed https URL from config)
         config.OPENAI_URL,
-        data=json.dumps(body).encode("utf-8"),
+        data=json.dumps(request_body(system, messages, max_tokens)).encode("utf-8"),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         method="POST",
     )

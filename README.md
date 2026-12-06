@@ -221,6 +221,7 @@ Environment variables:
 | `MODELCHECK_ENV_FILE` | `./.env` | The file the variables below are read from |
 | `OPENAI_API_KEY` | (none) | Key for the explanations |
 | `MODELCHECK_CHAT_MODEL` | `gpt-5.5` | OpenAI model for the explanations |
+| `MODELCHECK_CHAT_REASONING_EFFORT` | (unset: the model's default) | How long the model thinks: `low`, `medium`, `high`; less is cheaper |
 | `MODELCHECK_LLM_DAILY_TOKENS` | `1500000` | Daily token budget for the explanations |
 | `OPEN_METEO_API_KEY` | (none) | Open-Meteo subscription key; empty = free tier |
 | `COPERNICUSMARINE_SERVICE_USERNAME`, `COPERNICUSMARINE_SERVICE_PASSWORD` | (none) | Copernicus Marine account, read by the `copernicusmarine` toolbox; the service needs no login (the in situ files are public over HTTPS) |

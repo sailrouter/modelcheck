@@ -196,6 +196,11 @@ OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 # is never copied or logged. No key: explanations and descriptions are off.
 OPENAI_KEY_ENV = "OPENAI_API_KEY"
 CHAT_MODEL = os.environ.get("MODELCHECK_CHAT_MODEL", "gpt-5.5")
+# How long the model thinks before it answers (OpenAI's reasoning_effort, for
+# example "low", "medium", "high"; which values a model accepts is up to
+# OpenAI). Less thinking uses fewer tokens and costs less. Unset: not sent,
+# the model's own default.
+CHAT_REASONING_EFFORT = os.environ.get("MODELCHECK_CHAT_REASONING_EFFORT", "").strip()
 # gpt-5.5 counts its reasoning against this limit too, so it is set well
 # above the length of the answer itself.
 CHAT_MAX_TOKENS = 4000

@@ -37,6 +37,19 @@ class ChatTest(StoreTestCase):
         finally:
             os.environ.pop(config.OPENAI_KEY_ENV, None)
 
+    def test_the_reasoning_effort_is_sent_only_when_set(self) -> None:
+        saved = config.CHAT_REASONING_EFFORT
+        try:
+            config.CHAT_REASONING_EFFORT = ""
+            self.assertNotIn("reasoning_effort", chat.request_body("sys", [], 100))
+            config.CHAT_REASONING_EFFORT = "low"
+            body = chat.request_body("sys", [{"role": "user", "content": "q"}], 100)
+            self.assertEqual(body["reasoning_effort"], "low")
+            self.assertEqual(body["max_completion_tokens"], 100)
+            self.assertEqual([m["role"] for m in body["messages"]], ["system", "user"])
+        finally:
+            config.CHAT_REASONING_EFFORT = saved
+
     def test_answer_text_reads_the_first_choice(self) -> None:
         answer = {"choices": [{"message": {"role": "assistant", "content": " Bora. "}}]}
         self.assertEqual(chat.answer_text(answer), "Bora.")
