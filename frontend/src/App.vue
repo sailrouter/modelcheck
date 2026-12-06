@@ -2,7 +2,7 @@
 // The page: top bar, the station's headline, the left pane (tabs: station
 // with its map, local situation) and the right pane (ranking list, chart,
 // resizable against each other), the panes side by side and resizable, plus
-// the download progress card.
+// the download progress card and the about page as an overlay.
 import { computed, onMounted, ref, watch } from "vue";
 
 import AboutPage from "./components/AboutPage.vue";
@@ -15,8 +15,8 @@ import SidePanel from "./components/SidePanel.vue";
 import StationHead from "./components/StationHead.vue";
 import StationPane from "./components/StationPane.vue";
 import {
-  COL_DEFAULT_LEFT_PX, COL_MAX_LEFT_PX, COL_MIN_LEFT_PX, COL_MIN_RIGHT_PX, COL_STORAGE_KEY, COPYRIGHT_YEAR, PAGE_ABOUT,
-  PAGE_MAIN, PRODUCT, SPLIT_MIN_CHART_PX, SPLIT_MIN_LIST_PX, SPLIT_STORAGE_KEY,
+  COL_DEFAULT_LEFT_PX, COL_MAX_LEFT_PX, COL_MIN_LEFT_PX, COL_MIN_RIGHT_PX, COL_STORAGE_KEY, COPYRIGHT_YEAR,
+  PRODUCT, SPLIT_MIN_CHART_PX, SPLIT_MIN_LIST_PX, SPLIT_STORAGE_KEY,
 } from "./config";
 import { usePage } from "./composables/usePage";
 import { useCatalogue } from "./composables/useCatalogue";
@@ -32,15 +32,9 @@ import { chooseLanguage, setLanguage } from "./i18n";
 const { t, locale } = useText();
 const catalogue = useCatalogue();
 const selection = useSelection();
-const { isAbout, go } = usePage();
-const BASE_URL = import.meta.env.BASE_URL;
+const { isAbout } = usePage();
 const ready = ref(false);
 const startError = ref<string | null>(null);
-
-// Picking another station (search, tracked list) from the about page goes back to the comparison.
-watch(selection.stationId, (id, before) => {
-  if (before && id !== before && isAbout.value) go(PAGE_MAIN);
-});
 
 function lang(): string {
   return locale.value;
@@ -98,9 +92,8 @@ function resizeList(delta: number): void {
   <div class="page">
     <AppHeader v-if="ready" />
     <div v-if="ready" class="body">
-      <!-- The comparison stays loaded (map, charts) while the about page is open. -->
-      <SidePanel v-show="!isAbout" />
-      <div v-show="!isAbout" class="content">
+      <SidePanel />
+      <div class="content">
         <StationHead />
         <main ref="main" :style="mainStyle">
           <div class="col">
@@ -114,18 +107,15 @@ function resizeList(delta: number): void {
           </div>
         </main>
       </div>
-      <AboutPage v-if="isAbout" class="about-scroll" />
     </div>
     <p v-else-if="startError" class="start-error">{{ startError }}</p>
     <footer v-if="ready">
       <span>© {{ PRODUCT }} {{ COPYRIGHT_YEAR }}</span>
       <span>{{ t("app.poweredBy") }}</span>
-      <a
-        :href="isAbout ? BASE_URL : `${BASE_URL}${PAGE_ABOUT}`" :aria-current="isAbout ? 'page' : undefined"
-        :title="t('about.title')" @click.prevent="go(isAbout ? PAGE_MAIN : PAGE_ABOUT)"
-      >{{ t("about.link") }}</a>
     </footer>
     <ProgressOverlay v-if="ready" />
+    <!-- Over the comparison, which stays loaded (map, charts) behind it. -->
+    <AboutPage v-if="ready && isAbout" />
   </div>
 </template>
 
@@ -134,19 +124,15 @@ function resizeList(delta: number): void {
 .page { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
 .body { display: flex; min-height: 0; }
 .content { flex: 1; min-width: 0; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
-.about-scroll { flex: 1; overflow-y: auto; }
 /* Left pane width is set by the column splitter (--left-w). */
 main { display: grid; grid-template-columns: var(--left-w) 12px 1fr; padding: 12px 16px; min-height: 0; }
 .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 /* The list and the chart are split by a drag handle, which takes the place of the gap. */
 .right-col { gap: 0; }
 .ranking-card { flex: 0 1 48%; }
-/* Copyright left, "Powered by SR.Intelligence" centred, About right. */
-footer { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; background: var(--theme-bg-overlay);
+/* Copyright left, "Powered by SR.Intelligence" right. */
+footer { display: flex; justify-content: space-between; gap: 16px; background: var(--theme-bg-overlay);
   border-top: 1px solid var(--theme-border-subtle); padding: 6px 16px; color: var(--theme-text-muted); }
-footer a { justify-self: end; }
-footer a { color: var(--theme-text-secondary); text-decoration: none; }
-footer a:hover { color: var(--theme-text-primary); text-decoration: underline; }
 .start-error { padding: 24px; color: var(--theme-danger-text); }
 @media (max-width: 1000px) {
   .page, .content { display: block; }

@@ -1,15 +1,19 @@
 <script setup lang="ts">
-// The top bar (the app's TopNav): the logo (a link to sailrouter.ai),
-// language and theme. Everything else is in the settings pane on the left.
-import { LANGUAGE_NAMES, PRODUCT, SAILROUTER_URL } from "../config";
+// The top bar (the app's TopNav): the logo (a link to sailrouter.ai), a link
+// to the about page, language and theme. Everything else is in the settings
+// pane on the left.
+import { APP_BRAND, LANGUAGE_NAMES, PAGE_ABOUT, PRODUCT, SAILROUTER_URL } from "../config";
+import { usePage } from "../composables/usePage";
 import { useText } from "../composables/useText";
 import { useTheme } from "../composables/useTheme";
 import { setLanguage } from "../i18n";
 
 const { t, locale } = useText();
 const { isDark, toggleTheme } = useTheme();
+const { isAbout, go } = usePage();
+const BASE_URL = import.meta.env.BASE_URL;
 // public/logo.svg, under the page's base path.
-const LOGO = `${import.meta.env.BASE_URL}logo.svg`;
+const LOGO = `${BASE_URL}logo.svg`;
 
 function onLanguage(event: Event): void {
   void setLanguage((event.target as HTMLSelectElement).value);
@@ -23,6 +27,10 @@ function onLanguage(event: Event): void {
       <span>{{ t("app.title") }}</span>
     </div>
     <div class="header-end">
+      <a
+        class="learn" :href="`${BASE_URL}${PAGE_ABOUT}`" :aria-current="isAbout ? 'page' : undefined"
+        @click.prevent="go(PAGE_ABOUT)"
+      >{{ t("app.learnAbout", { name: APP_BRAND }) }}</a>
       <select :value="locale" :title="t('app.languageTitle')" :aria-label="t('app.languageTitle')" @change="onLanguage">
         <option v-for="(name, code) in LANGUAGE_NAMES" :key="code" :value="code">{{ name }}</option>
       </select>
@@ -45,4 +53,7 @@ header {
 .brand img { width: 24px; height: 24px; }
 .brand span { color: var(--theme-text-secondary); font-weight: 600; letter-spacing: 0; }
 .header-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.learn { margin-right: 8px; color: var(--accent-hover); font-weight: 500; text-decoration: none; }
+.learn:hover { text-decoration: underline; }
+.learn[aria-current="page"] { color: var(--theme-text-primary); }
 </style>

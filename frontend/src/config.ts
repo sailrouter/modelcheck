@@ -352,6 +352,8 @@ export const PUBLISHER = "anares.ai GmbH";
 // Named on the about page ("Who makes it") as founder and developer.
 export const AUTHOR = "Jürgen Schmidt";
 export const PRODUCT = "SailRouter";
+// This app's name in the header's link to the about page ("Learn about SR.ModelCheck").
+export const APP_BRAND = "SR.ModelCheck";
 // The footer's line: © SailRouter 2026.
 export const COPYRIGHT_YEAR = 2026;
 export const DATA_SOURCES: { key: string; name: string; url?: string }[] = [
@@ -364,6 +366,53 @@ export const DATA_SOURCES: { key: string; name: string; url?: string }[] = [
   { key: "eox", name: "EOxCloudless (EOX)", url: "https://cloudless.eox.at" },
   { key: "maplibre", name: "MapLibre GL JS", url: "https://maplibre.org/" },
   { key: "gshhg", name: "GSHHG", url: "https://www.soest.hawaii.edu/pwessel/gshhg/" },
+];
+// The about page's measurement networks, in this order (text: about.networks.<key>).
+export const ABOUT_NETWORKS: { key: string; name: string }[] = [
+  { key: "metar", name: "METAR (NOAA Aviation Weather Center)" },
+  { key: "ndbc", name: "NOAA NDBC" },
+  { key: "copernicus", name: "Copernicus Marine Service" },
+  { key: "forecasts", name: "Open-Meteo" },
+];
+// The about page's known limitations, in this order (about.limits.<key>.title and .text).
+export const ABOUT_LIMITS = [
+  "gaps", "late", "silent", "partial", "shortRecord", "heights", "airports", "grid", "calm", "recent", "pastOnly",
+];
+// Shown in a limitation's number while the method is not loaded yet.
+export const ABOUT_UNKNOWN = "?";
+// The about page's tabs, in this order (label: about.tab.<name>); the first opens first.
+export const ABOUT_TABS = ["overview", "science", "sources", "networks", "limits", "opensource", "sailrouter"] as const;
+export type AboutTab = (typeof ABOUT_TABS)[number];
+// A headed part of an about tab (AboutParts.vue): <base>.<key>.title and .text; a part with
+// items lists them below its text (<base>.<key>.items.<item>.title and .text).
+export interface AboutPart { key: string; items?: string[] }
+// The overview tab, part by part (about.overview.*).
+export const ABOUT_OVERVIEW: AboutPart[] = [
+  { key: "why" },
+  { key: "models", items: ["global", "regional", "waves"] },
+  { key: "use", items: ["station", "period", "lead", "view"] },
+  { key: "reading", items: ["rank", "error", "bias", "direction", "hours", "chart"] },
+  { key: "views" },
+  { key: "intelligence" },
+  { key: "share" },
+];
+// The open-source project on GitHub, part by part (about.opensource.*).
+export const ABOUT_OPENSOURCE: AboutPart[] = [
+  { key: "repo", items: ["backend", "frontend", "tools", "tests"] },
+  { key: "stack" },
+  { key: "run", items: ["needs", "start", "keys"] },
+  { key: "contribute" },
+  { key: "licence" },
+];
+// The scientific view explained, part by part (about.science.*).
+export const ABOUT_SCIENCE: AboutPart[] = [
+  { key: "compared" },
+  { key: "measures", items: ["mae", "bias", "rmse", "r", "skill", "direction"] },
+  { key: "ci" },
+  { key: "ranks" },
+  { key: "minimum" },
+  { key: "charts", items: ["time", "lead", "scatter", "diurnal", "taylor"] },
+  { key: "export" },
 ];
 
 // --- Sharing ------------------------------------------------------------------------------------------

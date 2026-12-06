@@ -10,6 +10,22 @@ station's own anemometer height. Measurements come from airports (METAR),
 NOAA's NDBC buoys and coastal stations, and moored buoys and platforms
 worldwide from Copernicus Marine (green on the map).
 
+**Part of SailRouter.** Model check belongs to the
+[SailRouter](https://sailrouter.ai) project. It is there to understand
+weather models better: which one to trust where, how fast each loses
+accuracy, and where it goes wrong. That knowledge makes weather routing
+better, because a route is only as good as the forecast it runs through.
+
+**What the code is.** It compares public data, nothing more: it collects
+published measurements and published model forecasts and puts them side
+by side with standard statistics (mean errors, confidence intervals, a
+paired significance test). There is no forecasting algorithm, no machine
+learning and no routing in it; every number can be traced back to the
+measurements and forecasts it came from.
+
+**Author.** Written by Jürgen Schmidt, founder and developer of SailRouter
+at anares.ai GmbH.
+
 ## The page
 
 - **Top bar:** language and bright/dark.

@@ -63,6 +63,8 @@ def method_body() -> dict[str, Any]:
         "min_hours": config.MIN_OBS_FOR_SCORE,
         "forecast_interval_h": config.FORECAST_INTERVAL_S // 3600,
         "ci_percent": config.CI_PERCENT,
+        "paired_hours": config.MIN_PAIRED_HOURS,
+        "autocorr_max": config.AUTOCORR_MAX,
     }
 
 

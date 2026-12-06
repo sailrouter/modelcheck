@@ -20,7 +20,7 @@ const ANSWERS: Record<string, unknown> = {
     tracked: ["LDRI"], lead_buckets_h: [[0, 24], [24, 48]], min_obs: 24, chat_available: true,
     variables: [{ id: "wind", label: "Wind", unit: "kn", kind: "scalar", decimals: 0, from_zero: true }],
     method: { tolerance_min: 10, roughness_m: 0.0002, target_height_m: 10, delay_h: 1, direction_min_kn: 5, min_hours: 24,
-      forecast_interval_h: 3, ci_percent: 95 },
+      forecast_interval_h: 3, ci_percent: 95, paired_hours: 24, autocorr_max: 0.95 },
   },
   station: {
     id: "LDRI", name: "Rijeka", lat: 45.2, lon: 14.6, note: "", curated: false, region: "Adriatic", source: "metar",
@@ -112,16 +112,53 @@ async function drawsEveryChart(): Promise<void> {
   expect(drawn).toEqual({ "Lead time": 3, Scatter: 60, "Daily cycle": 1, "Taylor diagram": 5, "Time series": 2 });
 }
 
+// The about overlay is teleported to <body>, outside the mounted page.
+function aboutText(): string {
+  return document.body.querySelector(".about[role=dialog]")?.textContent ?? "";
+}
+
+async function clickAboutTab(label: string): Promise<void> {
+  const tabs = [...document.body.querySelectorAll<HTMLButtonElement>(".about-tabs [role=tab]")];
+  tabs.find((b) => b.textContent?.trim() === label)?.click();
+  await flushPromises();
+}
+
+async function openAbout(): Promise<void> {
+  await wrapper.find("header a.learn").trigger("click");
+  await flushPromises();
+}
+
 async function visitsAboutPage(): Promise<void> {
-  // The about page has its own address and comes back to the same selection.
+  // The about overlay has its own address, one tab at a time; ✕ closes it on the same selection.
   expect(wrapper.find("footer span").text()).toBe("© SailRouter 2026");
-  await wrapper.find("footer a").trigger("click");
+  expect(wrapper.find("footer a").exists()).toBe(false);
+  expect(wrapper.find("header a.learn").text()).toBe("Learn about SR.ModelCheck");
+  await openAbout();
   expect(location.pathname).toBe(`${import.meta.env.BASE_URL}about`);
-  expect(wrapper.text()).toContain("anares.ai GmbH");
-  expect(wrapper.text()).toContain("CC BY 4.0");
-  await wrapper.find(".about .back").trigger("click");
+  expect(aboutText()).toContain("Why it matters");
+  await clickAboutTab("Scientific view");
+  expect(aboutText()).toContain("Diebold and Mariano");
+  await clickAboutTab("Data and credits");
+  expect(aboutText()).toContain("CC BY 4.0");
+  await clickAboutTab("Open source");
+  expect(aboutText()).toContain("MIT licence");
+  expect(document.body.querySelector(".about .repo a")?.getAttribute("href")).toContain("github.com");
+  await clickAboutTab("SailRouter");
+  expect(aboutText()).toContain("anares.ai GmbH");
+  document.body.querySelector<HTMLButtonElement>(".about .close")?.click();
+  await flushPromises();
+  expect(aboutText()).toBe("");
   expect(location.pathname).toBe(import.meta.env.BASE_URL);
   expect(location.search).toContain("station=LDRI");
+}
+
+async function escClosesAbout(): Promise<void> {
+  await openAbout();
+  expect(aboutText()).not.toBe("");
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await flushPromises();
+  expect(aboutText()).toBe("");
+  expect(location.pathname).toBe(import.meta.env.BASE_URL);
 }
 
 async function openPage(): Promise<void> {
@@ -139,5 +176,6 @@ describe("the page", () => {
   it("shows the settings pane: search, recent stations, map of all stations", showsSettings);
   it("switches to the scientific view and opens the method", showsScientificView);
   it("draws the marks of every chart tab", drawsEveryChart);
-  it("opens the about page and comes back", visitsAboutPage);
+  it("opens the about overlay from the header and closes it with ✕", visitsAboutPage);
+  it("closes the about overlay with Esc", escClosesAbout);
 });

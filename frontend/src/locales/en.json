@@ -10,6 +10,7 @@
     "resizeListAria": "Drag to resize the list and the chart",
     "loading": "loading",
     "poweredBy": "Powered by SR.Intelligence",
+    "learnAbout": "Learn about {name}",
     "sailrouterTitle": "SailRouter website (opens in a new tab)"
   },
   "header": {
@@ -328,14 +329,115 @@
     "recentEmpty": "No station viewed yet."
   },
   "about": {
-    "link": "About",
-    "back": "Back to the comparison",
     "title": "About Model check",
-    "intro": "Model check compares the saved forecasts of about 25 weather and wave models with what coastal stations and buoys really measured, all over the world. For every station it ranks the models by how close they came, for each lead time, so you can see which forecast to trust in your sailing area.",
-    "views": "The easy view shows the main numbers in plain words. The scientific view adds confidence intervals, ranks that are shared when models do not differ significantly, more measures of error, analysis charts, the method and a data export.",
+    "overview": {
+      "intro": "Model check compares the saved forecasts of about 25 weather and wave models with what coastal stations and buoys really measured, all over the world. For every station it ranks the models by how close they came, for each lead time, so you can see which forecast to trust in your sailing area.",
+      "why": {
+        "title": "Why it matters",
+        "text": "No model is best everywhere. Global models see coastlines and mountains only roughly; regional models resolve local effects such as sea breezes, wind funnelled between islands or the bora, but cover only their area and look fewer days ahead. Which model comes closest depends on the region, the season and the weather situation. Model check measures it for each station against real measurements instead of relying on a model's general reputation."
+      },
+      "models": {
+        "title": "The models",
+        "text": "About 25 models of the large weather services, read through Open-Meteo. A station gets every model whose area covers it:",
+        "items": {
+          "global": { "title": "Global models (7)", "text": "ECMWF IFS and the AI model ECMWF AIFS, NOAA GFS, DWD ICON, the UK Met Office global model, Canada's GEM, and Google's AI ensemble WeatherNext 3. Grid spacing 10 to 25 km, compared up to {leadDays} days ahead." },
+          "regional": { "title": "Regional models (9), in Europe", "text": "ICON-EU, ICON-D2, ICON-CH2 and ICON-2I, AROME Austria, ALADIN of the Czech weather service, ARPEGE Europe, and HARMONIE of the Dutch and Danish weather services. Grid spacing 2 to 11 km; each covers only its area and looks only a few days ahead." },
+          "waves": { "title": "Wave models (7) and water temperature", "text": "ECMWF WAM (two grids), Météo-France MFWAM, NOAA GFS-Wave (two grids), and DWD's GWAM and EWAM, compared with the buoys' wave height, period and direction; the water temperature with Météo-France's sea-surface analysis." }
+        }
+      },
+      "use": {
+        "title": "How to use it",
+        "text": "Everything is chosen in the settings pane on the left:",
+        "items": {
+          "station": { "title": "Station", "text": "search by name or code, pick one of the stations anyone viewed last, or open the map of all stations (coloured by kind; Copernicus platforms in green). A station opened for the first time loads its last week, which takes a moment." },
+          "period": { "title": "Period", "text": "the last {periods} days. Longer periods give steadier numbers; shorter ones show how the models did in the current weather." },
+          "lead": { "title": "Lead time", "text": "how long before the hour the forecast was made: 0 to 24 h (the forecast of the day before), 24 to 48 h, and so on up to {leadDays} days. Models usually lose accuracy the further ahead they look, and not all at the same rate." },
+          "view": { "title": "View", "text": "easy or scientific. The tabs above the list switch between the quantities the station measures: wind, gusts, pressure, temperatures, waves." }
+        }
+      },
+      "reading": {
+        "title": "How to read the list",
+        "text": "In the easy view each model gets one row:",
+        "items": {
+          "rank": { "title": "Rank", "text": "1 came closest. Models whose difference is not significant share a rank, so two models can both be first." },
+          "error": { "title": "Error", "text": "how far the forecast was off on average, too high or too low, in the unit of the quantity. The list is ranked by it." },
+          "bias": { "title": "Bias", "text": "whether the model forecasts systematically too much (positive) or too little (negative)." },
+          "direction": { "title": "Direction error", "text": "the average angle between forecast and measured wind direction; the arrow shows whether the forecast is turned clockwise ↻ or counter-clockwise ↺." },
+          "hours": { "title": "Hours compared", "text": "how many hours went into the numbers. Below {hours} hours a model shows \"collecting\" instead of numbers." },
+          "chart": { "title": "Chart", "text": "below the list, the measured values and each model's forecast over the period. Tick models in the list to show or hide them." }
+        }
+      },
+      "views": {
+        "title": "Easy and scientific view",
+        "text": "The easy view shows the main numbers in plain words. The scientific view adds confidence intervals, ranks that are shared when models do not differ significantly, more measures of error, analysis charts, the method and a data export; the tab \"Scientific view\" explains each of them."
+      },
+      "intelligence": {
+        "title": "SR.Intelligence",
+        "text": "SR.Intelligence writes a short description of where the station stands and, on request in the tab \"Local situation\", explains which models did well there recently and why. It works only from the numbers on the page and the station's facts; like any language model it can be wrong, so the numbers themselves count."
+      },
+      "share": {
+        "title": "Sharing",
+        "text": "The address in the browser always holds the current selection: station, quantity, period, lead time and view. Copy it to share exactly what you see, or bookmark it."
+      }
+    },
     "openSource": "Model check is open source.",
     "sourceLink": "Source code on GitHub",
-    "sourcesTitle": "Data and credits",
+    "tabsAria": "Sections of the about page",
+    "tab": {
+      "overview": "Overview",
+      "science": "Scientific view",
+      "sources": "Data and credits",
+      "networks": "Measurement networks",
+      "limits": "Known limitations",
+      "opensource": "Open source",
+      "sailrouter": "SailRouter"
+    },
+    "science": {
+      "intro": "The scientific view shows the same comparison as the easy view, with the numbers needed to judge it: how certain each number is, whether two models really differ, and when and where a model goes wrong. Everything refers to the chosen station, quantity, period and lead time.",
+      "compared": {
+        "title": "What is compared",
+        "text": "For every full hour, a model's forecast for that hour is paired with the station's measurement taken within ±{tol} min of it. Only forecasts made at the chosen lead time count, for example 24 to 48 h before the hour, and only forecasts made before the measurement. When several runs forecast the same hour at that lead time, their errors are averaged first, so every measured hour counts once. The error of an hour is forecast minus measured; the column \"Hours compared\" is the number of such hours."
+      },
+      "measures": {
+        "title": "The measures",
+        "text": "Each is computed over the compared hours of one model:",
+        "items": {
+          "mae": { "title": "MAE (mean absolute error)", "text": "the average size of the error, whether too high or too low, in the unit of the quantity. The list is ranked by it. An MAE of 2.1 kn means the forecast was 2.1 kn off in an average hour." },
+          "bias": { "title": "Bias", "text": "the mean of forecast minus measured. Positive: the model forecasts too high; negative: too low. A bias near zero with a large MAE means the errors go both ways." },
+          "rmse": { "title": "RMSE (root mean square error)", "text": "the square root of the mean squared error. Squaring weighs large misses more, so the RMSE is never below the MAE; an RMSE well above the MAE points to occasional big misses rather than a steady small error." },
+          "r": { "title": "r (correlation)", "text": "the Pearson correlation between forecast and measured values, from −1 to 1. Near 1 the forecast rises and falls with the measurement, whatever its offset (the bias). Not computed for directions." },
+          "skill": { "title": "Skill against persistence", "text": "1 − MAE of the model / MAE of persistence. Persistence is the simplest forecast there is: the value measured at the hour the forecast was made, kept unchanged. A skill of 0.3 means a 30 % smaller error than persistence, 0 no better, below 0 worse. Computed only on hours where that earlier measurement exists, at least {paired} of them." },
+          "direction": { "title": "Directions", "text": "for wind and wave direction the error of an hour is the smallest angle between forecast and measured direction, from −180° to +180°, positive when the forecast lies clockwise of the measurement. The MAE uses its size, the bias its sign (the mean turn). Wind direction counts only in hours where both the forecast and the measured wind reach {kn} kn." }
+        }
+      },
+      "ci": {
+        "title": "Confidence intervals (the ± values)",
+        "text": "Each MAE and bias carries ± the half-width of its {pct} % confidence interval: 1.96 × the standard deviation of the hourly values / √n_eff. Hourly errors are not independent: a model 4 kn too strong at 14:00 is likely too strong at 15:00 as well, so n hours hold less information than n independent values. The sample size is therefore reduced to n_eff = n × (1 − ρ) / (1 + ρ), where ρ is the lag-1 autocorrelation of the hourly values, kept between 0 and {rho} (after Wilks, Statistical Methods in the Atmospheric Sciences). With ρ = 0.8, 100 hours count like 11 independent ones and the interval is three times as wide as a naive one. Overlapping intervals of two models do not prove them equal; the ranks use the sharper paired test below."
+      },
+      "ranks": {
+        "title": "Shared ranks",
+        "text": "Two models are compared only on the hours both forecast, at least {paired}. For each such hour the difference of their absolute errors is taken. If the {pct} % confidence interval of the mean difference, with the same correction for neighbouring hours, lies entirely below zero, the first model is significantly better (a paired test after Diebold and Mariano). A model's rank is 1 plus the number of models significantly better than it. Models that do not differ significantly share a rank, so several models can be rank 1 and a rank number can be skipped. A rank never claims more than the data show, and it stays with the model however the list is sorted."
+      },
+      "minimum": {
+        "title": "When a model gets numbers",
+        "text": "Only from {hours} compared hours on. Before that the list shows how many hours have been collected: a ranking from a handful of hours would say nothing."
+      },
+      "charts": {
+        "title": "The analysis charts",
+        "text": "Tabs above the chart switch between five views; hovering shows the values.",
+        "items": {
+          "time": { "title": "Time series", "text": "the measured values and each model's forecast at the chosen lead time, hour by hour. The mouse wheel zooms, dragging moves the window, a double click shows the whole period again." },
+          "lead": { "title": "Lead time", "text": "the MAE with its {pct} % interval for each lead time: forecasts made 0 to 24 h before the hour, 24 to 48 h, and so on. The flatter a model's line, the longer it keeps its accuracy." },
+          "scatter": { "title": "Scatter", "text": "every compared hour as a point, the measured value across and the forecast up. On the dashed 1:1 line the forecast was exactly right. A cloud shifted above the line is a positive bias; a wide cloud is a large random error." },
+          "diurnal": { "title": "Daily cycle", "text": "the mean error (forecast minus measured) for each hour of the day in local solar time: UTC shifted by the station's longitude, one hour per 15°, so 12:00 is about when the sun is highest. An hour needs at least {minValues} values. A pattern shows a model handling the daily cycle badly, for example the sea breeze or calm nights." },
+          "taylor": { "title": "Taylor diagram", "text": "three measures in one picture (Taylor, 2001). The distance from the corner is the spread (standard deviation) of the forecast divided by the spread of the measurement; the angle from the horizontal axis gives the correlation (r = cosine of the angle). The measurement itself sits at 1 on the horizontal axis. A model's distance from that point is its centred error (the RMSE after removing the bias) relative to the measured spread, marked by the dashed rings. The closer to the measurement, the better. The bias itself is not shown, and directions are not drawn." }
+        }
+      },
+      "export": {
+        "title": "Data export",
+        "text": "Two CSV files for the selection: the scores of every model at every lead time, with intervals, rank and skill, and the hours of the chosen lead time with the measured value and every model's forecast, to check or analyse the numbers elsewhere."
+      }
+    },
     "sources": {
       "metar": "airport reports (METAR), public domain.",
       "ndbc": "buoys and coastal stations of NOAA NDBC and CARICOOS, public domain. Buoy wind is raised from about 4 m to 10 m.",
@@ -349,12 +451,65 @@
     },
     "intelligence": "The station descriptions and the local-situation explanations are written by SR.Intelligence from the numbers on the page.",
     "notForecast": "Model check is not a navigation forecast. For safety decisions use official forecasts and warnings.",
+    "networksIntro": "The stations belong to three networks. Each measures for a different purpose, so they differ in how often they report, how soon the data arrive and what they measure.",
+    "networks": {
+      "metar": "weather reports from airports worldwide, collected by NOAA. Made for pilots: a report every 30 or 60 minutes, wind as a 2- or 10-minute mean in whole knots and 10° steps, measured at 10 m over land near the runway. Gusts are reported only when they are marked. The reports arrive within minutes. No waves, no water temperature.",
+      "ndbc": "the US National Data Buoy Center runs buoys and coastal stations, mostly in US waters, the Great Lakes and the Caribbean, and passes on partner stations such as CARICOOS. Most report every hour or every 10 minutes and arrive within about an hour. The buoys measure wind about 4 m above the sea, and also waves, pressure and air and water temperature. Public domain.",
+      "copernicus": "the EU's Copernicus Marine Service gathers moored buoys and platforms of many national networks (weather services, port authorities, research institutes) in Europe and around the world, checks them and publishes them with quality flags, one file per platform and day. Model check uses only values flagged good. Because of this extra step the data arrive hours to a day late, and many platforms measure only waves or water temperature, no wind.",
+      "forecasts": "not a measurement network. It supplies the models' forecasts and their past runs, which it takes from the weather services and model makers (DWD, ECMWF, NOAA, Météo-France and others)."
+    },
+    "limitsIntro": "What to keep in mind when reading the numbers:",
+    "limits": {
+      "gaps": { "title": "Gaps", "text": "stations break down, are serviced or stop sending for a while, and buoys can drift off station. Hours without a measurement show as gaps in the chart and do not count. A station with few hours has wide confidence intervals." },
+      "late": { "title": "Late data", "text": "Copernicus platforms deliver hours to a day late, so their newest hours are often still missing. Opening the station again later fills them in." },
+      "silent": { "title": "Silent stations", "text": "a station that has sent nothing for a week is taken off the map and the list, and is offered again after a month." },
+      "partial": { "title": "Not every station measures everything", "text": "many Copernicus platforms measure only waves or water temperature, and airports never measure waves. The tabs above the ranking show only what the station measures." },
+      "shortRecord": { "title": "Short records", "text": "for some NDBC stations only the last 24 hours are published. Model check keeps its own record from the first opening on, so scores appear after about a day." },
+      "heights": { "title": "Measuring height", "text": "the models forecast wind at 10 m. Buoy wind, measured at about 4 m, is raised to 10 m with a standard profile over the sea. In very stable or unstable air that is only an approximation, and a buoy rocking in waves measures wind less exactly." },
+      "airports": { "title": "Airports", "text": "their wind is rounded to whole knots and 10°, measured over land, and can be sheltered by buildings or terrain. A sea breeze can also reach the runway later than the water." },
+      "grid": { "title": "The model's grid cell", "text": "a model is read at the grid cell nearest to the station. On the coast that cell can lie partly over land, above all for coarse global models, which then forecast less wind than there is at sea. The tooltip on a model's name shows where it is read." },
+      "calm": { "title": "Light wind", "text": "the wind direction is compared only when forecast and measurement both have at least {kn} kn; in lighter wind the direction says little." },
+      "recent": { "title": "New stations", "text": "a model is ranked only after {hours} hours with both forecast and measurement. A station opened for the first time starts with its last week." },
+      "pastOnly": { "title": "Only the past", "text": "only hours at least {delay} h in the past are shown and compared, never the forecast ahead." }
+    },
     "sailrouter1": "SailRouter is weather routing and sailing performance software for cruising and racing yachts. It runs on a small computer on board, such as a Raspberry Pi, a Mac or a Linux or Windows machine, and every phone, tablet or laptop on the boat's wifi uses it in the browser.",
     "sailrouter2": "It plans routes through the wind forecast, with waves and currents, and keeps clear of land even among thousands of islands. It reads the boat's instruments and learns the boat's real polar from its own logs. Model check grew out of the same work: before you trust a route, you want to know which forecast to trust.",
     "authorTitle": "Who makes it",
     "author": "Model check and SailRouter are made by {publisher}. Founder and developer: {author}.",
-    "licenceTitle": "Licence",
-    "licence": "The code is under the MIT licence, © {year} {publisher}. The data keep their own terms, listed above. SailRouter is a product of {publisher}; its name and logo are not covered by the code licence."
+    "opensource": {
+      "intro": "Model check is open source: the whole code of this page and its server is on GitHub, under the MIT licence. Everyone can read how the forecasts are compared and the numbers computed, check the method, report errors, suggest improvements or run their own copy.",
+      "repo": {
+        "title": "What the repository holds",
+        "text": "One repository with everything this site runs on:",
+        "items": {
+          "backend": { "title": "Server", "text": "the collector that saves the forecasts and loads the measurements, the comparison and statistics behind every number, the station and model catalogue, and the requests to SR.Intelligence." },
+          "frontend": { "title": "Page", "text": "this page with the map, the ranking, the charts and the texts in five languages." },
+          "tools": { "title": "Tools", "text": "the script that builds the worldwide station list from the networks' catalogues and a coastline, and the one that generates the page's API types from the server." },
+          "tests": { "title": "Tests", "text": "tests for the server and the page, none of which needs the network, so every change can be checked quickly." }
+        }
+      },
+      "stack": {
+        "title": "Technology",
+        "text": "The server is written in Python with FastAPI and keeps its data in SQLite; the page is written in Vue 3 with TypeScript, Vite and MapLibre. One process serves both, and the collector runs beside it. The README explains the architecture layer by layer."
+      },
+      "run": {
+        "title": "Running your own copy",
+        "text": "The README describes every step; in short:",
+        "items": {
+          "needs": { "title": "Requirements", "text": "Python 3.12 or newer with uv, and Node.js 22 or newer with npm." },
+          "start": { "title": "Start", "text": "npm install once, then npm run dev for development, or npm run build and npm start to run it in production behind a web server." },
+          "keys": { "title": "Keys", "text": "everything works without keys on Open-Meteo's free tier for non-commercial use. An Open-Meteo subscription key lifts its limits; an OpenAI key turns on the station descriptions and explanations." }
+        }
+      },
+      "contribute": {
+        "title": "Contributing",
+        "text": "Issues and pull requests on GitHub are welcome: errors in the numbers, stations that are missing or misplaced, better texts and translations, new measurement networks or models. A change is complete when the tests and checks pass and every new text exists in all five languages."
+      },
+      "licence": {
+        "title": "Licence",
+        "text": "The code is under the MIT licence, © {year} {publisher}: it may be used, changed and passed on freely, also commercially, as long as the copyright notice stays. The data keep their own terms, listed under \"Data and credits\". SailRouter is a product of {publisher}; its name and logo are not covered by the code licence."
+      }
+    }
   },
   "view": {
     "aria": "View",

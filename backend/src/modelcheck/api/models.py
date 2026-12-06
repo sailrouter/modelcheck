@@ -36,7 +36,7 @@ class VariableDef(BaseModel):
 
 
 class Method(BaseModel):
-    """The numbers the method box names."""
+    """The numbers the method box and the about page name."""
 
     tolerance_min: int
     roughness_m: float
@@ -46,6 +46,10 @@ class Method(BaseModel):
     min_hours: int
     forecast_interval_h: int
     ci_percent: int
+    # Hours two models must share before they are compared (ranks, skill).
+    paired_hours: int
+    # Upper limit of the lag-1 autocorrelation used for the confidence intervals.
+    autocorr_max: float
 
 
 class StationList(BaseModel):

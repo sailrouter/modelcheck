@@ -10,6 +10,7 @@
     "resizeListAria": "Trascina per dividere l'altezza tra elenco e grafico",
     "loading": "caricamento",
     "poweredBy": "Con la tecnologia di SR.Intelligence",
+    "learnAbout": "Scopri {name}",
     "sailrouterTitle": "Sito di SailRouter (si apre in una nuova scheda)"
   },
   "header": {
@@ -328,14 +329,115 @@
     "recentEmpty": "Nessuna stazione vista finora."
   },
   "about": {
-    "link": "Informazioni",
-    "back": "Torna al confronto",
     "title": "Informazioni su Model check",
-    "intro": "Model check confronta le previsioni salvate di circa 25 modelli meteo e del moto ondoso con ciò che stazioni costiere e boe hanno davvero misurato, in tutto il mondo. Per ogni stazione ordina i modelli in base a quanto si sono avvicinati, per ogni anticipo, così si vede di quale previsione fidarsi nella propria zona di navigazione.",
-    "views": "La vista semplice mostra i numeri principali in parole semplici. La vista scientifica aggiunge intervalli di confidenza, posizioni condivise quando i modelli non differiscono in modo significativo, altre misure dell'errore, grafici di analisi, il metodo e l'esportazione dei dati.",
+    "overview": {
+      "intro": "Model check confronta le previsioni salvate di circa 25 modelli meteo e del moto ondoso con ciò che stazioni costiere e boe hanno davvero misurato, in tutto il mondo. Per ogni stazione ordina i modelli in base a quanto si sono avvicinati, per ogni anticipo, così si vede di quale previsione fidarsi nella propria zona di navigazione.",
+      "why": {
+        "title": "Perché è importante",
+        "text": "Nessun modello è il migliore ovunque. I modelli globali vedono coste e rilievi solo in modo grossolano; i modelli regionali rendono effetti locali come la brezza di mare, il vento incanalato tra le isole o la bora, ma coprono solo la loro area e guardano meno giorni avanti. Quale modello si avvicina di più dipende dalla regione, dalla stagione e dalla situazione meteo. Model check lo misura per ogni stazione con misure reali, invece di affidarsi alla fama generale di un modello."
+      },
+      "models": {
+        "title": "I modelli",
+        "text": "Circa 25 modelli dei grandi servizi meteo, letti tramite Open-Meteo. Una stazione riceve ogni modello la cui area la copre:",
+        "items": {
+          "global": { "title": "Modelli globali (7)", "text": "ECMWF IFS e il modello di IA ECMWF AIFS, NOAA GFS, DWD ICON, il modello globale del Met Office britannico, il canadese GEM e l'ensemble di IA WeatherNext 3 di Google. Passo di griglia da 10 a 25 km, confrontati fino a {leadDays} giorni avanti." },
+          "regional": { "title": "Modelli regionali (9), in Europa", "text": "ICON-EU, ICON-D2, ICON-CH2 e ICON-2I, AROME Austria, ALADIN del servizio meteo ceco, ARPEGE Europa e HARMONIE dei servizi meteo olandese e danese. Passo di griglia da 2 a 11 km; ognuno copre solo la sua area e guarda solo pochi giorni avanti." },
+          "waves": { "title": "Modelli d'onda (7) e temperatura dell'acqua", "text": "ECMWF WAM (due griglie), MFWAM di Météo-France, NOAA GFS-Wave (due griglie), e GWAM ed EWAM del DWD, confrontati con altezza, periodo e direzione delle onde misurate dalle boe; la temperatura dell'acqua con l'analisi della superficie del mare di Météo-France." }
+        }
+      },
+      "use": {
+        "title": "Come usarlo",
+        "text": "Tutto si sceglie nel pannello delle impostazioni a sinistra:",
+        "items": {
+          "station": { "title": "Stazione", "text": "cerca per nome o codice, scegli una delle stazioni viste per ultime da chiunque, oppure apri la mappa di tutte le stazioni (colorate per tipo; piattaforme Copernicus in verde). Una stazione aperta per la prima volta carica la sua ultima settimana, il che richiede un momento." },
+          "period": { "title": "Periodo", "text": "gli ultimi {periods} giorni. I periodi lunghi danno numeri più stabili; quelli brevi mostrano come sono andati i modelli con il tempo attuale." },
+          "lead": { "title": "Anticipo", "text": "quanto tempo prima dell'ora è stata fatta la previsione: da 0 a 24 h (la previsione del giorno prima), da 24 a 48 h e così via fino a {leadDays} giorni. Di solito i modelli perdono precisione più guardano avanti, e non tutti con la stessa velocità." },
+          "view": { "title": "Vista", "text": "semplice o scientifica. Le schede sopra l'elenco passano tra le grandezze che la stazione misura: vento, raffiche, pressione, temperature, onde." }
+        }
+      },
+      "reading": {
+        "title": "Come leggere l'elenco",
+        "text": "Nella vista semplice ogni modello ha una riga:",
+        "items": {
+          "rank": { "title": "Posizione", "text": "1 si è avvicinato di più. I modelli la cui differenza non è significativa condividono una posizione, quindi due modelli possono essere entrambi primi." },
+          "error": { "title": "Errore", "text": "di quanto la previsione si è discostata in media, per eccesso o per difetto, nell'unità della grandezza. La classifica si basa su questo." },
+          "bias": { "title": "Bias", "text": "se il modello prevede sistematicamente troppo (positivo) o troppo poco (negativo)." },
+          "direction": { "title": "Errore di direzione", "text": "l'angolo medio tra direzione del vento prevista e misurata; la freccia indica se la previsione è ruotata in senso orario ↻ o antiorario ↺." },
+          "hours": { "title": "Ore confrontate", "text": "quante ore entrano nei numeri. Sotto le {hours} ore un modello mostra «raccolta» invece dei numeri." },
+          "chart": { "title": "Grafico", "text": "sotto l'elenco, i valori misurati e la previsione di ogni modello nel periodo. Spunta i modelli nell'elenco per mostrarli o nasconderli." }
+        }
+      },
+      "views": {
+        "title": "Vista semplice e vista scientifica",
+        "text": "La vista semplice mostra i numeri principali in parole semplici. La vista scientifica aggiunge intervalli di confidenza, posizioni condivise quando i modelli non differiscono in modo significativo, altre misure dell'errore, grafici di analisi, il metodo e l'esportazione dei dati; la scheda «Vista scientifica» spiega ciascuno di essi."
+      },
+      "intelligence": {
+        "title": "SR.Intelligence",
+        "text": "SR.Intelligence scrive una breve descrizione del luogo in cui si trova la stazione e, su richiesta nella scheda «Situazione locale», spiega quali modelli sono andati bene lì di recente e perché. Lavora solo con i numeri della pagina e i dati della stazione; come ogni modello linguistico può sbagliare, quindi contano i numeri stessi."
+      },
+      "share": {
+        "title": "Condividere",
+        "text": "L'indirizzo nel browser contiene sempre la selezione attuale: stazione, grandezza, periodo, anticipo e vista. Copialo per condividere esattamente ciò che vedi, oppure salvalo nei preferiti."
+      }
+    },
     "openSource": "Model check è open source.",
     "sourceLink": "Codice sorgente su GitHub",
-    "sourcesTitle": "Dati e fonti",
+    "tabsAria": "Sezioni della pagina informativa",
+    "tab": {
+      "overview": "Panoramica",
+      "science": "Vista scientifica",
+      "sources": "Dati e fonti",
+      "networks": "Reti di misura",
+      "limits": "Limiti noti",
+      "opensource": "Open source",
+      "sailrouter": "SailRouter"
+    },
+    "science": {
+      "intro": "La vista scientifica mostra lo stesso confronto della vista semplice, con i numeri necessari per giudicarlo: quanto è sicuro ogni numero, se due modelli differiscono davvero, e quando e dove un modello sbaglia. Tutto si riferisce alla stazione, grandezza, periodo e anticipo scelti.",
+      "compared": {
+        "title": "Che cosa viene confrontato",
+        "text": "Per ogni ora piena, la previsione di un modello per quell'ora viene abbinata alla misura della stazione presa entro ±{tol} min da quell'ora. Contano solo le previsioni fatte con l'anticipo scelto, per esempio da 24 a 48 h prima dell'ora, e solo quelle fatte prima della misura. Quando più corse prevedono la stessa ora con quell'anticipo, i loro errori vengono prima mediati, così ogni ora misurata conta una volta. L'errore di un'ora è previsione meno misura; la colonna «Ore confrontate» è il numero di queste ore."
+      },
+      "measures": {
+        "title": "Le misure",
+        "text": "Ognuna è calcolata sulle ore confrontate di un modello:",
+        "items": {
+          "mae": { "title": "MAE (errore assoluto medio)", "text": "la grandezza media dell'errore, per eccesso o per difetto, nell'unità della grandezza. La classifica si basa su questo. Un MAE di 2,1 nodi significa che la previsione si è discostata di 2,1 nodi in un'ora media." },
+          "bias": { "title": "Bias", "text": "la media di previsione meno misura. Positivo: il modello prevede troppo alto; negativo: troppo basso. Un bias vicino a zero con un MAE grande significa che gli errori vanno in entrambe le direzioni." },
+          "rmse": { "title": "RMSE (radice dell'errore quadratico medio)", "text": "la radice quadrata della media degli errori al quadrato. Il quadrato pesa di più gli errori grandi, quindi l'RMSE non è mai sotto il MAE; un RMSE molto sopra il MAE indica errori grossi occasionali più che un piccolo errore costante." },
+          "r": { "title": "r (correlazione)", "text": "la correlazione di Pearson tra valori previsti e misurati, da −1 a 1. Vicino a 1 la previsione sale e scende con la misura, qualunque sia il suo scostamento (il bias). Non calcolata per le direzioni." },
+          "skill": { "title": "Skill rispetto alla persistenza", "text": "1 − MAE del modello / MAE della persistenza. La persistenza è la previsione più semplice che esista: il valore misurato all'ora in cui è stata fatta la previsione, mantenuto invariato. Uno skill di 0,3 significa un errore più piccolo del 30 % rispetto alla persistenza, 0 non meglio, sotto 0 peggio. Calcolato solo sulle ore in cui esiste quella misura precedente, almeno {paired}." },
+          "direction": { "title": "Direzioni", "text": "per la direzione del vento e delle onde l'errore di un'ora è il più piccolo angolo tra direzione prevista e misurata, da −180° a +180°, positivo quando la previsione si trova in senso orario rispetto alla misura. Il MAE usa la sua grandezza, il bias il suo segno (la rotazione media). La direzione del vento conta solo nelle ore in cui sia il vento previsto sia quello misurato raggiungono {kn} nodi." }
+        }
+      },
+      "ci": {
+        "title": "Intervalli di confidenza (i valori ±)",
+        "text": "Ogni MAE e bias porta ± la semiampiezza del suo intervallo di confidenza al {pct} %: 1,96 × la deviazione standard dei valori orari / √n_eff. Gli errori orari non sono indipendenti: un modello che alle 14:00 prevede 4 nodi di troppo probabilmente sbaglia per eccesso anche alle 15:00, quindi n ore contengono meno informazione di n valori indipendenti. La dimensione del campione viene perciò ridotta a n_eff = n × (1 − ρ) / (1 + ρ), dove ρ è l'autocorrelazione dei valori orari a un'ora di distanza, limitata tra 0 e {rho} (secondo Wilks, Statistical Methods in the Atmospheric Sciences). Con ρ = 0,8, 100 ore contano come 11 indipendenti e l'intervallo è tre volte più ampio di uno ingenuo. Intervalli sovrapposti di due modelli non dimostrano che siano uguali; le posizioni usano il test appaiato, più preciso, descritto sotto."
+      },
+      "ranks": {
+        "title": "Posizioni condivise",
+        "text": "Due modelli vengono confrontati solo sulle ore previste da entrambi, almeno {paired}. Per ognuna di queste ore si prende la differenza dei loro errori assoluti. Se l'intervallo di confidenza al {pct} % della differenza media, con la stessa correzione per le ore vicine, sta tutto sotto zero, il primo modello è significativamente migliore (un test appaiato secondo Diebold e Mariano). La posizione di un modello è 1 più il numero di modelli significativamente migliori. I modelli senza differenza significativa condividono una posizione, quindi più modelli possono essere primi e un numero di posizione può essere saltato. Una posizione non afferma mai più di quanto mostrino i dati, e resta al modello comunque si ordini l'elenco."
+      },
+      "minimum": {
+        "title": "Quando un modello riceve i numeri",
+        "text": "Solo da {hours} ore confrontate in poi. Prima l'elenco mostra quante ore sono state raccolte: una classifica su poche ore non direbbe nulla."
+      },
+      "charts": {
+        "title": "I grafici di analisi",
+        "text": "Le schede sopra il grafico passano tra cinque viste; passando con il mouse compaiono i valori.",
+        "items": {
+          "time": { "title": "Serie temporale", "text": "i valori misurati e la previsione di ogni modello con l'anticipo scelto, ora per ora. La rotellina del mouse ingrandisce, trascinando si sposta la finestra, un doppio clic mostra di nuovo tutto il periodo." },
+          "lead": { "title": "Anticipo", "text": "il MAE con il suo intervallo al {pct} % per ogni anticipo: previsioni fatte da 0 a 24 h prima dell'ora, da 24 a 48 h e così via. Più piatta è la linea di un modello, più a lungo mantiene la sua precisione." },
+          "scatter": { "title": "Dispersione", "text": "ogni ora confrontata come un punto, il valore misurato in orizzontale e la previsione in verticale. Sulla linea tratteggiata 1:1 la previsione era esatta. Una nuvola spostata sopra la linea è un bias positivo; una nuvola larga è un grande errore casuale." },
+          "diurnal": { "title": "Ciclo giornaliero", "text": "l'errore medio (previsione meno misura) per ogni ora del giorno in ora solare locale: l'ora UTC spostata secondo la longitudine della stazione, un'ora ogni 15°, così le 12:00 corrispondono circa al sole più alto. Un'ora richiede almeno {minValues} valori. Un andamento ricorrente mostra che un modello rende male il ciclo della giornata, per esempio la brezza di mare o le notti calme." },
+          "taylor": { "title": "Diagramma di Taylor", "text": "tre misure in un'unica immagine (Taylor, 2001). La distanza dall'angolo è la dispersione (deviazione standard) della previsione divisa per quella della misura; l'angolo rispetto all'asse orizzontale dà la correlazione (r = coseno dell'angolo). La misura stessa si trova a 1 sull'asse orizzontale. La distanza di un modello da quel punto è il suo errore centrato (l'RMSE senza il bias) rispetto alla dispersione misurata, segnato dagli anelli tratteggiati. Più un modello è vicino alla misura, meglio è. Il bias in sé non è mostrato, e le direzioni non vengono disegnate." }
+        }
+      },
+      "export": {
+        "title": "Esportazione dei dati",
+        "text": "Due file CSV per la selezione: i punteggi di ogni modello per ogni anticipo, con intervalli, posizione e skill, e le ore dell'anticipo scelto con il valore misurato e la previsione di ogni modello, per verificare o analizzare i numeri altrove."
+      }
+    },
     "sources": {
       "metar": "messaggi degli aeroporti (METAR), pubblico dominio.",
       "ndbc": "boe e stazioni costiere di NOAA NDBC e CARICOOS, pubblico dominio. Il vento delle boe è riportato da circa 4 m a 10 m.",
@@ -349,12 +451,65 @@
     },
     "intelligence": "Le descrizioni delle stazioni e le spiegazioni della situazione locale sono scritte da SR.Intelligence a partire dai numeri della pagina.",
     "notForecast": "Model check non è una previsione per la navigazione. Per le decisioni di sicurezza valgono le previsioni e gli avvisi ufficiali.",
+    "networksIntro": "Le stazioni appartengono a tre reti. Ognuna misura per uno scopo diverso, quindi differiscono per quanto spesso trasmettono, quanto presto arrivano i dati e che cosa misurano.",
+    "networks": {
+      "metar": "bollettini meteo degli aeroporti di tutto il mondo, raccolti dalla NOAA. Fatti per l'aviazione: un bollettino ogni 30 o 60 minuti, il vento come media su 2 o 10 minuti, in nodi interi e a passi di 10°, misurato a 10 m sopra il suolo vicino alla pista. Le raffiche sono indicate solo quando sono marcate. I bollettini arrivano in pochi minuti. Niente onde, niente temperatura dell'acqua.",
+      "ndbc": "il National Data Buoy Center statunitense gestisce boe e stazioni costiere, soprattutto nelle acque degli Stati Uniti, nei Grandi Laghi e nei Caraibi, e inoltra stazioni di partner come CARICOOS. La maggior parte trasmette ogni ora o ogni 10 minuti e i dati arrivano entro circa un'ora. Le boe misurano il vento a circa 4 m sopra il mare, oltre a onde, pressione e temperatura dell'aria e dell'acqua. Pubblico dominio.",
+      "copernicus": "il Copernicus Marine Service dell'UE raccoglie boe ormeggiate e piattaforme di molte reti nazionali (servizi meteo, autorità portuali, istituti di ricerca) in Europa e nel mondo, le controlla e le pubblica con indicatori di qualità, un file per piattaforma e giorno. Model check usa solo i valori indicati come buoni. Per questo passaggio in più i dati arrivano con ore fino a un giorno di ritardo, e molte piattaforme misurano solo onde o temperatura dell'acqua, non il vento.",
+      "forecasts": "non è una rete di misura. Fornisce le previsioni dei modelli e le loro corse precedenti, che riceve dai servizi meteo e da chi produce i modelli (DWD, ECMWF, NOAA, Météo-France e altri)."
+    },
+    "limitsIntro": "Che cosa tenere a mente leggendo i numeri:",
+    "limits": {
+      "gaps": { "title": "Lacune", "text": "le stazioni si guastano, vengono revisionate o smettono di trasmettere per un po', e le boe possono andare alla deriva. Le ore senza misura appaiono come buchi nel grafico e non contano. Una stazione con poche ore ha intervalli di confidenza ampi." },
+      "late": { "title": "Dati in ritardo", "text": "le piattaforme Copernicus consegnano con ore fino a un giorno di ritardo, quindi le loro ore più recenti spesso mancano ancora. Riaprendo la stazione più tardi vengono completate." },
+      "silent": { "title": "Stazioni mute", "text": "una stazione che non ha inviato nulla per una settimana viene tolta dalla mappa e dall'elenco, e viene riproposta dopo un mese." },
+      "partial": { "title": "Non tutte le stazioni misurano tutto", "text": "molte piattaforme Copernicus misurano solo onde o temperatura dell'acqua, e gli aeroporti non misurano mai le onde. Le schede sopra la classifica mostrano solo ciò che la stazione misura." },
+      "shortRecord": { "title": "Registrazioni brevi", "text": "per alcune stazioni NDBC vengono pubblicate solo le ultime 24 ore. Model check tiene una propria registrazione dalla prima apertura, quindi i punteggi compaiono dopo circa un giorno." },
+      "heights": { "title": "Altezza di misura", "text": "i modelli prevedono il vento a 10 m. Il vento delle boe, misurato a circa 4 m, viene portato a 10 m con un profilo standard sul mare. Con aria molto stabile o instabile è solo un'approssimazione, e una boa che rolla tra le onde misura il vento in modo meno preciso." },
+      "airports": { "title": "Aeroporti", "text": "il loro vento è arrotondato al nodo intero e a 10°, misurato sopra il suolo, e può essere riparato da edifici o dal terreno. Una brezza di mare può anche raggiungere la pista più tardi dell'acqua." },
+      "grid": { "title": "La cella del modello", "text": "un modello viene letto nella cella della griglia più vicina alla stazione. Sulla costa quella cella può trovarsi in parte sulla terraferma, soprattutto per i modelli globali grossolani, che allora prevedono meno vento di quanto ce ne sia in mare. Il tooltip sul nome di un modello mostra dove viene letto." },
+      "calm": { "title": "Vento debole", "text": "la direzione del vento viene confrontata solo quando previsione e misura hanno entrambe almeno {kn} nodi; con vento più debole la direzione dice poco." },
+      "recent": { "title": "Stazioni nuove", "text": "un modello viene classificato solo dopo {hours} ore con previsione e misura. Una stazione aperta per la prima volta parte dalla sua ultima settimana." },
+      "pastOnly": { "title": "Solo il passato", "text": "vengono mostrate e confrontate solo le ore trascorse da almeno {delay} h, mai la previsione futura." }
+    },
     "sailrouter1": "SailRouter è un software di routing meteo e prestazioni per barche a vela da crociera e da regata. Funziona su un piccolo computer a bordo, come un Raspberry Pi, un Mac o un computer Linux o Windows, e ogni telefono, tablet o portatile sul wifi della barca lo usa nel browser.",
     "sailrouter2": "Pianifica rotte attraverso la previsione del vento, con onde e correnti, e si tiene lontano da terra anche tra migliaia di isole. Legge gli strumenti di bordo e impara la vera polare della barca dalle sue stesse registrazioni. Model check nasce dallo stesso lavoro: prima di fidarsi di una rotta, si vuole sapere di quale previsione fidarsi.",
     "authorTitle": "Chi lo realizza",
     "author": "Model check e SailRouter sono sviluppati da {publisher}. Fondatore e sviluppatore: {author}.",
-    "licenceTitle": "Licenza",
-    "licence": "Il codice è sotto licenza MIT, © {year} {publisher}. I dati mantengono le proprie condizioni, indicate sopra. SailRouter è un prodotto di {publisher}; nome e logo non sono coperti dalla licenza del codice."
+    "opensource": {
+      "intro": "Model check è open source: tutto il codice di questa pagina e del suo server è su GitHub, con licenza MIT. Chiunque può leggere come vengono confrontate le previsioni e calcolati i numeri, verificare il metodo, segnalare errori, proporre miglioramenti o far girare una propria copia.",
+      "repo": {
+        "title": "Che cosa contiene il repository",
+        "text": "Un unico repository con tutto ciò su cui gira questo sito:",
+        "items": {
+          "backend": { "title": "Server", "text": "il raccoglitore che salva le previsioni e carica le misure, il confronto e la statistica dietro ogni numero, il catalogo di stazioni e modelli, e le richieste a SR.Intelligence." },
+          "frontend": { "title": "Pagina", "text": "questa pagina con la mappa, la classifica, i grafici e i testi in cinque lingue." },
+          "tools": { "title": "Strumenti", "text": "lo script che costruisce l'elenco mondiale delle stazioni dai cataloghi delle reti e da una linea di costa, e quello che genera i tipi dell'API della pagina dal server." },
+          "tests": { "title": "Test", "text": "test per il server e la pagina, nessuno dei quali ha bisogno della rete, così ogni modifica si verifica in fretta." }
+        }
+      },
+      "stack": {
+        "title": "Tecnologia",
+        "text": "Il server è scritto in Python con FastAPI e tiene i dati in SQLite; la pagina è scritta in Vue 3 con TypeScript, Vite e MapLibre. Un solo processo serve entrambi, e il raccoglitore gira accanto. Il README spiega l'architettura strato per strato."
+      },
+      "run": {
+        "title": "Far girare una propria copia",
+        "text": "Il README descrive ogni passo; in breve:",
+        "items": {
+          "needs": { "title": "Requisiti", "text": "Python 3.12 o più recente con uv, e Node.js 22 o più recente con npm." },
+          "start": { "title": "Avvio", "text": "npm install una volta, poi npm run dev per lo sviluppo, oppure npm run build e npm start per l'uso in produzione dietro un server web." },
+          "keys": { "title": "Chiavi", "text": "senza chiavi tutto funziona con l'accesso gratuito di Open-Meteo per uso non commerciale. Una chiave d'abbonamento Open-Meteo toglie i suoi limiti; una chiave OpenAI attiva le descrizioni delle stazioni e le spiegazioni." }
+        }
+      },
+      "contribute": {
+        "title": "Contribuire",
+        "text": "Issue e pull request su GitHub sono benvenute: errori nei numeri, stazioni mancanti o mal posizionate, testi e traduzioni migliori, nuove reti di misura o modelli. Una modifica è completa quando test e controlli passano e ogni nuovo testo esiste in tutte e cinque le lingue."
+      },
+      "licence": {
+        "title": "Licenza",
+        "text": "Il codice è sotto licenza MIT, © {year} {publisher}: può essere usato, modificato e ridistribuito liberamente, anche a fini commerciali, purché resti l'avviso di copyright. I dati mantengono le proprie condizioni, indicate in «Dati e fonti». SailRouter è un prodotto di {publisher}; nome e logo non sono coperti dalla licenza del codice."
+      }
+    }
   },
   "view": {
     "aria": "Vista",

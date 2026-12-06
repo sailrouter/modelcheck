@@ -242,7 +242,7 @@ export interface components {
         };
         /**
          * Method
-         * @description The numbers the method box names.
+         * @description The numbers the method box and the about page name.
          */
         Method: {
             /** Tolerance Min */
@@ -261,6 +261,10 @@ export interface components {
             forecast_interval_h: number;
             /** Ci Percent */
             ci_percent: number;
+            /** Paired Hours */
+            paired_hours: number;
+            /** Autocorr Max */
+            autocorr_max: number;
         };
         /** ModelCells */
         ModelCells: {

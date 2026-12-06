@@ -10,6 +10,7 @@
     "resizeListAria": "Ziehen, um die Höhe von Liste und Diagramm zu ändern",
     "loading": "lädt",
     "poweredBy": "Mit SR.Intelligence",
+    "learnAbout": "Mehr über {name}",
     "sailrouterTitle": "SailRouter-Website (öffnet in einem neuen Tab)"
   },
   "header": {
@@ -328,14 +329,115 @@
     "recentEmpty": "Noch keine Station angesehen."
   },
   "about": {
-    "link": "Über",
-    "back": "Zurück zum Vergleich",
     "title": "Über Model check",
-    "intro": "Model check vergleicht die gespeicherten Vorhersagen von rund 25 Wetter- und Wellenmodellen mit dem, was Küstenstationen und Bojen auf der ganzen Welt tatsächlich gemessen haben. Für jede Station ordnet es die Modelle danach, wie nah sie lagen, getrennt nach Vorlaufzeit, damit man sieht, welcher Vorhersage man im eigenen Segelrevier trauen kann.",
-    "views": "Die einfache Ansicht zeigt die wichtigsten Zahlen in einfachen Worten. Die wissenschaftliche Ansicht ergänzt Konfidenzintervalle, gemeinsame Ränge für Modelle ohne signifikanten Unterschied, weitere Fehlermaße, Analysediagramme, die Methode und einen Datenexport.",
+    "overview": {
+      "intro": "Model check vergleicht die gespeicherten Vorhersagen von rund 25 Wetter- und Wellenmodellen mit dem, was Küstenstationen und Bojen auf der ganzen Welt tatsächlich gemessen haben. Für jede Station ordnet es die Modelle danach, wie nah sie lagen, getrennt nach Vorlaufzeit, damit man sieht, welcher Vorhersage man im eigenen Segelrevier trauen kann.",
+      "why": {
+        "title": "Warum das wichtig ist",
+        "text": "Kein Modell ist überall das beste. Globale Modelle sehen Küsten und Berge nur grob; regionale Modelle bilden örtliche Effekte wie Seewind, zwischen Inseln kanalisierten Wind oder die Bora ab, decken aber nur ihr Gebiet ab und schauen weniger Tage voraus. Welches Modell am nächsten liegt, hängt von Region, Jahreszeit und Wetterlage ab. Model check misst es für jede Station an echten Messungen, statt sich auf den allgemeinen Ruf eines Modells zu verlassen."
+      },
+      "models": {
+        "title": "Die Modelle",
+        "text": "Rund 25 Modelle der großen Wetterdienste, gelesen über Open-Meteo. Eine Station bekommt jedes Modell, dessen Gebiet sie abdeckt:",
+        "items": {
+          "global": { "title": "Globale Modelle (7)", "text": "ECMWF IFS und das KI-Modell ECMWF AIFS, NOAA GFS, DWD ICON, das globale Modell des britischen Met Office, das kanadische GEM und Googles KI-Ensemble WeatherNext 3. Gitterabstand 10 bis 25 km, verglichen bis {leadDays} Tage voraus." },
+          "regional": { "title": "Regionale Modelle (9), in Europa", "text": "ICON-EU, ICON-D2, ICON-CH2 und ICON-2I, AROME Österreich, ALADIN des tschechischen Wetterdienstes, ARPEGE Europa und HARMONIE des niederländischen und des dänischen Wetterdienstes. Gitterabstand 2 bis 11 km; jedes deckt nur sein Gebiet ab und schaut nur wenige Tage voraus." },
+          "waves": { "title": "Wellenmodelle (7) und Wassertemperatur", "text": "ECMWF WAM (zwei Gitter), MFWAM von Météo-France, NOAA GFS-Wave (zwei Gitter) sowie GWAM und EWAM des DWD, verglichen mit Wellenhöhe, -periode und -richtung der Bojen; die Wassertemperatur mit der Meeresoberflächen-Analyse von Météo-France." }
+        }
+      },
+      "use": {
+        "title": "So funktioniert es",
+        "text": "Alles wird in den Einstellungen links gewählt:",
+        "items": {
+          "station": { "title": "Station", "text": "Suche nach Name oder Kennung, eine der zuletzt von irgendwem angesehenen Stationen, oder die Karte aller Stationen (nach Art eingefärbt; Copernicus-Plattformen in Grün). Eine Station, die zum ersten Mal geöffnet wird, lädt ihre letzte Woche, das dauert einen Moment." },
+          "period": { "title": "Zeitraum", "text": "die letzten {periods} Tage. Längere Zeiträume geben stabilere Zahlen; kürzere zeigen, wie die Modelle im aktuellen Wetter lagen." },
+          "lead": { "title": "Vorlaufzeit", "text": "wie lange vor der Stunde die Vorhersage erstellt wurde: 0 bis 24 h (die Vorhersage vom Vortag), 24 bis 48 h und so weiter bis {leadDays} Tage. Modelle werden meist ungenauer, je weiter sie vorausschauen, und nicht alle gleich schnell." },
+          "view": { "title": "Ansicht", "text": "einfach oder wissenschaftlich. Die Reiter über der Liste wechseln zwischen den Größen, die die Station misst: Wind, Böen, Luftdruck, Temperaturen, Wellen." }
+        }
+      },
+      "reading": {
+        "title": "So liest sich die Liste",
+        "text": "In der einfachen Ansicht bekommt jedes Modell eine Zeile:",
+        "items": {
+          "rank": { "title": "Rang", "text": "1 lag am nächsten. Modelle, deren Unterschied nicht signifikant ist, teilen sich einen Rang, daher können zwei Modelle beide Erster sein." },
+          "error": { "title": "Fehler", "text": "wie weit die Vorhersage im Mittel danebenlag, zu hoch oder zu niedrig, in der Einheit der Größe. Die Liste ist danach gereiht." },
+          "bias": { "title": "Tendenz", "text": "ob das Modell systematisch zu viel (positiv) oder zu wenig (negativ) vorhersagt." },
+          "direction": { "title": "Richtungsfehler", "text": "der mittlere Winkel zwischen vorhergesagter und gemessener Windrichtung; der Pfeil zeigt, ob die Vorhersage im Uhrzeigersinn ↻ oder gegen den Uhrzeigersinn ↺ gedreht ist." },
+          "hours": { "title": "Verglichene Stunden", "text": "wie viele Stunden in die Zahlen eingehen. Unter {hours} Stunden zeigt ein Modell „sammelt“ statt Zahlen." },
+          "chart": { "title": "Diagramm", "text": "unter der Liste die gemessenen Werte und die Vorhersage jedes Modells über den Zeitraum. Ein Häkchen in der Liste blendet ein Modell ein oder aus." }
+        }
+      },
+      "views": {
+        "title": "Einfache und wissenschaftliche Ansicht",
+        "text": "Die einfache Ansicht zeigt die wichtigsten Zahlen in einfachen Worten. Die wissenschaftliche Ansicht ergänzt Konfidenzintervalle, gemeinsame Ränge für Modelle ohne signifikanten Unterschied, weitere Fehlermaße, Analysediagramme, die Methode und einen Datenexport; der Reiter „Wissenschaftliche Ansicht“ erklärt jedes davon."
+      },
+      "intelligence": {
+        "title": "SR.Intelligence",
+        "text": "SR.Intelligence schreibt eine kurze Beschreibung des Standorts der Station und erklärt auf Anfrage im Reiter „Örtliche Lage“, welche Modelle dort zuletzt gut lagen und warum. Es arbeitet nur mit den Zahlen auf der Seite und den Angaben zur Station; wie jedes Sprachmodell kann es sich irren, maßgeblich sind die Zahlen selbst."
+      },
+      "share": {
+        "title": "Teilen",
+        "text": "Die Adresse im Browser enthält immer die aktuelle Auswahl: Station, Größe, Zeitraum, Vorlaufzeit und Ansicht. Kopiert und weitergegeben zeigt sie genau dieselbe Ansicht; als Lesezeichen führt sie direkt dorthin."
+      }
+    },
     "openSource": "Model check ist Open Source.",
     "sourceLink": "Quellcode auf GitHub",
-    "sourcesTitle": "Daten und Quellen",
+    "tabsAria": "Abschnitte der Infoseite",
+    "tab": {
+      "overview": "Überblick",
+      "science": "Wissenschaftliche Ansicht",
+      "sources": "Daten und Quellen",
+      "networks": "Messnetze",
+      "limits": "Bekannte Einschränkungen",
+      "opensource": "Open Source",
+      "sailrouter": "SailRouter"
+    },
+    "science": {
+      "intro": "Die wissenschaftliche Ansicht zeigt denselben Vergleich wie die einfache Ansicht, mit den Zahlen, die zu seiner Beurteilung nötig sind: wie sicher jede Zahl ist, ob sich zwei Modelle wirklich unterscheiden und wann und wo ein Modell danebenliegt. Alles bezieht sich auf die gewählte Station, Größe, Zeitspanne und Vorlaufzeit.",
+      "compared": {
+        "title": "Was verglichen wird",
+        "text": "Für jede volle Stunde wird die Vorhersage eines Modells für diese Stunde mit der Messung der Station gepaart, die innerhalb von ±{tol} min um diese Stunde liegt. Es zählen nur Vorhersagen mit der gewählten Vorlaufzeit, zum Beispiel 24 bis 48 h vor der Stunde erstellt, und nur Vorhersagen, die vor der Messung erstellt wurden. Sagen mehrere Läufe dieselbe Stunde mit dieser Vorlaufzeit vorher, werden ihre Fehler zuerst gemittelt, sodass jede gemessene Stunde einmal zählt. Der Fehler einer Stunde ist Vorhersage minus Messung; die Spalte „Verglichene Stunden“ ist die Zahl dieser Stunden."
+      },
+      "measures": {
+        "title": "Die Kennzahlen",
+        "text": "Jede wird über die verglichenen Stunden eines Modells berechnet:",
+        "items": {
+          "mae": { "title": "MAE (mittlerer absoluter Fehler)", "text": "die durchschnittliche Größe des Fehlers, ob zu hoch oder zu niedrig, in der Einheit der Größe. Die Liste ist danach gereiht. Ein MAE von 2,1 kn bedeutet, dass die Vorhersage in einer durchschnittlichen Stunde um 2,1 kn danebenlag." },
+          "bias": { "title": "Bias", "text": "der Mittelwert von Vorhersage minus Messung. Positiv: Das Modell sagt zu hoch vorher; negativ: zu niedrig. Ein Bias nahe null bei großem MAE bedeutet, dass die Fehler in beide Richtungen gehen." },
+          "rmse": { "title": "RMSE (Wurzel des mittleren quadratischen Fehlers)", "text": "die Quadratwurzel des mittleren quadrierten Fehlers. Durch das Quadrieren wiegen große Fehler stärker, daher liegt der RMSE nie unter dem MAE; ein RMSE deutlich über dem MAE weist auf gelegentliche grobe Fehler hin statt auf einen gleichmäßigen kleinen Fehler." },
+          "r": { "title": "r (Korrelation)", "text": "die Pearson-Korrelation zwischen vorhergesagten und gemessenen Werten, von −1 bis 1. Nahe 1 steigt und fällt die Vorhersage mit der Messung, unabhängig von ihrem Versatz (dem Bias). Für Richtungen nicht berechnet." },
+          "skill": { "title": "Skill gegenüber Persistenz", "text": "1 − MAE des Modells / MAE der Persistenz. Persistenz ist die einfachste Vorhersage überhaupt: der Wert, der zur Stunde der Vorhersageerstellung gemessen wurde, unverändert fortgeschrieben. Ein Skill von 0,3 bedeutet einen um 30 % kleineren Fehler als die Persistenz, 0 nicht besser, unter 0 schlechter. Berechnet nur auf Stunden, für die diese frühere Messung vorliegt, mindestens {paired} davon." },
+          "direction": { "title": "Richtungen", "text": "für Wind- und Wellenrichtung ist der Fehler einer Stunde der kleinste Winkel zwischen vorhergesagter und gemessener Richtung, von −180° bis +180°, positiv, wenn die Vorhersage im Uhrzeigersinn von der Messung liegt. Der MAE nutzt seine Größe, der Bias sein Vorzeichen (die mittlere Drehung). Die Windrichtung zählt nur in Stunden, in denen sowohl der vorhergesagte als auch der gemessene Wind {kn} kn erreicht." }
+        }
+      },
+      "ci": {
+        "title": "Konfidenzintervalle (die ±-Werte)",
+        "text": "Jeder MAE und Bias trägt ± die halbe Breite seines {pct}-%-Konfidenzintervalls: 1,96 × die Standardabweichung der stündlichen Werte / √n_eff. Stündliche Fehler sind nicht unabhängig: Ein Modell, das um 14:00 Uhr 4 kn zu viel Wind vorhersagt, liegt meist auch um 15:00 Uhr zu hoch, daher enthalten n Stunden weniger Information als n unabhängige Werte. Die Stichprobengröße wird deshalb auf n_eff = n × (1 − ρ) / (1 + ρ) verringert, wobei ρ die Autokorrelation der stündlichen Werte mit einer Stunde Abstand ist, begrenzt auf 0 bis {rho} (nach Wilks, Statistical Methods in the Atmospheric Sciences). Bei ρ = 0,8 zählen 100 Stunden wie 11 unabhängige, und das Intervall ist dreimal so breit wie ein naives. Überlappende Intervalle zweier Modelle beweisen nicht, dass sie gleich gut sind; die Ränge nutzen den schärferen gepaarten Test unten."
+      },
+      "ranks": {
+        "title": "Geteilte Ränge",
+        "text": "Zwei Modelle werden nur auf den Stunden verglichen, die beide vorhersagen, mindestens {paired}. Für jede dieser Stunden wird die Differenz ihrer absoluten Fehler gebildet. Liegt das {pct}-%-Konfidenzintervall der mittleren Differenz, mit derselben Korrektur für benachbarte Stunden, vollständig unter null, ist das erste Modell signifikant besser (ein gepaarter Test nach Diebold und Mariano). Der Rang eines Modells ist 1 plus die Zahl der Modelle, die signifikant besser sind. Modelle ohne signifikanten Unterschied teilen sich einen Rang, daher können mehrere Modelle Rang 1 haben und eine Rangzahl kann ausgelassen werden. Ein Rang behauptet nie mehr, als die Daten zeigen, und bleibt beim Modell, wie auch immer die Liste sortiert wird."
+      },
+      "minimum": {
+        "title": "Ab wann ein Modell Zahlen bekommt",
+        "text": "Erst ab {hours} verglichenen Stunden. Davor zeigt die Liste, wie viele Stunden schon gesammelt sind: Eine Reihung aus einer Handvoll Stunden würde nichts aussagen."
+      },
+      "charts": {
+        "title": "Die Analysediagramme",
+        "text": "Reiter über dem Diagramm wechseln zwischen fünf Ansichten; beim Überfahren mit der Maus erscheinen die Werte.",
+        "items": {
+          "time": { "title": "Zeitreihe", "text": "die gemessenen Werte und die Vorhersage jedes Modells mit der gewählten Vorlaufzeit, Stunde für Stunde. Das Mausrad zoomt, Ziehen verschiebt den Ausschnitt, ein Doppelklick zeigt wieder die ganze Zeitspanne." },
+          "lead": { "title": "Vorlaufzeit", "text": "der MAE mit seinem {pct}-%-Intervall für jede Vorlaufzeit: Vorhersagen, die 0 bis 24 h vor der Stunde erstellt wurden, 24 bis 48 h und so weiter. Je flacher die Linie eines Modells, desto länger behält es seine Genauigkeit." },
+          "scatter": { "title": "Streudiagramm", "text": "jede verglichene Stunde als Punkt, der gemessene Wert waagrecht, die Vorhersage senkrecht. Auf der gestrichelten 1:1-Linie lag die Vorhersage genau richtig. Eine Punktwolke über der Linie ist ein positiver Bias; eine breite Wolke ist ein großer zufälliger Fehler." },
+          "diurnal": { "title": "Tagesgang", "text": "der mittlere Fehler (Vorhersage minus Messung) für jede Stunde des Tages in mittlerer Ortszeit: UTC verschoben um die geografische Länge der Station, eine Stunde je 15°, sodass 12:00 Uhr etwa dem höchsten Sonnenstand entspricht. Eine Stunde braucht mindestens {minValues} Werte. Ein Muster zeigt, dass ein Modell den Tagesgang schlecht abbildet, etwa den Seewind oder ruhige Nächte." },
+          "taylor": { "title": "Taylor-Diagramm", "text": "drei Kennzahlen in einem Bild (Taylor, 2001). Der Abstand von der Ecke ist die Streuung (Standardabweichung) der Vorhersage geteilt durch die Streuung der Messung; der Winkel zur waagrechten Achse gibt die Korrelation an (r = Kosinus des Winkels). Die Messung selbst liegt bei 1 auf der waagrechten Achse. Der Abstand eines Modells von diesem Punkt ist sein zentrierter Fehler (der RMSE ohne den Bias) im Verhältnis zur gemessenen Streuung, markiert durch die gestrichelten Ringe. Je näher an der Messung, desto besser. Der Bias selbst ist nicht dargestellt, Richtungen werden nicht gezeichnet." }
+        }
+      },
+      "export": {
+        "title": "Datenexport",
+        "text": "Zwei CSV-Dateien für die Auswahl: die Bewertungen jedes Modells bei jeder Vorlaufzeit, mit Intervallen, Rang und Skill, und die Stunden der gewählten Vorlaufzeit mit dem gemessenen Wert und der Vorhersage jedes Modells, um die Zahlen anderswo zu prüfen oder auszuwerten."
+      }
+    },
     "sources": {
       "metar": "Flughafenmeldungen (METAR), gemeinfrei.",
       "ndbc": "Bojen und Küstenstationen von NOAA NDBC und CARICOOS, gemeinfrei. Der Bojenwind wird von etwa 4 m auf 10 m umgerechnet.",
@@ -349,12 +451,65 @@
     },
     "intelligence": "Die Stationsbeschreibungen und die Erklärungen der örtlichen Lage schreibt SR.Intelligence aus den Zahlen auf der Seite.",
     "notForecast": "Model check ist keine Vorhersage für die Navigation. Für Sicherheitsentscheidungen gelten die offiziellen Vorhersagen und Warnungen.",
+    "networksIntro": "Die Stationen gehören zu drei Netzen. Jedes misst für einen anderen Zweck, daher unterscheiden sie sich darin, wie oft sie melden, wie schnell die Daten ankommen und was sie messen.",
+    "networks": {
+      "metar": "Wettermeldungen von Flughäfen weltweit, gesammelt von der NOAA. Gemacht für die Luftfahrt: eine Meldung alle 30 oder 60 Minuten, der Wind als 2- oder 10-Minuten-Mittel in ganzen Knoten und 10°-Schritten, gemessen in 10 m Höhe über Land nahe der Piste. Böen werden nur gemeldet, wenn sie ausgeprägt sind. Die Meldungen kommen innerhalb von Minuten an. Keine Wellen, keine Wassertemperatur.",
+      "ndbc": "Das US National Data Buoy Center betreibt Bojen und Küstenstationen, vor allem in US-Gewässern, auf den Großen Seen und in der Karibik, und reicht Stationen von Partnern wie CARICOOS weiter. Die meisten melden stündlich oder alle 10 Minuten, die Daten kommen innerhalb etwa einer Stunde an. Die Bojen messen den Wind etwa 4 m über dem Wasser, dazu Wellen, Luftdruck sowie Luft- und Wassertemperatur. Gemeinfrei.",
+      "copernicus": "Der Copernicus Marine Service der EU sammelt verankerte Bojen und Plattformen vieler nationaler Netze (Wetterdienste, Hafenbehörden, Forschungsinstitute) in Europa und weltweit, prüft sie und veröffentlicht sie mit Qualitätskennzeichen, eine Datei pro Plattform und Tag. Model check nutzt nur Werte, die als gut gekennzeichnet sind. Wegen dieses zusätzlichen Schritts kommen die Daten Stunden bis einen Tag später an, und viele Plattformen messen nur Wellen oder Wassertemperatur, keinen Wind.",
+      "forecasts": "kein Messnetz. Es liefert die Vorhersagen der Modelle und ihre früheren Läufe, die es von den Wetterdiensten und Modellbetreibern bezieht (DWD, ECMWF, NOAA, Météo-France und andere)."
+    },
+    "limitsIntro": "Was beim Lesen der Zahlen zu beachten ist:",
+    "limits": {
+      "gaps": { "title": "Lücken", "text": "Stationen fallen aus, werden gewartet oder senden eine Zeit lang nicht, und Bojen können von ihrer Position abtreiben. Stunden ohne Messung erscheinen im Diagramm als Lücken und zählen nicht. Eine Station mit wenigen Stunden hat breite Konfidenzintervalle." },
+      "late": { "title": "Späte Daten", "text": "Copernicus-Plattformen liefern Stunden bis einen Tag später, daher fehlen ihre neuesten Stunden oft noch. Wird die Station später erneut geöffnet, werden sie nachgeladen." },
+      "silent": { "title": "Stumme Stationen", "text": "Eine Station, die eine Woche lang nichts gesendet hat, wird von der Karte und aus der Liste genommen und nach einem Monat wieder angeboten." },
+      "partial": { "title": "Nicht jede Station misst alles", "text": "Viele Copernicus-Plattformen messen nur Wellen oder Wassertemperatur, Flughäfen messen nie Wellen. Die Reiter über der Rangliste zeigen nur, was die Station misst." },
+      "shortRecord": { "title": "Kurze Aufzeichnungen", "text": "Für manche NDBC-Stationen werden nur die letzten 24 Stunden veröffentlicht. Model check führt ab dem ersten Öffnen eine eigene Aufzeichnung, daher erscheinen Bewertungen nach etwa einem Tag." },
+      "heights": { "title": "Messhöhe", "text": "Die Modelle sagen den Wind in 10 m Höhe vorher. Bojenwind, gemessen in etwa 4 m, wird mit einem Standardprofil über See auf 10 m umgerechnet. Bei sehr stabiler oder labiler Luft ist das nur eine Näherung, und eine Boje, die in den Wellen schaukelt, misst den Wind weniger genau." },
+      "airports": { "title": "Flughäfen", "text": "Ihr Wind ist auf ganze Knoten und 10° gerundet, über Land gemessen und kann durch Gebäude oder Gelände abgeschirmt sein. Ein Seewind kann die Piste außerdem später erreichen als das Wasser." },
+      "grid": { "title": "Die Gitterzelle des Modells", "text": "Ein Modell wird an der Gitterzelle gelesen, die der Station am nächsten liegt. An der Küste kann diese Zelle teilweise über Land liegen, vor allem bei groben globalen Modellen, die dann weniger Wind vorhersagen, als auf See weht. Der Tooltip am Namen eines Modells zeigt, wo es gelesen wird." },
+      "calm": { "title": "Schwachwind", "text": "Die Windrichtung wird nur verglichen, wenn Vorhersage und Messung beide mindestens {kn} kn haben; bei weniger Wind sagt die Richtung wenig aus." },
+      "recent": { "title": "Neue Stationen", "text": "Ein Modell wird erst nach {hours} Stunden mit Vorhersage und Messung bewertet. Eine Station, die zum ersten Mal geöffnet wird, beginnt mit ihrer letzten Woche." },
+      "pastOnly": { "title": "Nur die Vergangenheit", "text": "Gezeigt und verglichen werden nur Stunden, die mindestens {delay} h zurückliegen, nie die Vorhersage für die Zukunft." }
+    },
     "sailrouter1": "SailRouter ist eine Software für Wetterrouting und Segelleistung für Fahrten- und Regattayachten. Sie läuft auf einem kleinen Rechner an Bord, etwa einem Raspberry Pi, einem Mac oder einem Linux- oder Windows-Rechner, und jedes Telefon, Tablet oder Notebook im WLAN des Bootes nutzt sie im Browser.",
     "sailrouter2": "Sie plant Routen durch die Windvorhersage, mit Wellen und Strömung, und hält Abstand zum Land, auch zwischen Tausenden von Inseln. Sie liest die Instrumente des Bootes und lernt aus seinen eigenen Aufzeichnungen seine wirkliche Polare. Model check ist aus derselben Arbeit entstanden: Bevor man einer Route traut, will man wissen, welcher Vorhersage man trauen kann.",
     "authorTitle": "Wer dahintersteht",
     "author": "Model check und SailRouter werden von {publisher} entwickelt. Gründer und Entwickler: {author}.",
-    "licenceTitle": "Lizenz",
-    "licence": "Der Code steht unter der MIT-Lizenz, © {year} {publisher}. Die Daten behalten ihre eigenen Bedingungen, siehe oben. SailRouter ist ein Produkt der {publisher}; Name und Logo sind nicht von der Code-Lizenz erfasst."
+    "opensource": {
+      "intro": "Model check ist Open Source: Der gesamte Code dieser Seite und ihres Servers liegt auf GitHub, unter der MIT-Lizenz. Jede und jeder kann nachlesen, wie die Vorhersagen verglichen und die Zahlen berechnet werden, die Methode prüfen, Fehler melden, Verbesserungen vorschlagen oder eine eigene Kopie betreiben.",
+      "repo": {
+        "title": "Was das Repository enthält",
+        "text": "Ein Repository mit allem, worauf diese Seite läuft:",
+        "items": {
+          "backend": { "title": "Server", "text": "der Sammler, der die Vorhersagen speichert und die Messungen lädt, der Vergleich und die Statistik hinter jeder Zahl, der Katalog der Stationen und Modelle sowie die Anfragen an SR.Intelligence." },
+          "frontend": { "title": "Seite", "text": "diese Seite mit Karte, Rangliste, Diagrammen und den Texten in fünf Sprachen." },
+          "tools": { "title": "Werkzeuge", "text": "das Skript, das die weltweite Stationsliste aus den Katalogen der Messnetze und einer Küstenlinie erstellt, und jenes, das die API-Typen der Seite aus dem Server erzeugt." },
+          "tests": { "title": "Tests", "text": "Tests für Server und Seite, von denen keiner das Netz braucht, sodass sich jede Änderung schnell prüfen lässt." }
+        }
+      },
+      "stack": {
+        "title": "Technik",
+        "text": "Der Server ist in Python mit FastAPI geschrieben und hält seine Daten in SQLite; die Seite ist in Vue 3 mit TypeScript, Vite und MapLibre geschrieben. Ein Prozess liefert beides aus, der Sammler läuft daneben. Das README erklärt den Aufbau Schicht für Schicht."
+      },
+      "run": {
+        "title": "Eine eigene Kopie betreiben",
+        "text": "Das README beschreibt jeden Schritt; kurz:",
+        "items": {
+          "needs": { "title": "Voraussetzungen", "text": "Python 3.12 oder neuer mit uv sowie Node.js 22 oder neuer mit npm." },
+          "start": { "title": "Start", "text": "einmal npm install, danach npm run dev für die Entwicklung, oder npm run build und npm start für den Betrieb hinter einem Webserver." },
+          "keys": { "title": "Schlüssel", "text": "Ohne Schlüssel läuft alles über den kostenlosen Zugang von Open-Meteo für nichtkommerzielle Nutzung. Ein Abo-Schlüssel von Open-Meteo hebt dessen Grenzen auf; ein OpenAI-Schlüssel schaltet die Stationsbeschreibungen und Erklärungen ein." }
+        }
+      },
+      "contribute": {
+        "title": "Mitmachen",
+        "text": "Issues und Pull Requests auf GitHub sind willkommen: Fehler in den Zahlen, fehlende oder falsch platzierte Stationen, bessere Texte und Übersetzungen, neue Messnetze oder Modelle. Eine Änderung ist fertig, wenn Tests und Prüfungen durchlaufen und jeder neue Text in allen fünf Sprachen vorliegt."
+      },
+      "licence": {
+        "title": "Lizenz",
+        "text": "Der Code steht unter der MIT-Lizenz, © {year} {publisher}: Er darf frei genutzt, verändert und weitergegeben werden, auch kommerziell, solange der Urheberrechtshinweis erhalten bleibt. Die Daten behalten ihre eigenen Bedingungen, aufgeführt unter „Daten und Quellen“. SailRouter ist ein Produkt der {publisher}; Name und Logo sind nicht von der Code-Lizenz erfasst."
+      }
+    }
   },
   "view": {
     "aria": "Ansicht",
@@ -381,21 +536,21 @@
     "title": {
       "lead": "Mittlerer absoluter Fehler ({value}) nach Vorlaufzeit (± 95 %)",
       "scatter": "{value}: Vorhersage gegen Messung",
-      "diurnal": "Mittlerer Fehler ({value}) nach wahrer Ortszeit",
+      "diurnal": "Mittlerer Fehler ({value}) nach mittlerer Ortszeit",
       "taylor": "Taylor-Diagramm ({value})"
     },
     "about": {
       "time": "Gemessene Werte und die Vorhersagen jedes Modells für dieselben Stunden.",
       "lead": "Wie schnell jedes Modell an Genauigkeit verliert, je weiter es vorausschaut: der Fehler der Vorhersagen, die 0–24 h, 24–48 h … vor der Stunde gemacht wurden, mit 95-%-Intervall.",
       "scatter": "Jede Stunde als Punkt: Messwert nach rechts, Vorhersage nach oben. Auf der gestrichelten 1:1-Linie lag die Vorhersage genau richtig, darüber zu hoch, darunter zu niedrig.",
-      "diurnal": "Der mittlere Fehler für jede Tagesstunde in wahrer Ortszeit. Ein Muster zeigt, dass der Tagesgang (Seebrise, Nächte) schlecht getroffen wird.",
+      "diurnal": "Der mittlere Fehler für jede Tagesstunde in mittlerer Ortszeit. Ein Muster zeigt, dass der Tagesgang (Seebrise, Nächte) schlecht getroffen wird.",
       "taylor": "Korrelation (Winkel) und Streuung im Verhältnis zur Messung (Abstand von der Ecke) in einem Bild. Die Messung liegt bei 1 auf der Achse; je näher ein Modell, desto besser. Gestrichelte Ringe: gleicher zentrierter Fehler."
     },
     "leadAxis": "Vorlaufzeit [h]",
     "maeAxis": "Mittlerer absoluter Fehler",
     "measuredAxis": "Gemessen",
     "forecastAxis": "Vorhersage",
-    "solarHourAxis": "Wahre Ortszeit",
+    "solarHourAxis": "Mittlere Ortszeit",
     "biasAxis": "Mittlerer Fehler (Vorhersage − Messung)",
     "taylorStdAxis": "Standardabweichung / Messung",
     "taylorCorrAxis": "Korrelation",
@@ -403,7 +558,7 @@
     "notForDirection": "Dieses Diagramm ist nicht für Richtungen gedacht.",
     "tip": {
       "lead": "Vorhersagen {from}–{to} h im Voraus",
-      "hour": "{from}–{to} wahre Ortszeit",
+      "hour": "{from}–{to} mittlere Ortszeit",
       "error": "Fehler",
       "crmsd": "Zentrierter Fehler / Streuung der Messung"
     }
