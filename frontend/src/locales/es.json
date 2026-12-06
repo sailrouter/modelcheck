@@ -251,6 +251,7 @@
   "chart": {
     "title": "Medido: {value} (verde) y pronósticos",
     "hint": "Rueda del ratón para ampliar · arrastrar para mover · doble clic para todo el periodo ·",
+    "hintTouch": "Pellizca con dos dedos para ampliar · desliza de lado para mover · toca dos veces para todo el periodo ·",
     "resetZoom": "Restablecer zoom",
     "aria": "Valores medidos y pronosticados a lo largo del tiempo",
     "measured": "Medido",

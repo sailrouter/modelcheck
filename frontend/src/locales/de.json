@@ -251,6 +251,7 @@
   "chart": {
     "title": "Gemessen: {value} (grün) und Vorhersagen",
     "hint": "Mausrad zum Zoomen · ziehen zum Verschieben · Doppelklick für den ganzen Zeitraum ·",
+    "hintTouch": "Mit zwei Fingern zoomen · seitlich wischen zum Verschieben · doppelt tippen für den ganzen Zeitraum ·",
     "resetZoom": "Zoom zurücksetzen",
     "aria": "Gemessene und vorhergesagte Werte über die Zeit",
     "measured": "Gemessen",

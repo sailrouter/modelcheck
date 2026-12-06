@@ -186,6 +186,14 @@ async function showsPhoneLayout(): Promise<void> {
   document.body.querySelector<HTMLButtonElement>(".sheet .close")?.click();
   await flushPromises();
   expect(document.body.querySelector(".sheet")).toBeNull();
+  // The explanation, right under the answer, opens in a sheet (written already in an earlier step).
+  const explain = wrapper.find(".mobile .explain-button");
+  expect(explain.text()).toBe("Show the explanation");
+  await explain.trigger("click");
+  expect(document.body.querySelector(".sheet")?.textContent).toContain("A sea breeze sets in every afternoon.");
+  document.body.querySelector<HTMLButtonElement>(".sheet .close")?.click();
+  await flushPromises();
+  expect(wrapper.find(".chart-card").text()).toContain("Pinch with two fingers to zoom");
   useNarrow().narrow.value = false;
   await flushPromises();
 }

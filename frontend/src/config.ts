@@ -178,6 +178,8 @@ export const MAX_TIME_TICKS = 10;
 export const WHEEL_ZOOM_RATE = 0.0015;
 export const ZOOM_MIN_SPAN_S = 3 * HOUR_S;
 export const DRAG_MIN_PX = 3;
+// Two fingers closer than this count as this far apart, so a pinch never divides by almost nothing.
+export const PINCH_MIN_PX = 10;
 // Hover: a measurement this close to the hour under the cursor is shown; the
 // value box sits this far right of the cursor (left near the edge).
 export const HOVER_MATCH_S = 20 * 60;

@@ -251,6 +251,7 @@
   "chart": {
     "title": "Misurato: {value} (verde) e previsioni",
     "hint": "Rotella per lo zoom · trascina per spostare · doppio clic per tutto il periodo ·",
+    "hintTouch": "Pizzica con due dita per lo zoom · scorri di lato per spostare · doppio tocco per tutto il periodo ·",
     "resetZoom": "Annulla zoom",
     "aria": "Valori misurati e previsti nel tempo",
     "measured": "Misurato",

@@ -251,6 +251,7 @@
   "chart": {
     "title": "Mesuré : {value} (vert) et prévisions",
     "hint": "Molette pour zoomer · glisser pour déplacer · double-clic pour toute la période ·",
+    "hintTouch": "Pincer à deux doigts pour zoomer · glisser sur le côté pour déplacer · toucher deux fois pour toute la période ·",
     "resetZoom": "Annuler le zoom",
     "aria": "Valeurs mesurées et prévues dans le temps",
     "measured": "Mesuré",

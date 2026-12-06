@@ -8,6 +8,7 @@ import { CHART_TAB_TIME, CHART_TABS, CSV_FILE_PREFIX } from "../config";
 import { useComparison } from "../composables/useComparison";
 import { useElementSize } from "../composables/useElementSize";
 import { useModels } from "../composables/useModels";
+import { useNarrow } from "../composables/useNarrow";
 import { useSelection } from "../composables/useSelection";
 import { useTableOrder } from "../composables/useTableOrder";
 import { useText } from "../composables/useText";
@@ -30,6 +31,8 @@ const box = ref<HTMLElement | null>(null);
 const { width, height } = useElementSize(box);
 const tip = ref<Tip | null>(null);
 const { order } = useTableOrder();
+// The phone layout: the hint names the touch gestures instead of mouse and wheel.
+const { narrow } = useNarrow();
 
 // The easy view only has the time series.
 const tab = computed(() => (selection.isSci.value ? selection.chartTab.value : CHART_TAB_TIME));
@@ -82,7 +85,7 @@ function exportData(): void {
     </div>
     <div class="head">
       <h2 :title="titleHint">{{ title }}</h2>
-      <span v-if="tab === CHART_TAB_TIME" class="muted">{{ t("chart.hint") }}
+      <span v-if="tab === CHART_TAB_TIME" class="muted">{{ t(narrow ? "chart.hintTouch" : "chart.hint") }}
         <button v-if="selection.zoom.value" type="button" class="btn-small" @click="selection.zoom.value = null">
           {{ t("chart.resetZoom") }}
         </button>

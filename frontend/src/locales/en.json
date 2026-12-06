@@ -251,6 +251,7 @@
   "chart": {
     "title": "Measured {value} (green) and forecasts",
     "hint": "Mouse wheel to zoom · drag to move · double-click for the whole period ·",
+    "hintTouch": "Pinch with two fingers to zoom · swipe sideways to move · double-tap for the whole period ·",
     "resetZoom": "Reset zoom",
     "aria": "Measured and forecast values over time",
     "measured": "Measured",

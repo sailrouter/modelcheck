@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Measured values and each shown model's forecast over time. The wheel
-// zooms, dragging moves the window, a double click resets; hovering shows
+// Measured values and each shown model's forecast over time. The wheel or a
+// two-finger pinch zooms, dragging moves the window, a double click (or
+// double tap) resets; hovering shows
 // every value of the hour under the pointer, the models in `models` order
 // (the ranking list's).
 import { computed, ref, useId } from "vue";
@@ -8,7 +9,8 @@ import { computed, ref, useId } from "vue";
 import type { Series, SeriesPoint } from "../../api/client";
 import {
   AXIS_FONT_PX, AXIS_TITLE_X_PX, CSS_AXIS_TEXT, CSS_GRID, CSS_TIME_GRID, DOT_RADIUS_MODEL_PX, DOT_RADIUS_OBS_PX,
-  DRAG_MIN_PX, HOUR_S, HOVER_MATCH_S, MARGIN, MODEL_LINE_PX, OBS_LINE_PX, TICK_LABEL_GAP_PX, WHEEL_ZOOM_RATE,
+  DRAG_MIN_PX, HOUR_S, HOVER_MATCH_S, MARGIN, MODEL_LINE_PX, OBS_LINE_PX, PINCH_MIN_PX, TICK_LABEL_GAP_PX,
+  WHEEL_ZOOM_RATE,
 } from "../../config";
 import { useModels } from "../../composables/useModels";
 import { useSelection } from "../../composables/useSelection";
@@ -87,9 +89,38 @@ function tipAt(x: number): Tip {
 // --- Zoom and drag --------------------------------------------------------------------
 // While dragging: where it started and the window then.
 const drag = ref<{ x: number; from: number; to: number; moved: boolean } | null>(null);
+// Fingers (or pointers) on the chart: pointer id -> x in the box. Two of them pinch.
+const pointers = new Map<number, number>();
+// While pinching: the fingers' distance and the time between them at the start, and the window's span then.
+const pinch = ref<{ dist: number; time: number; span: number } | null>(null);
 
 function boxX(event: MouseEvent): number {
   return event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left;
+}
+
+function fingerPair(): [number, number] | null {
+  const [a, b] = [...pointers.values()];
+  return a === undefined || b === undefined ? null : [a, b];
+}
+
+function startPinch(): void {
+  const pair = fingerPair();
+  if (!pair) return;
+  const view = viewRange(props.series, selection.zoom.value);
+  drag.value = null;
+  emit("hover", null);
+  pinch.value = { dist: Math.max(Math.abs(pair[0] - pair[1]), PINCH_MIN_PX), time: timeAt(sc.value, (pair[0] + pair[1]) / 2),
+    span: view.to - view.from };
+}
+
+function movePinch(): void {
+  // Fingers apart: a shorter window; the time that was between them stays between them.
+  const p = pinch.value;
+  const pair = fingerPair();
+  if (!p || !pair) return;
+  const span = (p.span * p.dist) / Math.max(Math.abs(pair[0] - pair[1]), PINCH_MIN_PX);
+  const from = p.time - (((pair[0] + pair[1]) / 2 - MARGIN.left) / sc.value.w) * span;
+  selection.zoom.value = clampWindow(props.series, from, from + span);
 }
 
 function onWheel(event: WheelEvent): void {
@@ -106,13 +137,23 @@ function onWheel(event: WheelEvent): void {
 function onDown(event: PointerEvent): void {
   const x = boxX(event);
   if (!inPlot(sc.value, x)) return;
+  pointers.set(event.pointerId, x);
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  if (pointers.size === 2) {
+    startPinch();
+    return;
+  }
   const view = viewRange(props.series, selection.zoom.value);
   drag.value = { x, from: view.from, to: view.to, moved: false };
-  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 }
 
 function onMove(event: PointerEvent): void {
   const x = boxX(event);
+  if (pointers.has(event.pointerId)) pointers.set(event.pointerId, x);
+  if (pinch.value) {
+    movePinch();
+    return;
+  }
   const d = drag.value;
   if (d && (d.moved || Math.abs(x - d.x) >= DRAG_MIN_PX)) {
     d.moved = true;
@@ -126,9 +167,12 @@ function onMove(event: PointerEvent): void {
 }
 
 function onUp(event: PointerEvent): void {
-  if (!drag.value) return;
+  // A finger lifted (or the browser took over to scroll the page): a pinch ends without a jump.
+  pointers.delete(event.pointerId);
+  if (pinch.value && pointers.size < 2) pinch.value = null;
   drag.value = null;
-  (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+  const box = event.currentTarget as HTMLElement;
+  if (box.hasPointerCapture(event.pointerId)) box.releasePointerCapture(event.pointerId);
 }
 
 function onLeave(): void {
@@ -184,6 +228,8 @@ const clipId = `plot-clip-${useId()}`;
 </template>
 
 <style scoped>
-.chart { width: 100%; height: 100%; display: block; overflow: visible; cursor: grab; user-select: none; touch-action: none; }
+/* pan-y: on a touch screen a vertical swipe still scrolls the page; a sideways swipe moves the window and a
+   pinch zooms (both handled here, not by the browser). */
+.chart { width: 100%; height: 100%; display: block; overflow: visible; cursor: grab; user-select: none; touch-action: pan-y; }
 .chart.dragging { cursor: grabbing; }
 </style>
