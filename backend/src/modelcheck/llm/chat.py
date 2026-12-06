@@ -269,9 +269,22 @@ def check_budget() -> None:
 
 def record_usage(answer: dict[str, Any]) -> None:
     """Count the call's tokens (prompt, reasoning and reply) for today."""
-    usage = answer.get("usage") or {}
-    tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
-    store.add_llm_usage(_today(), int(tokens) if isinstance(tokens, int) else 0)
+    usage = answer.get("usage")
+    store.add_llm_usage(_today(), usage_of(usage if isinstance(usage, dict) else {}))
+
+
+def count(value: object) -> int:
+    return value if isinstance(value, int) else 0
+
+
+def usage_of(usage: dict[str, Any]) -> store.LlmUsage:
+    """OpenAI's usage, split by price: input it had not cached, cached input
+    (the fixed system prompt, a tenth of the price), output with the reasoning."""
+    details = usage.get("prompt_tokens_details")
+    cached = count(details.get("cached_tokens")) if isinstance(details, dict) else 0
+    prompt = count(usage.get("prompt_tokens"))
+    return store.LlmUsage(count(usage.get("total_tokens")), max(prompt - cached, 0), cached,
+                          count(usage.get("completion_tokens")))
 
 
 def request_body(system: str, messages: list[dict[str, str]], max_tokens: int) -> dict[str, Any]:
@@ -294,8 +307,8 @@ def _complete(system: str, messages: list[dict[str, str]], max_tokens: int) -> s
     if key is None:
         raise RuntimeError("chat_unavailable")
     check_budget()
-    req = urllib.request.Request(  # noqa: S310 (fixed https URL from config)
-        config.OPENAI_URL,
+    req = urllib.request.Request(  # noqa: S310 (URL from config, set by the operator)
+        config.CHAT_URL,
         data=json.dumps(request_body(system, messages, max_tokens)).encode("utf-8"),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         method="POST",

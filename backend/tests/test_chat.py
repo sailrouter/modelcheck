@@ -57,7 +57,7 @@ class ChatTest(StoreTestCase):
             chat.answer_text({"choices": [{"message": {"content": ""}}]})
 
     def test_the_daily_budget_stops_every_call(self) -> None:
-        store.add_llm_usage(chat._today(), config.LLM_DAILY_TOKEN_BUDGET)  # pyright: ignore[reportPrivateUsage]
+        store.add_llm_usage(chat._today(), store.LlmUsage(config.LLM_DAILY_TOKEN_BUDGET))  # pyright: ignore[reportPrivateUsage]
         with self.assertRaises(RuntimeError) as caught:
             chat.check_budget()
         self.assertEqual(str(caught.exception), "chat_budget_used")
@@ -66,3 +66,15 @@ class ChatTest(StoreTestCase):
         chat.record_usage({"usage": {"total_tokens": 1234}})
         chat.record_usage({"usage": {"total_tokens": 66}})
         self.assertEqual(store.llm_tokens(chat._today()), 1300)  # pyright: ignore[reportPrivateUsage]
+
+    def test_tokens_are_split_by_price(self) -> None:
+        usage = {"total_tokens": 9000, "prompt_tokens": 6000, "completion_tokens": 3000,
+                 "prompt_tokens_details": {"cached_tokens": 4000}}
+        self.assertEqual(chat.usage_of(usage), store.LlmUsage(9000, 2000, 4000, 3000))
+        self.assertEqual(chat.usage_of({"total_tokens": 5}), store.LlmUsage(5))
+        chat.record_usage({"usage": usage})
+        chat.record_usage({"usage": usage})
+        with store._db() as conn:  # pyright: ignore[reportPrivateUsage]
+            row = conn.execute("SELECT requests, tokens, input_tokens, cached_tokens, output_tokens "
+                               "FROM llm_usage").fetchone()
+        self.assertEqual(row, (2, 18000, 4000, 8000, 6000))

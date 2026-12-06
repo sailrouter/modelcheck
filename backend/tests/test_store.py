@@ -59,3 +59,18 @@ class TrackedStoreTest(StoreTestCase):
     def test_heights_are_stored(self) -> None:
         store.set_station_height("42058", 4.1)
         self.assertEqual(store.station_heights(), {"42058": 4.1})
+
+
+class AddedColumnsTest(StoreTestCase):
+    def test_an_older_database_gets_the_token_split(self) -> None:
+        # The table as it was before the split, with a day already counted.
+        with store._db() as conn:  # pyright: ignore[reportPrivateUsage]
+            conn.execute("DROP TABLE llm_usage")
+            conn.execute("CREATE TABLE llm_usage (day TEXT PRIMARY KEY, requests INTEGER NOT NULL, "
+                         "tokens INTEGER NOT NULL)")
+            conn.execute("INSERT INTO llm_usage VALUES ('2026-12-01', 3, 24000)")
+        store.init_db()
+        store.add_llm_usage("2026-12-01", store.LlmUsage(9000, 2000, 4000, 3000))
+        with store._db() as conn:  # pyright: ignore[reportPrivateUsage]
+            row = conn.execute("SELECT * FROM llm_usage").fetchone()
+        self.assertEqual(row, ("2026-12-01", 4, 33000, 2000, 4000, 3000))

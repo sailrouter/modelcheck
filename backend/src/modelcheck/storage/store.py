@@ -70,9 +70,12 @@ CREATE TABLE IF NOT EXISTS station_meta (
     height_m REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS llm_usage (
-    day      TEXT PRIMARY KEY,
-    requests INTEGER NOT NULL,
-    tokens   INTEGER NOT NULL
+    day           TEXT PRIMARY KEY,
+    requests      INTEGER NOT NULL,
+    tokens        INTEGER NOT NULL,
+    input_tokens  INTEGER NOT NULL DEFAULT 0,
+    cached_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS silent (
     station TEXT PRIMARY KEY,
@@ -102,6 +105,15 @@ CREATE TABLE IF NOT EXISTS station_descriptions (
     PRIMARY KEY (station, lang)
 );
 """
+
+# Columns added to a table after it was first made (see add_missing_columns):
+# the tokens split by price (input not cached, cached input, output with the
+# reasoning), so the admin page can price them; before, only the total.
+_ADDED_COLUMNS = (
+    ("llm_usage", "input_tokens", "INTEGER NOT NULL DEFAULT 0"),
+    ("llm_usage", "cached_tokens", "INTEGER NOT NULL DEFAULT 0"),
+    ("llm_usage", "output_tokens", "INTEGER NOT NULL DEFAULT 0"),
+)
 
 # One row per (observation at a full hour, forecast for that hour issued
 # before it). The observation is rounded to the nearest hour and kept
@@ -220,6 +232,17 @@ def _db() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with _db() as conn:
         conn.executescript(_SCHEMA)
+        add_missing_columns(conn)
+
+
+def add_missing_columns(conn: sqlite3.Connection) -> None:
+    """Columns added after a table was first made: a database from before
+    gets them on start, with their default for the rows it already has."""
+    for table, column, kind in _ADDED_COLUMNS:
+        # Table, column and type come from _ADDED_COLUMNS, never from outside.
+        have = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in have:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
 
 
 def insert_observations(rows: Iterable[Observation]) -> int:
@@ -439,13 +462,27 @@ def seed_tracked(stations: list[str], now: int) -> None:
             conn.executemany("INSERT INTO tracked VALUES (?, ?)", [(s, now) for s in stations])
 
 
-def add_llm_usage(day: str, tokens: int) -> None:
+@dataclass(frozen=True)
+class LlmUsage:
+    """One call's tokens: the total (for the daily budget) and its parts by price."""
+
+    total: int
+    input: int = 0
+    cached: int = 0
+    output: int = 0
+
+
+def add_llm_usage(day: str, usage: LlmUsage) -> None:
     """Count one SR.Intelligence call and its tokens for the UTC day (YYYY-MM-DD)."""
     with _db() as conn:
         conn.execute(
-            "INSERT INTO llm_usage VALUES (?, 1, ?) ON CONFLICT(day) DO UPDATE SET "
-            "requests = requests + 1, tokens = tokens + excluded.tokens",
-            (day, tokens),
+            "INSERT INTO llm_usage (day, requests, tokens, input_tokens, cached_tokens, output_tokens) "
+            "VALUES (?, 1, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET "
+            "requests = requests + 1, tokens = tokens + excluded.tokens, "
+            "input_tokens = input_tokens + excluded.input_tokens, "
+            "cached_tokens = cached_tokens + excluded.cached_tokens, "
+            "output_tokens = output_tokens + excluded.output_tokens",
+            (day, usage.total, usage.input, usage.cached, usage.output),
         )
 
 

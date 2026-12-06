@@ -220,6 +220,7 @@ Environment variables:
 | `MODELCHECK_URL_PREFIX` | (empty: the site's root) | Path the page answers under, e.g. `/modelcheck`; must match `BASE` in `frontend/vite.config.ts` |
 | `MODELCHECK_ENV_FILE` | `./.env` | The file the variables below are read from |
 | `OPENAI_API_KEY` | (none) | Key for the explanations |
+| `MODELCHECK_CHAT_URL` | OpenAI's Chat Completions | Where the requests go; any server in OpenAI's format, e.g. a local Ollama (`http://<host>:11434/v1/chat/completions`) |
 | `MODELCHECK_CHAT_MODEL` | `gpt-5.5` | OpenAI model for the explanations |
 | `MODELCHECK_CHAT_REASONING_EFFORT` | (unset: the model's default) | How long the model thinks: `low`, `medium`, `high`; less is cheaper |
 | `MODELCHECK_LLM_DAILY_TOKENS` | `1500000` | Daily token budget for the explanations |

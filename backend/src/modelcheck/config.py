@@ -191,7 +191,11 @@ SCORE_WINDOW_DAYS_DEFAULT = 7
 SCORE_WINDOW_DAYS_MAX = RETENTION_DAYS
 # --- SR.Intelligence (OpenAI Chat Completions) ------------------------------
 
-OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+# Where the Chat Completions requests go. Any server that speaks OpenAI's
+# format works, e.g. a local Ollama for tests
+# (http://<host>:11434/v1/chat/completions, with MODELCHECK_CHAT_MODEL set to
+# one of its models and any OPENAI_API_KEY, which Ollama ignores).
+CHAT_URL = os.environ.get("MODELCHECK_CHAT_URL", "https://api.openai.com/v1/chat/completions").strip()
 # The key comes from this environment variable (normally set in .env); it
 # is never copied or logged. No key: explanations and descriptions are off.
 OPENAI_KEY_ENV = "OPENAI_API_KEY"
