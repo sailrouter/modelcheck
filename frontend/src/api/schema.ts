@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/modelcheck/api/stations": {
+    "/api/stations": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Stations */
-        get: operations["get_stations_modelcheck_api_stations_get"];
+        get: operations["get_stations_api_stations_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21,7 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/station": {
+    "/api/station": {
         parameters: {
             query?: never;
             header?: never;
@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Station */
-        get: operations["get_station_modelcheck_api_station_get"];
+        get: operations["get_station_api_station_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/describe": {
+    "/api/describe": {
         parameters: {
             query?: never;
             header?: never;
@@ -46,7 +46,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Description */
-        get: operations["get_description_modelcheck_api_describe_get"];
+        get: operations["get_description_api_describe_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/model_cells": {
+    "/api/model_cells": {
         parameters: {
             query?: never;
             header?: never;
@@ -63,7 +63,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Model Cells */
-        get: operations["get_model_cells_modelcheck_api_model_cells_get"];
+        get: operations["get_model_cells_api_model_cells_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/status": {
+    "/api/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -80,7 +80,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Status */
-        get: operations["get_status_modelcheck_api_status_get"];
+        get: operations["get_status_api_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -89,7 +89,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/recent": {
+    "/api/recent": {
         parameters: {
             query?: never;
             header?: never;
@@ -97,7 +97,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Recent */
-        get: operations["get_recent_modelcheck_api_recent_get"];
+        get: operations["get_recent_api_recent_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -106,7 +106,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/track": {
+    "/api/track": {
         parameters: {
             query?: never;
             header?: never;
@@ -116,14 +116,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Post Track */
-        post: operations["post_track_modelcheck_api_track_post"];
+        post: operations["post_track_api_track_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/scores": {
+    "/api/scores": {
         parameters: {
             query?: never;
             header?: never;
@@ -131,7 +131,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Scores */
-        get: operations["get_scores_modelcheck_api_scores_get"];
+        get: operations["get_scores_api_scores_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -140,7 +140,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/series": {
+    "/api/series": {
         parameters: {
             query?: never;
             header?: never;
@@ -148,7 +148,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Series */
-        get: operations["get_series_modelcheck_api_series_get"];
+        get: operations["get_series_api_series_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -157,7 +157,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modelcheck/api/explain": {
+    "/api/explain": {
         parameters: {
             query?: never;
             header?: never;
@@ -167,7 +167,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Post Explain */
-        post: operations["post_explain_modelcheck_api_explain_post"];
+        post: operations["post_explain_api_explain_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -569,7 +569,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_stations_modelcheck_api_stations_get: {
+    get_stations_api_stations_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -589,7 +589,7 @@ export interface operations {
             };
         };
     };
-    get_station_modelcheck_api_station_get: {
+    get_station_api_station_get: {
         parameters: {
             query: {
                 station: string;
@@ -630,7 +630,7 @@ export interface operations {
             };
         };
     };
-    get_description_modelcheck_api_describe_get: {
+    get_description_api_describe_get: {
         parameters: {
             query: {
                 station: string;
@@ -698,7 +698,7 @@ export interface operations {
             };
         };
     };
-    get_model_cells_modelcheck_api_model_cells_get: {
+    get_model_cells_api_model_cells_get: {
         parameters: {
             query: {
                 station: string;
@@ -738,7 +738,7 @@ export interface operations {
             };
         };
     };
-    get_status_modelcheck_api_status_get: {
+    get_status_api_status_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -758,7 +758,7 @@ export interface operations {
             };
         };
     };
-    get_recent_modelcheck_api_recent_get: {
+    get_recent_api_recent_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -778,7 +778,7 @@ export interface operations {
             };
         };
     };
-    post_track_modelcheck_api_track_post: {
+    post_track_api_track_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -829,7 +829,7 @@ export interface operations {
             };
         };
     };
-    get_scores_modelcheck_api_scores_get: {
+    get_scores_api_scores_get: {
         parameters: {
             query: {
                 station: string;
@@ -871,7 +871,7 @@ export interface operations {
             };
         };
     };
-    get_series_modelcheck_api_series_get: {
+    get_series_api_series_get: {
         parameters: {
             query: {
                 station: string;
@@ -914,7 +914,7 @@ export interface operations {
             };
         };
     };
-    post_explain_modelcheck_api_explain_post: {
+    post_explain_api_explain_post: {
         parameters: {
             query?: never;
             header?: never;

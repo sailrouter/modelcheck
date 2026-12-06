@@ -6,8 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 
-// The page and its API live under this prefix (backend config.URL_PREFIX).
-const BASE = "/modelcheck/";
+// The page and its API live at the site's root (models.sailrouter.ai/);
+// keep it in step with the backend's config.URL_PREFIX ("" there for "/").
+const BASE = "/";
 // The backend while developing (backend config LISTEN_HOST / LISTEN_PORT).
 const API_TARGET = "http://127.0.0.1:8780";
 // Vite's own port; 5173-5184 are taken by other projects on this machine.

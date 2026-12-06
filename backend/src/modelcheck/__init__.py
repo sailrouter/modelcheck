@@ -2,7 +2,7 @@
 
 Layers, each importing only from the ones below it:
 
-- `api`: FastAPI routes, password check, the single-page app
+- `api`: FastAPI routes, security headers, the single-page app
 - `service`: what each answer holds (stations, comparison, SR.Intelligence)
 - `collect`: the background collector and the data sources
 - `llm`: SR.Intelligence's prompts and calls

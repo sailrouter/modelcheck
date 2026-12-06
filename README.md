@@ -27,7 +27,7 @@ worldwide from Copernicus Marine (green on the map).
 - **Ranking list and chart:** one tab per quantity the station measures,
   every model's errors in the chosen lead time, and the measured values
   against each model's forecast, with a drag handle between them.
-- **About page** (`/modelcheck/about`, linked from the footer): what the
+- **About page** (`/about`, linked from the footer): what the
   page does, data and credits, SailRouter, licence.
 
 Two views:
@@ -47,7 +47,7 @@ One process serves everything: a FastAPI application with the collector
 running beside it in a thread, and the built Vue page as static files.
 
 ```
- browser ──HTTP (Basic auth)──▶ api/        routes, password, the built page
+ browser ──────HTTP──────────▶ api/        routes, security headers, the built page
                                   │
                                 service/    what each answer holds
                                   │   ╲
@@ -64,7 +64,7 @@ ones below it:
 
 | Layer | Holds |
 | --- | --- |
-| `api/` | `app.py` (password check and security headers on every request, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
+| `api/` | `app.py` (security headers on every answer, error bodies, the collector in the lifespan), `routes.py` (the JSON API), `models.py` (Pydantic shapes of every answer), `spa.py` (the built page, `index.html` for every other path) |
 | `service/` | `stations.py` (station list, one station, model grid cells, tracking), `comparison.py` (scores and series for a selection), `intelligence.py` (descriptions and explanations with cache and rate limits), `ratelimit.py` (per-client limits), `errors.py` (refusals with a code the page writes out) |
 | `collect/` | `collector.py` (one worker thread: the tracked stations' forecasts every 3 h; a station's last week when it is first opened, and what it misses when it is opened again), `sources/` (`metar`, `ndbc`, `copernicus` (daily NetCDF files), `open_meteo`, `hourly` for what the buoy sources share, and `web` for the shared HTTP requests with retries) |
 | `llm/` | `chat.py`: the fixed prompts, the facts handed to the model, the daily token budget |
@@ -72,9 +72,10 @@ ones below it:
 | `storage/` | `store.py`: the SQLite store |
 | `config.py` | every tunable value, with environment variables for paths and ports |
 
-The API answers under `/modelcheck/api`: `stations`, `station`, `describe`,
+The page is at the site's root (https://models.sailrouter.ai/), the API
+answers under `/api`: `stations`, `station`, `describe`,
 `model_cells`, `status`, `recent`, `track`, `scores`, `series`, `explain`. Its schema
-is at `/modelcheck/api/openapi.json`. Only times at least one hour in the
+is at `/api/openapi.json`. Only times at least one hour in the
 past are ever returned (Google's terms for WeatherNext 3).
 
 **Frontend** (`frontend/src/`): Vue 3 with TypeScript, Vite, Tailwind,
@@ -102,15 +103,15 @@ backend/            Python package (FastAPI), tests and tools
   src/modelcheck/   api/, service/, collect/, llm/, engine/, storage/, config.py
   data/             the station list (built by tools/build_stations.py)
   tests/            pytest, one file per module
-  tools/            set_password.py, build_stations.py, export_openapi.py
+  tools/            build_stations.py, export_openapi.py
 frontend/           Vue 3 single-page app
   src/              api/, components/, composables/, utils/, locales/, config.ts
   public/           logo and icon
   dist/             the built page (npm run build, not versioned)
 scripts/            generate-api-types.sh
-var/                runtime data: database, password hash, log (not versioned)
+var/                runtime data: database, log (not versioned)
 .env                secrets and per-machine settings (not versioned, see Settings)
-package.json        npm run dev / build / start / test / lint / types / set-password
+package.json        npm run dev / build / start / test / lint / types
 ```
 
 ## Requirements
@@ -122,8 +123,7 @@ package.json        npm run dev / build / start / test / lint / types / set-pass
 ## Set up
 
 ```bash
-npm install            # frontend packages, and the backend's environment (uv sync)
-npm run set-password   # once: username and password for the page (npm start)
+npm install   # frontend packages, and the backend's environment (uv sync)
 ```
 
 ## Develop
@@ -133,11 +133,9 @@ npm run dev
 ```
 
 This starts the API on `http://127.0.0.1:8780` and Vite on
-`http://127.0.0.1:5190/modelcheck/`. Open the Vite address: the page
-reloads on every change, and Vite passes `/modelcheck/api` to the backend.
-In development no password is asked (`python -m modelcheck --dev`, refused
-unless the server listens on a loopback address); `npm start` always asks
-for it. After a change to Python code, stop with Ctrl+C and start again.
+`http://127.0.0.1:5190/`. Open the Vite address: the page reloads on
+every change, and Vite passes `/api` to the backend.
+After a change to Python code, stop with Ctrl+C and start again.
 
 The collector runs inside the API process: tracked stations get their
 newest forecasts saved every 3 h. Measurements are not polled; they are
@@ -150,7 +148,7 @@ hours to a day late, so each load reads at least their last two days.
 
 ```bash
 npm run build   # the page into frontend/dist
-npm start       # API and page on http://127.0.0.1:8780/modelcheck/
+npm start       # API and page on http://127.0.0.1:8780/
 ```
 
 The server hands out what is in `frontend/dist`: a change to the page shows
@@ -158,10 +156,10 @@ only after the next `npm run build` (a reload is enough then; the server
 need not restart). Files under `assets/` carry a content hash and are cached
 for good, `index.html` never.
 
-Behind a reverse proxy, pass the prefix through unchanged, e.g. nginx:
+Behind a reverse proxy, pass every path through unchanged, e.g. nginx:
 
 ```nginx
-location /modelcheck/ {
+location / {
     proxy_pass http://127.0.0.1:8780;
     # The rate limits count per client; trusted only from 127.0.0.1.
     proxy_set_header X-Real-IP $remote_addr;
@@ -170,8 +168,9 @@ location /modelcheck/ {
 
 ### Protection built in
 
-- Every request, the page included, needs the password (HTTP Basic). Run
-  it only behind HTTPS. Passwords are at least 12 characters.
+The page is public: no password, no accounts. What protects the server
+and the paid services behind it:
+
 - Every answer carries `nosniff`, a strict Referrer-Policy, a ban on being
   framed by other sites and a Permissions-Policy (`SECURITY_HEADERS` in
   `config.py`).
@@ -180,11 +179,12 @@ location /modelcheck/ {
   token budget) and station loads and grid-cell fetches from Open-Meteo
   (`OPEN_RATE_*`; beyond them `/track` answers 429 and the page asks to
   wait a few minutes).
+- At most `TRACKED_MAX` stations get their forecasts saved every 3 h; a
+  station nobody opens for `TRACKED_EXPIRY_DAYS` drops out.
 - Bodies larger than `MAX_BODY_BYTES` or of unstated length (chunked) are
   refused.
 
-Basic auth has no lockout after failed tries; limit login attempts in
-nginx (`limit_req`) in production.
+In production, nginx limits requests per address (`limit_req`) on top.
 
 ## Settings
 
@@ -196,11 +196,11 @@ Environment variables:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `MODELCHECK_DATA_DIR` | `./var` | Database, password file, log |
+| `MODELCHECK_DATA_DIR` | `./var` | Database, log |
 | `MODELCHECK_FRONTEND_DIR` | `./frontend/dist` | The built page the server hands out |
 | `MODELCHECK_HOST` | `127.0.0.1` | Listen address |
 | `MODELCHECK_PORT` | `8780` | Listen port |
-| `MODELCHECK_URL_PREFIX` | `/modelcheck` | Path the page answers under (also `base` in `frontend/vite.config.ts`) |
+| `MODELCHECK_URL_PREFIX` | (empty: the site's root) | Path the page answers under, e.g. `/modelcheck`; must match `BASE` in `frontend/vite.config.ts` |
 | `MODELCHECK_ENV_FILE` | `./.env` | The file the variables below are read from |
 | `OPENAI_API_KEY` | (none) | Key for the explanations |
 | `MODELCHECK_CHAT_MODEL` | `gpt-5.5` | OpenAI model for the explanations |

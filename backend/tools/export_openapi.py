@@ -18,8 +18,7 @@ def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         return 1
-    # The schema does not depend on the password: the app is built without one.
-    schema = create_app(None, run_collector=False).openapi()
+    schema = create_app(run_collector=False).openapi()
     Path(sys.argv[1]).write_text(json.dumps(schema, indent=2), encoding="utf-8")
     return 0
 

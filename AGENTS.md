@@ -10,14 +10,16 @@ Model check compares saved forecasts of about 25 weather and wave models
 with measurements at coastal stations and buoys (METAR, NDBC, Copernicus
 Marine). One process serves everything: FastAPI (`backend/`) with the
 collector in a thread beside it, and the built Vue 3 page
-(`frontend/dist`). Data lives in SQLite under `var/`. The page answers
-under `/modelcheck` (production: models.sailrouter.ai behind nginx).
+(`frontend/dist`). Data lives in SQLite under `var/`. The page answers at
+the site's root, the API under `/api` (production: https://models.sailrouter.ai
+behind nginx). The prefix is `URL_PREFIX` in config.py and `BASE` in
+vite.config.ts; change both together.
 
 ## Layout
 
 ```
 backend/src/modelcheck/
-  api/        app.py (password, security headers, error bodies), routes.py, models.py (Pydantic), spa.py
+  api/        app.py (security headers, error bodies), routes.py, models.py (Pydantic), spa.py
   service/    stations.py, comparison.py, intelligence.py, ratelimit.py, errors.py
   collect/    collector.py (worker thread), progress.py, sources/ (metar, ndbc, copernicus, open_meteo, hourly, web)
   llm/        chat.py: SR.Intelligence (OpenAI) with fixed prompts and the daily token budget
@@ -25,7 +27,7 @@ backend/src/modelcheck/
   storage/    store.py (SQLite)
   config.py   every tunable value of the backend
 backend/tests/   pytest, one file per module; helpers.py has StoreTestCase (fresh DB, fresh rate limits)
-backend/tools/   set_password.py, build_stations.py, export_openapi.py
+backend/tools/   build_stations.py, export_openapi.py
 backend/data/    stations_world.json (built offline, versioned)
 frontend/src/
   api/          client.ts (typed calls), schema.ts (GENERATED, never edit by hand)
@@ -108,11 +110,15 @@ These are enforced in review; break none of them.
 
 ## Security rules
 
-- Every request needs HTTP Basic auth (`api/app.py`); `--dev` skips it
-  only on loopback. Every answer carries `config.SECURITY_HEADERS`.
+- The page is public: no password, no accounts. Treat every request as
+  coming from an anonymous stranger on the internet. Every answer carries
+  `config.SECURITY_HEADERS`.
 - Requests that cost money upstream are rate limited per client
   (`service/ratelimit.py`): SR.Intelligence calls, station loads and
-  grid-cell fetches (`OPEN_RATE_*`). New paid calls need a limit too.
+  grid-cell fetches (`OPEN_RATE_*`). New paid calls need a limit too, and
+  anything that grows with use needs a cap (like `TRACKED_MAX`).
+- Never add an endpoint that changes shared state beyond what a viewer
+  needs (tracking a station they open), and never expose server internals.
 - The client address comes from `X-Real-IP` only when the request arrives
   from loopback (nginx). Do not trust other forwarded headers.
 - Request bodies: `limit_body` refuses large and chunked bodies; use it on
@@ -123,8 +129,8 @@ These are enforced in review; break none of them.
   `v-html`.
 - Never log URLs with their query string (`web.without_query`): the
   Open-Meteo key travels there. Never print or log secrets.
-- Secrets live in `.env` and `var/` (gitignored, mode 600); nothing secret
-  in the repo, its history or test fixtures.
+- Secrets live in `.env` (gitignored, mode 600); nothing secret in the
+  repo, its history or test fixtures.
 
 ## Traps
 

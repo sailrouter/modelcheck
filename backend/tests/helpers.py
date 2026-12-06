@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import base64
 import unittest
 
 from modelcheck import config
@@ -14,11 +13,6 @@ HOUR = 3600
 STATION = Station("LDRI", "Rijeka", 45.218, 14.573, "metar", "")
 GLOBAL = Model("om_a", "A", "model_a", ENDPOINT_FORECAST, 72, None, True, 25.0)
 OTHER = Model("om_b", "B", "model_b", ENDPOINT_FORECAST, 48, None, True, 10.0)
-
-
-def basic(user: str, password: str) -> str:
-    """An `Authorization: Basic …` header value."""
-    return "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()
 
 
 class StoreTestCase(unittest.TestCase):

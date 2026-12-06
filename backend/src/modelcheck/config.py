@@ -23,14 +23,13 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 ENV_FILE = Path(os.environ.get("MODELCHECK_ENV_FILE", str(REPO_ROOT / ".env")))
 load_dotenv(ENV_FILE)
 BACKEND_DIR = REPO_ROOT / "backend"
-# Runtime data: SQLite database, password file, log. The whole
+# Runtime data: SQLite database, log. The whole
 # folder is gitignored and never deployed.
 DATA_DIR = Path(os.environ.get("MODELCHECK_DATA_DIR", str(REPO_ROOT / "var")))
 DB_FILE = DATA_DIR / "modelcheck.db"
 # How long a database call waits for another one's write lock (the
 # collector thread and the web requests share the file).
 DB_TIMEOUT_S = 30.0
-AUTH_FILE = DATA_DIR / "auth.json"
 LOG_FILE = DATA_DIR / "modelcheck.log"
 # The built single-page app the server hands out (npm run build). In
 # development Vite serves it instead and proxies the API to this server.
@@ -44,19 +43,14 @@ STATIONS_FILE = BACKEND_DIR / "data" / "stations_world.json"
 
 LISTEN_HOST = os.environ.get("MODELCHECK_HOST", "127.0.0.1")
 LISTEN_PORT = int(os.environ.get("MODELCHECK_PORT", "8780"))
-# Path prefix the page and its API answer under (a reverse proxy passes
-# e.g. example.org/modelcheck/ through unchanged).
-URL_PREFIX = os.environ.get("MODELCHECK_URL_PREFIX", "/modelcheck")
+# Path prefix the page and its API answer under: "" for the site's root
+# (models.sailrouter.ai/), or e.g. "/modelcheck" for example.org/modelcheck/.
+# Must match BASE in frontend/vite.config.ts.
+URL_PREFIX = os.environ.get("MODELCHECK_URL_PREFIX", "")
 # Behind nginx every request comes from this machine; the visitor's address
 # (for the chat's rate limit) is in this header, trusted only from these peers.
 FORWARDED_IP_HEADER = "X-Real-IP"
 TRUSTED_PROXIES = frozenset({"127.0.0.1", "::1"})
-# Realm shown in the browser's password prompt.
-AUTH_REALM = "SailRouter Model check"
-# Command-line flag of `python -m modelcheck` that skips the password, for
-# `npm run dev`. Refused unless the server listens on one of these addresses.
-DEV_FLAG = "--dev"
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 # --- Languages -------------------------------------------------------------
 # SailRouter's five languages. The page texts live in frontend/src/locales/<code>.json;
@@ -68,19 +62,6 @@ LANGUAGES: dict[str, str] = {
 DEFAULT_LANGUAGE = "en"
 LOG_MAX_BYTES = 5 * 1024 * 1024
 LOG_BACKUP_COUNT = 3
-
-# --- Password hashing (PBKDF2-SHA256) ------------------------------------
-
-PBKDF2_ITERATIONS = 300_000
-PBKDF2_SALT_BYTES = 16
-# tools/set_password.py refuses shorter passwords. Basic auth has no lockout
-# after failed tries, so the length is the main defence against guessing.
-PASSWORD_MIN_CHARS = 12
-# The password file and other secrets are written readable by their owner only.
-SECRET_FILE_MODE = 0o600
-# Verified Authorization headers are remembered (as SHA-256) so a page
-# load does not pay for PBKDF2 on every request. Capped, cleared on restart.
-AUTH_CACHE_MAX = 32
 
 # --- Data sources ----------------------------------------------------------
 
