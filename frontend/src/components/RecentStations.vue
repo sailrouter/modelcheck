@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // "Recently viewed": the stations anyone opened last (server /recent), with
-// how long ago. Asked again every RECENT_POLL_MS and whenever a station has
-// been opened here; a click opens that station.
+// how long ago. Asked again every RECENT_POLL_MS while the tab is shown (at
+// once when it is shown again) and whenever a station has been opened here;
+// a click opens that station.
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 
 import { fetchRecent, type RecentStation } from "../api/client";
@@ -26,12 +27,19 @@ async function refresh(): Promise<void> {
   }
 }
 
+// A hidden tab asks nothing: nobody reads the list there.
+function refreshIfShown(): void {
+  if (!document.hidden) void refresh();
+}
+
 onMounted(() => {
   void refresh();
-  timer = window.setInterval(refresh, RECENT_POLL_MS);
+  timer = window.setInterval(refreshIfShown, RECENT_POLL_MS);
+  document.addEventListener("visibilitychange", refreshIfShown);
 });
 onBeforeUnmount(() => {
   if (timer !== null) window.clearInterval(timer);
+  document.removeEventListener("visibilitychange", refreshIfShown);
 });
 // The station's details arrive after the server has marked it viewed.
 watch(() => selection.station.value?.id, refresh);
