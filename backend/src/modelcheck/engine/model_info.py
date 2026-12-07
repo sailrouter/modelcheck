@@ -50,6 +50,8 @@ MODEL_INFO: dict[str, ModelInfo] = {
     "om_arpege": ModelInfo("meteofrance", _EUROPE),
     "om_harmonie_nl": ModelInfo("knmi", _REGIONAL),
     "om_harmonie_dk": ModelInfo("dmi", _REGIONAL),
+    "om_gem_rdps": ModelInfo("eccc", _REGIONAL),
+    "om_gem_hrdps": ModelInfo("eccc", _REGIONAL),
     "wm_ecmwf_wam": ModelInfo("ecmwf", _WAVE),
     "wm_ecmwf_wam025": ModelInfo("ecmwf", "wave_global_coarse"),
     "wm_mfwam": ModelInfo("meteofrance", _WAVE),

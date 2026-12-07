@@ -343,7 +343,7 @@
         "text": "Circa 25 modelli dei grandi servizi meteo, letti tramite Open-Meteo. Una stazione riceve ogni modello la cui area la copre:",
         "items": {
           "global": { "title": "Modelli globali (7)", "text": "ECMWF IFS e il modello di IA ECMWF AIFS, NOAA GFS, DWD ICON, il modello globale del Met Office britannico, il canadese GEM e l'ensemble di IA WeatherNext 3 di Google. Passo di griglia da 10 a 25 km, confrontati fino a {leadDays} giorni avanti." },
-          "regional": { "title": "Modelli regionali (9), in Europa", "text": "ICON-EU, ICON-D2, ICON-CH2 e ICON-2I, AROME Austria, ALADIN del servizio meteo ceco, ARPEGE Europa e HARMONIE dei servizi meteo olandese e danese. Passo di griglia da 2 a 11 km; ognuno copre solo la sua area e guarda solo pochi giorni avanti." },
+          "regional": { "title": "Modelli regionali (11), in Europa e Nord America", "text": "In Europa: ICON-EU, ICON-D2, ICON-CH2 e ICON-2I, AROME Austria, ALADIN del servizio meteo ceco, ARPEGE Europa e HARMONIE dei servizi meteo olandese e danese. In Nord America: GEM RDPS e GEM HRDPS del servizio meteo canadese (RDPS arriva anche ai Caraibi). Passo di griglia da 2 a 11 km; ognuno copre solo la sua area e guarda solo pochi giorni avanti." },
           "waves": { "title": "Modelli d'onda (7) e temperatura dell'acqua", "text": "ECMWF WAM (due griglie), MFWAM di Météo-France, NOAA GFS-Wave (due griglie), e GWAM ed EWAM del DWD, confrontati con altezza, periodo e direzione delle onde misurate dalle boe; la temperatura dell'acqua con l'analisi della superficie del mare di Météo-France." }
         }
       },

@@ -343,7 +343,7 @@
         "text": "About 25 models of the large weather services, read through Open-Meteo. A station gets every model whose area covers it:",
         "items": {
           "global": { "title": "Global models (7)", "text": "ECMWF IFS and the AI model ECMWF AIFS, NOAA GFS, DWD ICON, the UK Met Office global model, Canada's GEM, and Google's AI ensemble WeatherNext 3. Grid spacing 10 to 25 km, compared up to {leadDays} days ahead." },
-          "regional": { "title": "Regional models (9), in Europe", "text": "ICON-EU, ICON-D2, ICON-CH2 and ICON-2I, AROME Austria, ALADIN of the Czech weather service, ARPEGE Europe, and HARMONIE of the Dutch and Danish weather services. Grid spacing 2 to 11 km; each covers only its area and looks only a few days ahead." },
+          "regional": { "title": "Regional models (11), in Europe and North America", "text": "In Europe: ICON-EU, ICON-D2, ICON-CH2 and ICON-2I, AROME Austria, ALADIN of the Czech weather service, ARPEGE Europe, and HARMONIE of the Dutch and Danish weather services. In North America: GEM RDPS and GEM HRDPS of the Canadian weather service (RDPS also reaches the Caribbean). Grid spacing 2 to 11 km; each covers only its area and looks only a few days ahead." },
           "waves": { "title": "Wave models (7) and water temperature", "text": "ECMWF WAM (two grids), Météo-France MFWAM, NOAA GFS-Wave (two grids), and DWD's GWAM and EWAM, compared with the buoys' wave height, period and direction; the water temperature with Météo-France's sea-surface analysis." }
         }
       },

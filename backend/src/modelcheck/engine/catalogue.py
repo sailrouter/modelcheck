@@ -5,6 +5,8 @@ ones whose measured domain
 contains a station. Domains are (lat_min, lat_max, lon_min, lon_max) and
 were measured against the live API; a regional model is only scored at a
 station inside its box, because outside it Open-Meteo answers with nulls.
+A model on a rotated or polar grid (Canada's GEM RDPS and HRDPS) also has
+`areas`, the measured boxes inside its domain where it really has data.
 """
 
 from __future__ import annotations
@@ -97,6 +99,10 @@ class Model:
     # models wind, gusts, pressure and temperature; wave models waves; the
     # sea-temperature model the water temperature.
     group: str = GROUP_ATMOS
+    # For a model whose area is not a rectangle (a rotated or polar grid):
+    # the measured boxes where it has data, all inside `domain`. Empty: the
+    # whole of `domain`.
+    areas: tuple[Domain, ...] = ()
 
 
 _M, _N = SOURCE_METAR, SOURCE_NDBC
@@ -144,6 +150,20 @@ CURATED: tuple[Station, ...] = (
 
 _F = ENDPOINT_FORECAST
 _MAR = ENDPOINT_MARINE
+# The Canadian regional models cover no rectangle. Measured against the live
+# Previous Runs API on 2026-12-07 (every corner of every box answers with
+# data): HRDPS on a 5-degree band of longitudes, each box no wider than the
+# data at both of its edges; RDPS limited to North America and the Caribbean
+# (it also reaches parts of Europe and the Pacific, where other models are
+# compared).
+_HRDPS_AREAS: tuple[Domain, ...] = (
+    (60.0, 68.0, -145.0, -140.0), (54.0, 68.0, -140.0, -135.0), (44.0, 68.0, -135.0, -130.0),
+    (42.0, 70.0, -130.0, -100.0), (42.0, 68.0, -100.0, -95.0), (40.0, 68.0, -95.0, -85.0),
+    (38.0, 66.0, -85.0, -80.0), (36.0, 66.0, -80.0, -75.0), (34.0, 64.0, -75.0, -70.0),
+    (30.0, 62.0, -70.0, -65.0), (36.0, 60.0, -65.0, -60.0), (40.0, 58.0, -60.0, -55.0),
+    (44.0, 54.0, -55.0, -50.0), (46.0, 50.0, -50.0, -45.0),
+)
+_RDPS_AREAS: tuple[Domain, ...] = ((10.0, 30.0, -130.0, -55.0), (30.0, 80.0, -160.0, -35.0))
 # max_lead_h is each model's own horizon (SailRouter's max_forecast_hours);
 # leads beyond config.LEAD_DAYS are not compared anyway. resolution_km is
 # the grid spacing as served (the chat explains results with it).
@@ -176,6 +196,11 @@ MODELS: tuple[Model, ...] = (
           (44.0, 68.0, -18.0, 15.0), True, 5.5),
     Model("om_harmonie_dk", "HARMONIE (DMI)", "dmi_harmonie_arome_europe", _F, 60,
           (44.0, 68.0, -18.0, 18.0), True, 2.0),
+    # Canada's regional models (ECCC): RDPS runs 84 h, HRDPS 48 h.
+    Model("om_gem_rdps", "GEM RDPS", "gem_regional", _F, 84, (10.0, 80.0, -160.0, -35.0), True, 10.0,
+          areas=_RDPS_AREAS),
+    Model("om_gem_hrdps", "GEM HRDPS", "gem_hrdps_continental", _F, 48, (30.0, 70.0, -145.0, -45.0), True,
+          2.5, areas=_HRDPS_AREAS),
     # --- Wave models (Open-Meteo Marine; all in Previous Runs, checked 2026-12-04).
     # Peak period only comes from ECMWF, so the mean period is compared.
     Model("wm_ecmwf_wam", "ECMWF WAM", "ecmwf_wam", _MAR, 360, None, True, 9.0, GROUP_WAVE),
@@ -298,12 +323,19 @@ def station(station_id: str) -> Station | None:
     return _BY_ID.get(station_id)
 
 
+def in_box(box: Domain, s: Station) -> bool:
+    lat_min, lat_max, lon_min, lon_max = box
+    return lat_min <= s.lat <= lat_max and lon_min <= s.lon <= lon_max
+
+
 def covers(model: Model, s: Station) -> bool:
-    """True when the model has data at the station's position."""
+    """True when the model has data at the station's position: inside its
+    domain and, where it has measured areas, inside one of them."""
     if model.domain is None:
         return True
-    lat_min, lat_max, lon_min, lon_max = model.domain
-    return lat_min <= s.lat <= lat_max and lon_min <= s.lon <= lon_max
+    if not in_box(model.domain, s):
+        return False
+    return not model.areas or any(in_box(area, s) for area in model.areas)
 
 
 def models_for(s: Station, variable_id: str = "wind") -> list[Model]:

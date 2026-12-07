@@ -343,7 +343,7 @@
         "text": "Rund 25 Modelle der großen Wetterdienste, gelesen über Open-Meteo. Eine Station bekommt jedes Modell, dessen Gebiet sie abdeckt:",
         "items": {
           "global": { "title": "Globale Modelle (7)", "text": "ECMWF IFS und das KI-Modell ECMWF AIFS, NOAA GFS, DWD ICON, das globale Modell des britischen Met Office, das kanadische GEM und Googles KI-Ensemble WeatherNext 3. Gitterabstand 10 bis 25 km, verglichen bis {leadDays} Tage voraus." },
-          "regional": { "title": "Regionale Modelle (9), in Europa", "text": "ICON-EU, ICON-D2, ICON-CH2 und ICON-2I, AROME Österreich, ALADIN des tschechischen Wetterdienstes, ARPEGE Europa und HARMONIE des niederländischen und des dänischen Wetterdienstes. Gitterabstand 2 bis 11 km; jedes deckt nur sein Gebiet ab und schaut nur wenige Tage voraus." },
+          "regional": { "title": "Regionale Modelle (11), in Europa und Nordamerika", "text": "In Europa: ICON-EU, ICON-D2, ICON-CH2 und ICON-2I, AROME Österreich, ALADIN des tschechischen Wetterdienstes, ARPEGE Europa und HARMONIE des niederländischen und des dänischen Wetterdienstes. In Nordamerika: GEM RDPS und GEM HRDPS des kanadischen Wetterdienstes (RDPS reicht auch in die Karibik). Gitterabstand 2 bis 11 km; jedes deckt nur sein Gebiet ab und schaut nur wenige Tage voraus." },
           "waves": { "title": "Wellenmodelle (7) und Wassertemperatur", "text": "ECMWF WAM (zwei Gitter), MFWAM von Météo-France, NOAA GFS-Wave (zwei Gitter) sowie GWAM und EWAM des DWD, verglichen mit Wellenhöhe, -periode und -richtung der Bojen; die Wassertemperatur mit der Meeresoberflächen-Analyse von Météo-France." }
         }
       },

@@ -343,7 +343,7 @@
         "text": "Environ 25 modèles des grands services météo, lus via Open-Meteo. Une station reçoit chaque modèle dont la zone la couvre :",
         "items": {
           "global": { "title": "Modèles globaux (7)", "text": "ECMWF IFS et le modèle d'IA ECMWF AIFS, NOAA GFS, DWD ICON, le modèle global du Met Office britannique, le GEM canadien et l'ensemble d'IA WeatherNext 3 de Google. Maille de 10 à 25 km, comparés jusqu'à {leadDays} jours à l'avance." },
-          "regional": { "title": "Modèles régionaux (9), en Europe", "text": "ICON-EU, ICON-D2, ICON-CH2 et ICON-2I, AROME Autriche, ALADIN du service météo tchèque, ARPEGE Europe et HARMONIE des services météo néerlandais et danois. Maille de 2 à 11 km ; chacun ne couvre que sa zone et ne voit que quelques jours à l'avance." },
+          "regional": { "title": "Modèles régionaux (11), en Europe et en Amérique du Nord", "text": "En Europe : ICON-EU, ICON-D2, ICON-CH2 et ICON-2I, AROME Autriche, ALADIN du service météo tchèque, ARPEGE Europe et HARMONIE des services météo néerlandais et danois. En Amérique du Nord : GEM RDPS et GEM HRDPS du service météo canadien (RDPS atteint aussi les Caraïbes). Maille de 2 à 11 km ; chacun ne couvre que sa zone et ne voit que quelques jours à l'avance." },
           "waves": { "title": "Modèles de vagues (7) et température de l'eau", "text": "ECMWF WAM (deux grilles), MFWAM de Météo-France, NOAA GFS-Wave (deux grilles), et GWAM et EWAM du DWD, comparés à la hauteur, la période et la direction des vagues mesurées par les bouées ; la température de l'eau avec l'analyse de surface de la mer de Météo-France." }
         }
       },

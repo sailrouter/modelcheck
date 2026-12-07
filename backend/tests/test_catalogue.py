@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 
 from helpers import STATION
 
@@ -17,12 +18,22 @@ class CatalogueTest(unittest.TestCase):
         self.assertTrue(covers(d2, STATION))
         self.assertFalse(covers(d2, split))
 
-    def test_caribbean_stations_get_only_global_models(self) -> None:
+    def test_caribbean_stations_get_no_european_or_fine_canadian_model(self) -> None:
         buoy = station("42058")
         assert buoy is not None
         ids = [m.id for m in models_for(buoy)]
         self.assertIn("om_weathernext3", ids)
+        self.assertIn("om_gem_rdps", ids)  # Canada's 10 km model reaches the Caribbean
         self.assertNotIn("om_aladin_ce", ids)
+        self.assertNotIn("om_gem_hrdps", ids)
+
+    def test_a_model_with_areas_only_where_it_has_data(self) -> None:
+        hrdps = next(m for m in catalogue.MODELS if m.id == "om_gem_hrdps")
+        astoria = replace(STATION, lat=46.2, lon=-123.96)  # Columbia River mouth: inside
+        boston = replace(STATION, lat=42.36, lon=-71.0)  # New England coast: inside
+        san_diego = replace(STATION, lat=32.7, lon=-117.2)  # in the domain box, but no data there
+        self.assertEqual([covers(hrdps, s) for s in (astoria, boston, san_diego)], [True, True, False])
+        self.assertFalse(covers(hrdps, STATION))  # Rijeka: outside the domain
 
 
 class WorldCatalogueTest(unittest.TestCase):

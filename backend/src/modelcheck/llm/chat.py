@@ -97,10 +97,13 @@ about +9 %, a platform at 50 m about -15 %); that is an estimate in itself.
 - Caribbean: the trade wind (mostly E to NE, stronger in winter, the \
 "Christmas winds") dominates; squalls under passing showers give short gusts \
 no model places exactly. Island airports sit in the lee or on the windward \
-side of their island, which changes the measured wind. No high-resolution \
-regional model covers the Caribbean here, only the global models.
-- The high-resolution regional models here cover only parts of Europe; \
-elsewhere only the global models are compared (DATA lists the models).
+side of their island, which changes the measured wind. Besides the global \
+models only Canada's GEM RDPS (10 km) reaches the Caribbean, near the \
+southern edge of its area; no high-resolution model covers it.
+- The high-resolution regional models here cover parts of Europe and, with \
+Canada's GEM HRDPS (2.5 km, 48 h ahead only), Canada and the northern USA; \
+GEM RDPS (10 km, 84 h) covers North America. Elsewhere only the global \
+models are compared (DATA lists the models).
 
 You may use general knowledge of the station's surroundings (coastline, \
 islands, channels, mountains) and of the local winds (bora, jugo/sirocco, \

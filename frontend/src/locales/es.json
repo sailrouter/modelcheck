@@ -343,7 +343,7 @@
         "text": "Unos 25 modelos de los grandes servicios meteorológicos, leídos a través de Open-Meteo. Una estación recibe cada modelo cuya zona la cubre:",
         "items": {
           "global": { "title": "Modelos globales (7)", "text": "ECMWF IFS y el modelo de IA ECMWF AIFS, NOAA GFS, DWD ICON, el modelo global del Met Office británico, el GEM canadiense y el conjunto de IA WeatherNext 3 de Google. Resolución de malla de 10 a 25 km, comparados hasta {leadDays} días adelante." },
-          "regional": { "title": "Modelos regionales (9), en Europa", "text": "ICON-EU, ICON-D2, ICON-CH2 e ICON-2I, AROME Austria, ALADIN del servicio meteorológico checo, ARPEGE Europa y HARMONIE de los servicios meteorológicos neerlandés y danés. Resolución de malla de 2 a 11 km; cada uno cubre solo su zona y mira solo unos pocos días adelante." },
+          "regional": { "title": "Modelos regionales (11), en Europa y Norteamérica", "text": "En Europa: ICON-EU, ICON-D2, ICON-CH2 e ICON-2I, AROME Austria, ALADIN del servicio meteorológico checo, ARPEGE Europa y HARMONIE de los servicios meteorológicos neerlandés y danés. En Norteamérica: GEM RDPS y GEM HRDPS del servicio meteorológico canadiense (RDPS llega también al Caribe). Resolución de malla de 2 a 11 km; cada uno cubre solo su zona y mira solo unos pocos días adelante." },
           "waves": { "title": "Modelos de oleaje (7) y temperatura del agua", "text": "ECMWF WAM (dos mallas), MFWAM de Météo-France, NOAA GFS-Wave (dos mallas), y GWAM y EWAM del DWD, comparados con la altura, el periodo y la dirección de las olas medidas por las boyas; la temperatura del agua con el análisis de la superficie del mar de Météo-France." }
         }
       },
