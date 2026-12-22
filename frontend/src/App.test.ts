@@ -5,6 +5,7 @@ import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import App from "./App.vue";
+import { STATION_STORAGE_KEY } from "./config";
 import { i18n } from "./i18n";
 
 const H = 3600;
@@ -67,6 +68,8 @@ async function opensStation(): Promise<void> {
   expect(text).toContain("Rijeka");
   expect(text).toContain("Model A");
   expect(text).toContain("By the sea.");
+  // Remembered for the next visit.
+  expect(localStorage.getItem(STATION_STORAGE_KEY)).toBe("LDRI");
   // The station pane: the station tab first, the local situation behind the second tab.
   const paneTabs = wrapper.findAll(".station-pane [role=tab]");
   expect(paneTabs.map((b) => b.text())).toEqual(["Station", "Explain the local situation"]);
