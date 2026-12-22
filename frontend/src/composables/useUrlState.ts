@@ -11,7 +11,8 @@ import { useSelection } from "./useSelection";
 
 export function takeUrlState(): string {
   // A shared link's selection (checked against what exists); returns the
-  // station to open: the link's, else the most recently viewed one.
+  // station to open: the link's, else DEFAULT_STATION, or the most recently
+  // viewed one while the default is silent (then the server leaves it out).
   const url = readUrlState(location.search);
   const selection = useSelection();
   const catalogue = useCatalogue();
@@ -20,6 +21,7 @@ export function takeUrlState(): string {
   if (url.variable && catalogue.variables.value.has(url.variable)) selection.variable.value = url.variable;
   if (url.view === VIEW_SCI || url.view === VIEW_EASY) selection.setView(url.view);
   if (url.station && catalogue.stationsById.value.has(url.station)) return url.station;
+  if (catalogue.stationsById.value.has(DEFAULT_STATION)) return DEFAULT_STATION;
   return catalogue.tracked.value[0] ?? DEFAULT_STATION;
 }
 

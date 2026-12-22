@@ -295,8 +295,9 @@ export const SEARCH_MIN_CHARS = 2;
 // Periods offered (days); the first selection.
 export const PERIOD_DAYS = [3, 7, 14, 30];
 export const DEFAULT_DAYS = 7;
-// Opened when nothing has been viewed yet.
-export const DEFAULT_STATION = "LDRI";
+// Opened on every visit without a station in the link: St Barthélemy airport, where
+// all models have their data. Each visit marks it viewed, so it stays collected.
+export const DEFAULT_STATION = "TFFJ";
 
 // --- Layout -----------------------------------------------------------------------------------------------
 // List/chart splitter: the list never smaller than SPLIT_MIN_LIST_PX, the chart
